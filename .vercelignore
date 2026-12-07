@@ -4,3 +4,7 @@ node_modules
 .env
 .env*.local
 *.tsbuildinfo
+
+visualizer-service/.env
+visualizer-service/__pycache__
+visualizer-service/.pytest_cache
