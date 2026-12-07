@@ -1,0 +1,194 @@
+'use client';
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import type { Product } from '@/lib/types';
+import { CampaignTile, ProductCard } from './cards';
+import { Icon } from './Icon';
+
+const PAGE = 12;
+
+type Filters = { kleur: string[]; materiaal: string[]; hoogte: string[]; prijs: string[]; direct: boolean };
+
+const heights = [
+  { id: 'laag', label: 'Tot 30 cm', test: (h: number) => h < 30 },
+  { id: 'middel', label: '30 – 60 cm', test: (h: number) => h >= 30 && h <= 60 },
+  { id: 'hoog', label: 'Boven 60 cm', test: (h: number) => h > 60 },
+];
+const prices = [
+  { id: 'tot-500', label: 'Tot € 500', test: (c: number) => c < 50000 },
+  { id: '500-1000', label: '€ 500 – € 1.000', test: (c: number) => c >= 50000 && c <= 100000 },
+  { id: 'vanaf-1000', label: 'Vanaf € 1.000', test: (c: number) => c > 100000 },
+];
+const sorts = [
+  { id: 'uitgelicht', label: 'Uitgelicht' },
+  { id: 'prijs-op', label: 'Prijs oplopend' },
+  { id: 'prijs-af', label: 'Prijs aflopend' },
+  { id: 'naam', label: 'Naam' },
+];
+
+function Dropdown({ label, open, onToggle, active, children }: { label: string; open: boolean; onToggle: () => void; active: boolean; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <button type="button" className="chip" aria-expanded={open} aria-pressed={active} onClick={onToggle}>
+        {label} <Icon name="chevron" size={14} />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-[52px] z-30 min-w-[220px] border border-line bg-bg p-2 shadow-[0_20px_40px_-24px_rgba(0,0,0,.4)]">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-3 py-[10px] text-left text-[14px] hover:bg-surface">
+      <span className="check" data-on={on}>{on && <Icon name="check" size={14} />}</span>
+      {children}
+    </button>
+  );
+}
+
+export function Collection({ products, total }: { products: Product[]; total: number }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [open, setOpen] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE);
+  const bar = useRef<HTMLDivElement>(null);
+
+  const list = (k: string) => params.get(k)?.split(',').filter(Boolean) ?? [];
+  const f: Filters = { kleur: list('kleur'), materiaal: list('materiaal'), hoogte: list('hoogte'), prijs: list('prijs'), direct: params.get('direct') === '1' };
+  const sort = params.get('sorteer') ?? 'uitgelicht';
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (!bar.current?.contains(e.target as Node)) setOpen(null); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+  useEffect(() => setShown(PAGE), [params]);
+
+  const update = (k: string, v: string | null) => {
+    const next = new URLSearchParams(params.toString());
+    if (v) next.set(k, v); else next.delete(k);
+    const q = next.toString();
+    router.replace(`${pathname}${q ? `?${q}` : ''}`, { scroll: false });
+  };
+  const toggle = (k: keyof Omit<Filters, 'direct'>, v: string) => {
+    const cur = f[k];
+    update(k, (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]).join(',') || null);
+  };
+
+  const colors = useMemo(() => {
+    const m = new Map<string, string>();
+    products.forEach((p) => p.colors.forEach((c) => m.set(c.name, c.hex)));
+    return [...m];
+  }, [products]);
+  const materials = useMemo(() => [...new Set(products.map((p) => p.material_type))], [products]);
+
+  const filtered = useMemo(() => {
+    let r = products.filter((p) =>
+      (!f.kleur.length || p.colors.some((c) => f.kleur.includes(c.name))) &&
+      (!f.materiaal.length || f.materiaal.includes(p.material_type)) &&
+      (!f.hoogte.length || heights.some((h) => f.hoogte.includes(h.id) && h.test(p.height_cm))) &&
+      (!f.prijs.length || prices.some((x) => f.prijs.includes(x.id) && x.test(p.price))) &&
+      (!f.direct || p.stock > 0),
+    );
+    if (sort === 'prijs-op') r = [...r].sort((a, b) => a.price - b.price);
+    if (sort === 'prijs-af') r = [...r].sort((a, b) => b.price - a.price);
+    if (sort === 'naam') r = [...r].sort((a, b) => a.name.localeCompare(b.name));
+    // uitverkocht achteraan
+    return [...r].sort((a, b) => Number(a.stock <= 0) - Number(b.stock <= 0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, params]);
+
+  const activeChips = [
+    ...f.materiaal.map((v) => ({ k: 'materiaal' as const, v, label: v })),
+    ...f.kleur.map((v) => ({ k: 'kleur' as const, v, label: v })),
+    ...f.hoogte.map((v) => ({ k: 'hoogte' as const, v, label: heights.find((h) => h.id === v)?.label ?? v })),
+    ...f.prijs.map((v) => ({ k: 'prijs' as const, v, label: prices.find((h) => h.id === v)?.label ?? v })),
+  ];
+  const visible = filtered.slice(0, shown);
+  const tog = (id: string) => setOpen((o) => (o === id ? null : id));
+
+  return (
+    <>
+      <div ref={bar} className="wrap flex flex-col justify-between gap-5 py-5 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap items-center gap-2">
+          <Dropdown label="Kleur" open={open === 'kleur'} onToggle={() => tog('kleur')} active={f.kleur.length > 0}>
+            {colors.map(([name, hex]) => (
+              <Option key={name} on={f.kleur.includes(name)} onClick={() => toggle('kleur', name)}>
+                <span className="swatch-sm" style={{ background: hex, boxShadow: 'inset 0 0 0 1px var(--line)' }} />{name}
+              </Option>
+            ))}
+          </Dropdown>
+          <Dropdown label="Materiaal" open={open === 'materiaal'} onToggle={() => tog('materiaal')} active={f.materiaal.length > 0}>
+            {materials.map((m) => <Option key={m} on={f.materiaal.includes(m)} onClick={() => toggle('materiaal', m)}>{m}</Option>)}
+          </Dropdown>
+          <Dropdown label="Hoogte" open={open === 'hoogte'} onToggle={() => tog('hoogte')} active={f.hoogte.length > 0}>
+            {heights.map((h) => <Option key={h.id} on={f.hoogte.includes(h.id)} onClick={() => toggle('hoogte', h.id)}>{h.label}</Option>)}
+          </Dropdown>
+          <Dropdown label="Prijs" open={open === 'prijs'} onToggle={() => tog('prijs')} active={f.prijs.length > 0}>
+            {prices.map((h) => <Option key={h.id} on={f.prijs.includes(h.id)} onClick={() => toggle('prijs', h.id)}>{h.label}</Option>)}
+          </Dropdown>
+          <button type="button" className="chip" aria-pressed={f.direct} onClick={() => update('direct', f.direct ? null : '1')}>
+            {f.direct && <Icon name="check" size={14} />}Direct leverbaar
+          </button>
+          {activeChips.length > 0 && (
+            <>
+              <span className="mx-2 hidden h-6 w-px bg-line sm:block" />
+              {activeChips.map((c) => (
+                <button key={c.k + c.v} type="button" className="chip-on" onClick={() => toggle(c.k, c.v)} aria-label={`Filter ${c.label} verwijderen`}>
+                  {c.label} <Icon name="close" size={14} />
+                </button>
+              ))}
+              <button type="button" className="u-link ml-2 text-[13px]" onClick={() => router.replace(pathname, { scroll: false })}>Wis alles</button>
+            </>
+          )}
+        </div>
+        <div className="flex items-center gap-6 whitespace-nowrap text-[13px]">
+          <span className="text-muted">{filtered.length} {filtered.length === 1 ? 'stuk' : 'stukken'}</span>
+          <label className="relative flex items-center gap-1">
+            Sorteer:
+            <select
+              value={sort}
+              onChange={(e) => update('sorteer', e.target.value === 'uitgelicht' ? null : e.target.value)}
+              className="cursor-pointer appearance-none bg-transparent pr-5 font-medium outline-none"
+            >
+              {sorts.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+            <Icon name="chevron" size={14} className="pointer-events-none absolute right-0" />
+          </label>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="wrap flex flex-col items-start gap-6 pb-28 pt-12">
+          <p className="h5">Geen stukken gevonden met deze filters.</p>
+          <button className="btn btn-secondary" onClick={() => router.replace(pathname, { scroll: false })}>Wis alle filters</button>
+        </div>
+      ) : (
+        <div className="wrap grid grid-cols-2 gap-x-4 gap-y-12 pb-20 pt-4 md:grid-cols-3 md:gap-x-6 md:gap-y-14 lg:grid-cols-4">
+          {visible.map((p, i) => (
+            <Fragment key={p.slug}>
+              <ProductCard product={p} priority={i < 4} />
+              {i === 3 && filtered.length > 6 && <CampaignTile className="col-span-2" />}
+            </Fragment>
+          ))}
+        </div>
+      )}
+
+      {filtered.length > shown && (
+        <div className="wrap flex flex-col items-center gap-5 pb-28">
+          <div className="h-px w-60 bg-line"><div className="h-px bg-fg" style={{ width: `${(shown / filtered.length) * 100}%` }} /></div>
+          <div className="text-[13px] text-muted">{shown} van {filtered.length} stukken</div>
+          <button type="button" onClick={() => setShown((s) => s + PAGE)} className="btn btn-secondary px-10">Toon meer stukken</button>
+        </div>
+      )}
+      {filtered.length <= shown && filtered.length > 0 && <div className="pb-16" aria-hidden />}
+      <span className="sr-only">{total} stukken in totaal</span>
+    </>
+  );
+}

@@ -1,0 +1,69 @@
+import 'server-only';
+import { supabasePublic } from './supabase/public';
+import * as seed from './seed';
+import type { Category, CategorySlug, JournalPost, Product } from './types';
+
+/**
+ * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
+ * anders uit de lokale startcatalogus (lib/seed.ts).
+ */
+
+const byFeatured = (a: Product, b: Product) => b.featured - a.featured || a.name.localeCompare(b.name);
+
+export async function getCategories(): Promise<Category[]> {
+  const db = supabasePublic();
+  if (db) {
+    const { data, error } = await db.from('categories').select('*').order('sort');
+    if (!error && data) return data as Category[];
+    console.error('[data] categories', error?.message);
+  }
+  return seed.categories;
+}
+
+export async function getProducts(): Promise<Product[]> {
+  const db = supabasePublic();
+  if (db) {
+    const { data, error } = await db.from('products').select('*').eq('active', true);
+    if (!error && data) return (data as Product[]).sort(byFeatured);
+    console.error('[data] products', error?.message);
+  }
+  return [...seed.products].sort(byFeatured);
+}
+
+export async function getProduct(slug: string): Promise<Product | null> {
+  const db = supabasePublic();
+  if (db) {
+    const { data, error } = await db.from('products').select('*').eq('slug', slug).eq('active', true).maybeSingle();
+    if (!error) return (data as Product) ?? null;
+    console.error('[data] product', error.message);
+  }
+  return seed.products.find((p) => p.slug === slug) ?? null;
+}
+
+export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
+  if (!slugs.length) return [];
+  const all = await getProducts();
+  return slugs.map((s) => all.find((p) => p.slug === s)).filter((p): p is Product => Boolean(p));
+}
+
+export async function getCategoryCounts(): Promise<Record<CategorySlug | 'all', number>> {
+  const all = await getProducts();
+  const counts = { all: all.length } as Record<CategorySlug | 'all', number>;
+  for (const p of all) counts[p.category] = (counts[p.category] ?? 0) + 1;
+  return counts;
+}
+
+export async function getJournal(): Promise<JournalPost[]> {
+  const db = supabasePublic();
+  if (db) {
+    const { data, error } = await db.from('journal_posts').select('*').eq('published', true).order('published_at', { ascending: false });
+    if (!error && data) return data as JournalPost[];
+    console.error('[data] journal', error?.message);
+  }
+  return [...seed.journal].sort((a, b) => b.published_at.localeCompare(a.published_at));
+}
+
+export async function getPost(slug: string): Promise<JournalPost | null> {
+  const posts = await getJournal();
+  return posts.find((p) => p.slug === slug) ?? null;
+}

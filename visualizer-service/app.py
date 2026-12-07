@@ -1,0 +1,535 @@
+from __future__ import annotations
+
+import hmac
+import secrets
+import threading
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from typing import Optional
+
+from fastapi import BackgroundTasks, Cookie, FastAPI, File, Header, HTTPException, Query, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from PIL import Image
+
+from config import Settings
+from models import (
+    CreateJobRequest,
+    CreateJobResponse,
+    DeleteShareResponse,
+    HealthResponse,
+    JobState,
+    JobStatusResponse,
+    MasksJson,
+    PlaceRequest,
+    PlaceResponse,
+    QualityOption,
+    SceneJson,
+    ShareResponse,
+    StageTrace,
+    UploadResponse,
+    VisualizerStatusResponse,
+)
+from pipeline.orchestrator import VisualizerOrchestrator
+from rate_limit import UsageAndRateLimiter
+from storage import PrivateStorage, UploadValidationError, prepare_uploaded_image
+
+
+STATUS_LABELS: dict[JobState, str] = {
+    "queued": "In wachtrij",
+    "analysing": "Ruimte lezen",
+    "awaiting_choice": "Kies een vlak",
+    "detecting": "Vlakken zoeken",
+    "rendering": "Compositie plaatsen",
+    "done": "Klaar",
+    "failed": "Mislukt",
+}
+
+
+@dataclass
+class PhotoRecord:
+    photo_id: str
+    storage_key: str
+    width: int
+    height: int
+    content_type: str
+    created_at: datetime
+    expires_at: datetime
+
+
+@dataclass
+class JobRecord:
+    job_id: str
+    photo_id: str
+    skus: list[str]
+    quality: QualityOption
+    state: JobState = "queued"
+    progress: int = 5
+    status_label: str = STATUS_LABELS["queued"]
+    surface_id: Optional[str] = None
+    anchor: Optional[list[float]] = None
+    ignore_low_light: bool = False
+    scene: Optional[SceneJson] = None
+    masks: Optional[MasksJson] = None
+    result_storage_key: Optional[str] = None
+    error: Optional[str] = None
+    error_code: Optional[str] = None
+    remaining_today: Optional[int] = None
+    requires_email: Optional[bool] = None
+    traces: list[StageTrace] = field(default_factory=list)
+    share_opt_in: bool = False
+    share_expires_at: Optional[datetime] = None
+    delete_token: Optional[str] = None
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc) + timedelta(hours=24))
+
+
+class VisualizerServiceState:
+    """Thread-safe service container holding storage, rate limiter, orchestrator, and job store."""
+
+    def __init__(
+        self,
+        settings: Optional[Settings] = None,
+        orchestrator: Optional[VisualizerOrchestrator] = None,
+    ) -> None:
+        self.settings = settings or Settings.from_env()
+        self.storage = PrivateStorage(self.settings)
+        self.limiter = UsageAndRateLimiter(self.settings)
+        self.orchestrator = orchestrator or VisualizerOrchestrator(self.settings, self.storage)
+        self._lock = threading.Lock()
+        self.photos: dict[str, PhotoRecord] = {}
+        self.jobs: dict[str, JobRecord] = {}
+
+    def _set_state(self, job: JobRecord, state: JobState, progress: int) -> None:
+        with self._lock:
+            job.state = state
+            job.progress = progress
+            job.status_label = STATUS_LABELS[state]
+
+    def execute_phase1_and_maybe_render(self, job_id: str) -> None:
+        with self._lock:
+            job = self.jobs.get(job_id)
+            if job is None:
+                return
+            photo = self.photos.get(job.photo_id)
+        if photo is None:
+            self._fail_job(job_id, "photo_not_found", "Geüploade foto is niet meer beschikbaar.")
+            return
+
+        raw = self.storage.get_bytes(photo.storage_key)
+        if raw is None:
+            self._fail_job(job_id, "photo_expired", "Foto is verlopen of verwijderd.")
+            return
+
+        try:
+            self._set_state(job, "analysing", 20)
+            room_img = Image.open(BytesIO(raw)).convert("RGB")
+            p1 = self.orchestrator.run_phase1(
+                room_img,
+                job.skus,
+                ignore_low_light=job.ignore_low_light,
+            )
+            with self._lock:
+                job.scene = p1.scene
+                job.traces.extend(p1.traces)
+
+            if p1.fatal_blockers:
+                first = p1.fatal_blockers[0]
+                self._fail_job(job_id, first.code, first.message)
+                return
+
+            # If caller did not specify a surface AND there are != 1 surfaces, pause for interactive choice
+            if job.surface_id is None and p1.needs_surface_choice:
+                self._set_state(job, "awaiting_choice", 40)
+                return
+
+            # Skip awaiting_choice when there is 1 clear surface (or caller pre-selected surface)
+            if job.surface_id is None and len(p1.scene.surfaces) == 1:
+                with self._lock:
+                    job.surface_id = p1.scene.surfaces[0].id
+                    if p1.scene.placements:
+                        job.anchor = p1.scene.placements[0].anchor
+
+            self.execute_phase2_and_3(job_id)
+        except Exception as exc:
+            self._fail_job(job_id, "pipeline_error", f"Visualisatie mislukt: {exc}")
+
+    def execute_phase2_and_3(self, job_id: str) -> None:
+        with self._lock:
+            job = self.jobs.get(job_id)
+            if job is None or job.scene is None:
+                return
+            photo = self.photos.get(job.photo_id)
+            scene = job.scene
+            surface_id = job.surface_id
+            anchor = job.anchor
+            skus = list(job.skus)
+            quality = job.quality
+        if photo is None:
+            self._fail_job(job_id, "photo_not_found", "Foto niet gevonden.")
+            return
+
+        raw = self.storage.get_bytes(photo.storage_key)
+        if raw is None:
+            self._fail_job(job_id, "photo_expired", "Foto is verlopen.")
+            return
+
+        try:
+            self._set_state(job, "detecting", 55)
+            room_img = Image.open(BytesIO(raw)).convert("RGB")
+            photo_signed_url = self.storage.create_signed_url(photo.storage_key)
+
+            self._set_state(job, "rendering", 75)
+            p23 = self.orchestrator.run_phase2_and_3(
+                room_img,
+                photo_signed_url,
+                scene,
+                surface_id=surface_id,
+                anchor=anchor,
+                skus=skus,
+                quality=quality,
+                job_id=job_id,
+            )
+
+            with self._lock:
+                job.traces.extend(p23.traces)
+                job.masks = p23.masks
+
+            if not p23.quality_report.get("passed", False):
+                failed_names = [
+                    c["name"] for c in p23.quality_report.get("checks", []) if not c.get("passed")
+                ]
+                self._fail_job(
+                    job_id,
+                    "quality_gate_failed",
+                    f"Kwaliteitscontrole niet geslaagd ({', '.join(failed_names)}).",
+                )
+                return
+
+            result_key = f"renders/{job_id}/result.png"
+            self.storage.put_bytes(result_key, p23.png_bytes, "image/png")
+
+            cache_key = self.limiter.build_cache_key(
+                job.photo_id, skus, surface_id, anchor, quality
+            )
+            self.limiter.store_cache(cache_key, job_id)
+
+            with self._lock:
+                job.result_storage_key = result_key
+                job.state = "done"
+                job.progress = 100
+                job.status_label = STATUS_LABELS["done"]
+        except Exception as exc:
+            self._fail_job(job_id, "render_error", f"Renderen mislukt: {exc}")
+
+    def _fail_job(self, job_id: str, code: str, message: str) -> None:
+        with self._lock:
+            job = self.jobs.get(job_id)
+            if job is None:
+                return
+            job.state = "failed"
+            job.progress = 100
+            job.status_label = STATUS_LABELS["failed"]
+            job.error_code = code
+            job.error = message
+
+
+def create_app(
+    settings: Optional[Settings] = None,
+    orchestrator: Optional[VisualizerOrchestrator] = None,
+) -> FastAPI:
+    state = VisualizerServiceState(settings=settings, orchestrator=orchestrator)
+
+    app = FastAPI(
+        title="Vera & Valeur Interior Visualizer Service",
+        version="1.0.0",
+        description="3-phase luxury interior visualizer pipeline with SAM 3 segmentation, Gemini 3.1 Flash Image, and pixel lock.",
+    )
+    app.state.service = state
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    def _verify_internal_key(x_internal_key: Optional[str]) -> None:
+        required = state.settings.internal_api_key
+        if required and not hmac.compare_digest(x_internal_key or "", required):
+            raise HTTPException(status_code=401, detail="Ongeldige interne API-sleutel.")
+
+    @app.get("/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        enabled, count, limit = state.limiter.get_monthly_status()
+        return HealthResponse(
+            status="ok",
+            mode="stub" if state.settings.use_stub_providers else "live",
+            monthly_count=count,
+            monthly_limit=limit,
+            enabled=enabled,
+        )
+
+    @app.get("/v1/status", response_model=VisualizerStatusResponse)
+    def get_status() -> VisualizerStatusResponse:
+        enabled, count, limit = state.limiter.get_monthly_status()
+        return VisualizerStatusResponse(
+            enabled=enabled,
+            monthly_count=count,
+            monthly_limit=limit,
+        )
+
+    @app.post("/v1/upload", response_model=UploadResponse)
+    async def upload_photo(
+        file: UploadFile = File(...),
+        x_internal_key: Optional[str] = Header(default=None),
+    ) -> UploadResponse:
+        _verify_internal_key(x_internal_key)
+        raw = await file.read(state.settings.max_upload_bytes + 1)
+        try:
+            clean_bytes, width, height, out_ct = prepare_uploaded_image(
+                raw,
+                filename=file.filename or "",
+                content_type=file.content_type or "",
+                max_bytes=state.settings.max_upload_bytes,
+                max_edge=state.settings.max_image_edge,
+                max_pixels=state.settings.max_image_pixels,
+            )
+        except UploadValidationError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+        photo_id = str(uuid.uuid4())
+        ext = "png" if out_ct == "image/png" else "jpg"
+        storage_key = f"uploads/{photo_id}.{ext}"
+        state.storage.put_bytes(storage_key, clean_bytes, out_ct)
+
+        now = datetime.now(timezone.utc)
+        record = PhotoRecord(
+            photo_id=photo_id,
+            storage_key=storage_key,
+            width=width,
+            height=height,
+            content_type=out_ct,
+            created_at=now,
+            expires_at=now + timedelta(hours=state.settings.default_ttl_hours),
+        )
+        with state._lock:
+            state.photos[photo_id] = record
+
+        signed_url = state.storage.create_signed_url(
+            storage_key, ttl_seconds=state.settings.signed_url_ttl_seconds
+        )
+        return UploadResponse(
+            photo_id=photo_id,
+            signed_url=signed_url,
+            width=width,
+            height=height,
+        )
+
+    @app.post("/v1/jobs", response_model=CreateJobResponse)
+    def create_job(
+        payload: CreateJobRequest,
+        request: Request,
+        background_tasks: BackgroundTasks,
+        idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+        x_visitor_id: Optional[str] = Header(default=None, alias="X-Visitor-Id"),
+        x_internal_key: Optional[str] = Header(default=None),
+        vv_visitor_id: Optional[str] = Cookie(default=None),
+    ) -> CreateJobResponse:
+        _verify_internal_key(x_internal_key)
+
+        with state._lock:
+            if payload.photo_id not in state.photos:
+                raise HTTPException(status_code=404, detail="Onbekende photo_id. Upload eerst een foto.")
+
+        # 1. Idempotency-Key check (zero cost on replay)
+        existing_id = state.limiter.lookup_idempotency(idempotency_key)
+        if existing_id:
+            with state._lock:
+                existing = state.jobs.get(existing_id)
+            if existing is not None:
+                return CreateJobResponse(job_id=existing.job_id, state=existing.state, cached=True)
+
+        # 2. 24h render cache check for identical photo + sku + surface + anchor + quality
+        cache_key = state.limiter.build_cache_key(
+            payload.photo_id,
+            payload.sku,
+            payload.surface_id,
+            payload.anchor,
+            payload.quality,
+        )
+        cached_id = state.limiter.lookup_cache(cache_key)
+        if cached_id:
+            with state._lock:
+                cached_job = state.jobs.get(cached_id)
+            if cached_job is not None and cached_job.state == "done":
+                state.limiter.store_idempotency(idempotency_key, cached_job.job_id)
+                return CreateJobResponse(job_id=cached_job.job_id, state=cached_job.state, cached=True)
+
+        # 3. Rate limits & monthly cap (160/month, 2/visitor/day, 5/hr anon, 30/hr email)
+        client_ip = (
+            request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            or (request.client.host if request.client else "127.0.0.1")
+        )
+        visitor = x_visitor_id or vv_visitor_id or f"anon-{client_ip}"
+        check = state.limiter.check_and_consume(
+            visitor_id=visitor,
+            ip=client_ip,
+            email=payload.email,
+        )
+        if not check.allowed:
+            raise HTTPException(
+                status_code=check.status_code,
+                detail={"error_code": check.error_code, "message": check.message},
+            )
+
+        job_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc)
+        job = JobRecord(
+            job_id=job_id,
+            photo_id=payload.photo_id,
+            skus=list(payload.sku),
+            quality=payload.quality,
+            surface_id=payload.surface_id,
+            anchor=payload.anchor,
+            ignore_low_light=payload.ignore_low_light,
+            remaining_today=check.remaining_today,
+            requires_email=check.requires_email,
+            created_at=now,
+            expires_at=now + timedelta(hours=state.settings.default_ttl_hours),
+        )
+        with state._lock:
+            state.jobs[job_id] = job
+        state.limiter.store_idempotency(idempotency_key, job_id)
+
+        background_tasks.add_task(state.execute_phase1_and_maybe_render, job_id)
+        return CreateJobResponse(job_id=job_id, state="queued", cached=False)
+
+    @app.get("/v1/jobs/{job_id}", response_model=JobStatusResponse)
+    def get_job(
+        job_id: str,
+        x_internal_key: Optional[str] = Header(default=None),
+    ) -> JobStatusResponse:
+        _verify_internal_key(x_internal_key)
+        with state._lock:
+            job = state.jobs.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Job niet gevonden.")
+
+        result_url: Optional[str] = None
+        if job.result_storage_key and job.state == "done":
+            result_url = state.storage.create_signed_url(
+                job.result_storage_key,
+                ttl_seconds=state.settings.signed_url_ttl_seconds,
+            )
+
+        return JobStatusResponse(
+            job_id=job.job_id,
+            state=job.state,
+            progress=job.progress,
+            status_label=job.status_label,
+            scene=job.scene,
+            surfaces=job.scene.surfaces if job.scene else None,
+            masks=job.masks,
+            result_url=result_url,
+            error=job.error,
+            error_code=job.error_code,
+            remaining_today=job.remaining_today,
+            requires_email=job.requires_email,
+            trace=job.traces,
+        )
+
+    @app.post("/v1/jobs/{job_id}/place", response_model=PlaceResponse)
+    def place_on_surface(
+        job_id: str,
+        payload: PlaceRequest,
+        background_tasks: BackgroundTasks,
+        x_internal_key: Optional[str] = Header(default=None),
+    ) -> PlaceResponse:
+        _verify_internal_key(x_internal_key)
+        with state._lock:
+            job = state.jobs.get(job_id)
+            if job is None:
+                raise HTTPException(status_code=404, detail="Job niet gevonden.")
+            if job.scene is None:
+                raise HTTPException(status_code=409, detail="Ruimte-analyse is nog niet gereed.")
+            job.surface_id = payload.surface_id
+            job.anchor = payload.anchor
+            job.state = "rendering"
+            job.progress = 60
+            job.status_label = STATUS_LABELS["rendering"]
+
+        background_tasks.add_task(state.execute_phase2_and_3, job_id)
+        return PlaceResponse(job_id=job_id, state="rendering")
+
+    @app.post("/v1/jobs/{job_id}/share", response_model=ShareResponse)
+    def opt_in_share(
+        job_id: str,
+        x_internal_key: Optional[str] = Header(default=None),
+    ) -> ShareResponse:
+        _verify_internal_key(x_internal_key)
+        with state._lock:
+            job = state.jobs.get(job_id)
+            if job is None:
+                raise HTTPException(status_code=404, detail="Job niet gevonden.")
+            if job.state != "done" or not job.result_storage_key:
+                raise HTTPException(status_code=409, detail="Alleen voltooide renders kunnen gedeeld worden.")
+
+            now = datetime.now(timezone.utc)
+            share_exp = now + timedelta(days=state.settings.share_ttl_days)
+            if not job.delete_token:
+                job.delete_token = secrets.token_urlsafe(24)
+            job.share_opt_in = True
+            job.share_expires_at = share_exp
+            token = job.delete_token
+            result_key = job.result_storage_key
+
+        share_url = state.storage.create_signed_url(
+            result_key,
+            ttl_seconds=state.settings.share_ttl_days * 86400,
+        )
+        return ShareResponse(
+            job_id=job_id,
+            share_url=share_url,
+            delete_token=token,
+            expires_at=share_exp.isoformat(),
+        )
+
+    @app.delete("/v1/jobs/{job_id}/share/{token}", response_model=DeleteShareResponse)
+    def delete_shared_render(job_id: str, token: str) -> DeleteShareResponse:
+        with state._lock:
+            job = state.jobs.get(job_id)
+            if job is None or not job.delete_token:
+                raise HTTPException(status_code=404, detail="Gedeelde render niet gevonden.")
+            if not hmac.compare_digest(job.delete_token, token):
+                raise HTTPException(status_code=403, detail="Ongeldig verwijder-token.")
+            result_key = job.result_storage_key
+            job.share_opt_in = False
+            job.share_expires_at = None
+            job.delete_token = None
+            job.result_storage_key = None
+
+        if result_key:
+            state.storage.delete(result_key)
+        return DeleteShareResponse(job_id=job_id, deleted=True)
+
+    @app.get("/v1/files/{key:path}")
+    def serve_signed_file(
+        key: str,
+        exp: int = Query(...),
+        sig: str = Query(...),
+    ) -> Response:
+        if not state.storage.verify_signed_url(key, exp, sig):
+            raise HTTPException(status_code=403, detail="Ondertekende URL is ongeldig of verlopen.")
+        data = state.storage.get_bytes(key)
+        if data is None:
+            raise HTTPException(status_code=404, detail="Bestand niet gevonden.")
+        media_type = "image/png" if key.lower().endswith(".png") else "image/jpeg"
+        return Response(content=data, media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,107 @@
+import Link from 'next/link';
+import { euro } from '@/lib/format';
+import { placeholderIndexForKey } from '@/lib/placeholder-images';
+import type { Category, JournalPost, Product } from '@/lib/types';
+import { ImageBox } from './ImageBox';
+import { Rich } from './Rich';
+import { QuickAdd, WishButton } from './ProductCardActions';
+
+export function ProductBadge({ product, className = '' }: { product: Product; className?: string }) {
+  if (product.stock <= 0) return <span className={`tag tag-soldout ${className}`}>Uitverkocht</span>;
+  if (product.badge === 'nieuw') return <span className={`tag tag-new ${className}`}>Nieuw</span>;
+  if (product.badge === 'gelimiteerd') return <span className={`tag tag-limited ${className}`}>Gelimiteerd</span>;
+  return null;
+}
+
+/** Productkaart (5e-02): passe-partout, hover met CTA en verlanglijst. */
+export function ProductCard({ product, surface = false, interactive = true, priority = false }: { product: Product; surface?: boolean; interactive?: boolean; priority?: boolean }) {
+  const soldOut = product.stock <= 0;
+  return (
+    <article className={`group relative flex flex-col gap-4 ${soldOut ? 'opacity-60' : ''}`}>
+      <div className="relative aspect-[3/4] border border-frame p-[14px] transition-colors group-hover:border-outline group-hover:bg-surface flex flex-col">
+        <Link href={`/product/${product.slug}`} className="relative flex-1" aria-label={product.name}>
+          <ImageBox
+            src={product.images[0]}
+            alt={product.name}
+            caption={product.image_caption}
+            variant={surface ? 'surface' : 'default'}
+            className="absolute inset-0 group-hover:items-center group-hover:justify-center"
+            sizes="(max-width: 640px) 50vw, 25vw"
+            priority={priority}
+            placeholderIndex={placeholderIndexForKey(product.slug)}
+          />
+        </Link>
+        {interactive && !soldOut && <QuickAdd product={product} />}
+        <ProductBadge product={product} className="absolute left-6 top-6" />
+        {interactive && <WishButton slug={product.slug} className="absolute right-6 top-[22px]" />}
+      </div>
+      <div className="flex flex-col gap-[6px]">
+        <div className="label text-muted">{product.material_label}</div>
+        <h3 className="product-name"><Link href={`/product/${product.slug}`} className="hover:text-accent">{product.name}</Link></h3>
+        <div className="flex items-center justify-between">
+          <span className="text-[15px] price">{soldOut ? 'Binnenkort weer' : euro(product.price)}</span>
+          {product.colors.length > 1 && (
+            <span className="flex gap-[6px]">
+              {product.colors.map((c) => (
+                <span key={c.name} title={c.name} className="swatch-sm" style={{ background: c.hex, boxShadow: 'inset 0 0 0 1px var(--line)' }} />
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Categoriekaart (5e-03) */
+export function CategoryCard({ category, count }: { category: Category; count: number }) {
+  return (
+    <Link href={`/collectie/${category.slug}`} className="group flex flex-col gap-4">
+      <div className="relative aspect-[3/4] overflow-hidden">
+        <ImageBox
+          src={category.image_url}
+          alt={category.name}
+          caption={category.image_caption}
+          className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]"
+          sizes="(max-width: 640px) 50vw, 25vw"
+          placeholderIndex={placeholderIndexForKey(category.slug)}
+        />
+      </div>
+      <div className="flex items-baseline justify-between">
+        <span className="font-display text-[28px] leading-tight group-hover:text-accent">{category.name}</span>
+        <span className="text-[12px] font-medium tracking-[.16em] text-muted">{count}</span>
+      </div>
+    </Link>
+  );
+}
+
+/** Verhaalkaart (5e-03) */
+export function StoryCard({ post }: { post: JournalPost }) {
+  return (
+    <Link href={`/journal/${post.slug}`} className="group flex flex-col gap-[18px]">
+      <div className="relative aspect-[4/5] overflow-hidden">
+        <ImageBox src={post.cover_url} alt={post.title.replace(/\*/g, '')} caption={post.cover_caption} className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]" sizes="(max-width: 900px) 100vw, 33vw" placeholderIndex={placeholderIndexForKey(post.slug)} />
+      </div>
+      <div className="flex flex-col gap-[10px]">
+        <div className="label text-accent">{post.category}{post.read_minutes ? ` · ${post.read_minutes} min` : ''}</div>
+        <h3 className="font-display text-[30px] leading-[1.1] group-hover:text-accent"><Rich text={post.title} /></h3>
+        <p className="body-sm text-fg2">{post.excerpt}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** Campagnekaart (5e-03) — donker vlak in raster */
+export function CampaignTile({ className = '' }: { className?: string }) {
+  return (
+    <div className={`band grid sm:grid-cols-2 ${className}`} style={{ border: '1px solid var(--band-line)' }}>
+      <ImageBox alt="Campagnebeeld herfst" caption="campagnebeeld — herfst" variant="band" className="min-h-[280px]" placeholderIndex={5} />
+      <div className="flex flex-col justify-end gap-5 px-9 py-10">
+        <div className="brandline" style={{ color: 'var(--band-accent)' }}>Herfst MMXXVI</div>
+        <div className="font-display text-[clamp(34px,3vw,44px)] leading-[1.02]">Rozen, <i>rook</i> &amp; travertin</div>
+        <p className="body-sm text-band-muted">Een gelimiteerde editie van 120 composities.</p>
+        <Link href="/collectie/herfst-mmxxvi" className="text-link self-start">Bekijk de editie →</Link>
+      </div>
+    </div>
+  );
+}
