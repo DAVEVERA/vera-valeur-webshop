@@ -15,11 +15,13 @@ export default async function Home() {
     <>
       {/* Hero · gesplitst (5f-05) */}
       <section className="wrap grid items-end gap-10 pb-20 pt-8 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:gap-[72px] md:pb-24 md:pt-12">
-        <div className="frame-lg h-[460px] md:h-[720px]">
+        <div className="frame-lg h-[380px] sm:h-[460px] md:h-[720px]">
           <ImageBox
-            alt="Campagnebeeld herfst MMXXVI"
-            caption="campagnebeeld — herfst MMXXVI, zijden pioenen in vaas Ondine, daglicht interieur"
+            src="/heroes/hero-sculpturale-vaas-protea-orchidee.png"
+            alt="Campagnebeeld herfst MMXXVI — sculpturale vaas met zijden protea en orchideeën"
+            caption="campagnebeeld — herfst MMXXVI, sculpturale vaas met zijden bloemen in daglicht"
             className="flex-1 !p-[18px] !text-[12px]"
+            sizes="(max-width: 899px) 100vw, 60vw"
             priority
             placeholderIndex={5}
           />
@@ -64,7 +66,7 @@ export default async function Home() {
 
       {/* Atelier */}
       <section className="wrap grid items-center gap-12 py-24 md:grid-cols-2 md:gap-24 md:py-28">
-        <ImageBox alt="Handen die een zijden blad vormen" caption="atelierbeeld — handen die een zijden blad vormen" className="aspect-square !p-[18px] !text-[12px]" placeholderIndex={0} />
+        <ImageBox alt="Zijden bloemcompositie met de hand gevormd in het Amsterdamse atelier" caption="atelierbeeld — handen die een zijden blad vormen" className="aspect-square !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 50vw" placeholderIndex={0} />
         <div className="flex max-w-[500px] flex-col gap-7">
           <div className="brandline">Het atelier</div>
           <h2 className="h2">Gemaakt om <i>te blijven</i>.</h2>

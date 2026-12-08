@@ -30,8 +30,8 @@ export default function Page() {
         <p className="font-display text-[clamp(28px,2.5vw,36px)] italic leading-[1.2]">Ruimte voor wat leeft. Bloei die blijft.</p>
       </section>
       <section className="wrap pb-24 md:pb-28">
-        <div className="frame-lg h-[380px] md:h-[640px]">
-          <ImageBox alt="Werktafel met zijden bloemen, botanicals en vazen" caption="sfeerbeeld — werktafel met zijden bloemen, botanicals en vazen" className="flex-1 !p-[18px] !text-[12px]" priority sizes="100vw" placeholderIndex={4} />
+        <div className="frame-lg h-[340px] sm:h-[380px] md:h-[640px]">
+          <ImageBox src="/heroes/hero-vazen-collectie-boutique-window.png" alt="Atelier en werktafel met zijden bloemen, botanicals en vazen" caption="sfeerbeeld — werktafel met zijden bloemen, botanicals en vazen" className="flex-1 !p-[18px] !text-[12px]" priority sizes="100vw" placeholderIndex={4} />
         </div>
       </section>
 
@@ -62,7 +62,7 @@ export default function Page() {
       </section>
 
       <section className="wrap grid items-center gap-12 py-24 md:grid-cols-2 md:gap-24 md:py-28">
-        <ImageBox alt="Handen die een zijden pioen vormen" caption="portret — handen die een zijden pioen vormen" className="aspect-[4/5] !p-[18px] !text-[12px]" placeholderIndex={1} />
+        <ImageBox alt="Handen die een zijden pioen vormen in het atelier" caption="portret — handen die een zijden pioen vormen" className="aspect-[4/5] !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 50vw" placeholderIndex={1} />
         <figure className="flex flex-col gap-8">
           <blockquote className="quote text-pretty">“Wat leeft, verdient aandacht. Wat blijft, verdient dezelfde zorg in vorm, kleur en compositie.”</blockquote>
           <figcaption className="label text-muted">— Het atelier</figcaption>
@@ -93,7 +93,7 @@ export default function Page() {
               <Link href="/zakelijk" className="btn btn-feature-ghost">Interieurprojecten</Link>
             </div>
           </div>
-          <ImageBox alt="De showroom bij avondlicht" caption="sfeerbeeld — showroom, avondlicht" variant="feature" className="min-h-[320px] !p-[18px] !text-[12px] md:min-h-[480px]" placeholderIndex={6} />
+          <ImageBox src="/heroes/hero-vazen-collectie-blush-podium.png" alt="De showroom van Vera & Valeur bij avondlicht" caption="sfeerbeeld — showroom, avondlicht" variant="feature" className="min-h-[320px] !p-[18px] !text-[12px] md:min-h-[480px]" sizes="(max-width: 899px) 100vw, 50vw" placeholderIndex={6} />
         </div>
       </section>
       <FooterCompact />

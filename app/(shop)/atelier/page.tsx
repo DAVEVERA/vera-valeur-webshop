@@ -27,7 +27,7 @@ export default function Page() {
 
       <section className="wrap grid items-start gap-12 pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-20 md:pb-28">
         <div id="contact" className="flex flex-col gap-10 scroll-mt-24">
-          <ImageBox alt="De showroom in ochtendlicht" caption="sfeerbeeld — de showroom, ochtendlicht" className="aspect-[4/5] !p-[18px] !text-[12px]" placeholderIndex={3} />
+          <ImageBox src="/heroes/hero-vazen-collectie-boogetalage.png" alt="De showroom van Vera & Valeur in ochtendlicht" caption="sfeerbeeld — de showroom, ochtendlicht" className="aspect-[4/5] !p-[18px] !text-[12px]" sizes="(max-width: 1199px) 100vw, 38vw" placeholderIndex={3} />
           <ul className="flex flex-col border-t border-line text-[15px] leading-[1.6]">
             <li className="flex gap-4 border-b border-line py-[18px]"><Icon name="pin" /><span>Keizersgracht 000<br />1016 Amsterdam</span></li>
             <li className="flex gap-4 border-b border-line py-[18px]"><Icon name="calendar" /><span>Di – za · 10.00 – 18.00<br /><span className="text-muted">Uitsluitend op afspraak</span></span></li>

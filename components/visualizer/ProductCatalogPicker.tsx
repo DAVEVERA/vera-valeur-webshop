@@ -85,10 +85,10 @@ export function ProductCatalogPicker({
                   aria-label={`Selecteer ${product.name}`}
                 >
                   <Image
-                    src={activeVar.imageUrl}
+                    src={activeVar.imageUrl || product.imageUrl}
                     alt={`${product.name} — ${activeVar.name}`}
                     fill
-                    sizes="120px"
+                    sizes="(max-width: 639px) 96px, 112px"
                     className="object-cover"
                   />
                 </button>

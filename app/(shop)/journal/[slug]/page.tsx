@@ -65,7 +65,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 <div key={i} className="grid gap-4 sm:grid-cols-2">
                   {b.images.map((im, imageIndex) => (
                     <figure key={im.label} className="flex flex-col gap-[10px]">
-                      <ImageBox src={im.url} alt={im.caption} caption={im.label} className="aspect-[3/4]" placeholderIndex={coverPlaceholderIndex + imageIndex + 1} />
+                      <ImageBox src={im.url} alt={im.caption} caption={im.label} className="aspect-[3/4]" sizes="(max-width: 639px) 100vw, 360px" placeholderIndex={coverPlaceholderIndex + imageIndex + 1} />
                       <figcaption className="caption">{im.caption}</figcaption>
                     </figure>
                   ))}

@@ -1,7 +1,8 @@
 import 'server-only';
 import { supabasePublic } from './supabase/public';
+import { normalizeImageList, normalizeImageUrl } from './placeholder-images';
 import * as seed from './seed';
-import type { Category, CategorySlug, JournalPost, Product } from './types';
+import type { Category, CategorySlug, JournalBlock, JournalPost, Product } from './types';
 
 /**
  * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
@@ -10,34 +11,70 @@ import type { Category, CategorySlug, JournalPost, Product } from './types';
 
 const byFeatured = (a: Product, b: Product) => b.featured - a.featured || a.name.localeCompare(b.name);
 
+function normalizeCategory(category: Category): Category {
+  return {
+    ...category,
+    image_url: normalizeImageUrl(category.image_url, category.slug),
+  };
+}
+
+function normalizeProduct(product: Product): Product {
+  return {
+    ...product,
+    images: normalizeImageList(product.images, product.slug),
+  };
+}
+
+function normalizeJournalBlock(block: JournalBlock, slug: string): JournalBlock {
+  if (block.type !== 'images') return block;
+  return {
+    ...block,
+    images: block.images.map((img) => ({
+      ...img,
+      url: normalizeImageUrl(img.url, slug),
+    })),
+  };
+}
+
+function normalizeJournalPost(post: JournalPost): JournalPost {
+  return {
+    ...post,
+    cover_url: normalizeImageUrl(post.cover_url, post.slug),
+    body: Array.isArray(post.body)
+      ? post.body.map((block) => normalizeJournalBlock(block, post.slug))
+      : [],
+  };
+}
+
 export async function getCategories(): Promise<Category[]> {
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('categories').select('*').order('sort');
-    if (!error && data) return data as Category[];
+    if (!error && data) return (data as Category[]).map(normalizeCategory);
     console.error('[data] categories', error?.message);
   }
-  return seed.categories;
+  return seed.categories.map(normalizeCategory);
 }
 
 export async function getProducts(): Promise<Product[]> {
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('products').select('*').eq('active', true);
-    if (!error && data) return (data as Product[]).sort(byFeatured);
+    if (!error && data) return (data as Product[]).map(normalizeProduct).sort(byFeatured);
     console.error('[data] products', error?.message);
   }
-  return [...seed.products].sort(byFeatured);
+  return seed.products.map(normalizeProduct).sort(byFeatured);
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('products').select('*').eq('slug', slug).eq('active', true).maybeSingle();
-    if (!error) return (data as Product) ?? null;
+    if (!error) return data ? normalizeProduct(data as Product) : null;
     console.error('[data] product', error.message);
   }
-  return seed.products.find((p) => p.slug === slug) ?? null;
+  const found = seed.products.find((p) => p.slug === slug);
+  return found ? normalizeProduct(found) : null;
 }
 
 export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
@@ -57,10 +94,10 @@ export async function getJournal(): Promise<JournalPost[]> {
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('journal_posts').select('*').eq('published', true).order('published_at', { ascending: false });
-    if (!error && data) return data as JournalPost[];
+    if (!error && data) return (data as JournalPost[]).map(normalizeJournalPost);
     console.error('[data] journal', error?.message);
   }
-  return [...seed.journal].sort((a, b) => b.published_at.localeCompare(a.published_at));
+  return seed.journal.map(normalizeJournalPost).sort((a, b) => b.published_at.localeCompare(a.published_at));
 }
 
 export async function getPost(slug: string): Promise<JournalPost | null> {

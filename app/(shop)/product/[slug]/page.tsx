@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
       {product.craft_title && (
         <section className="wrap grid items-center gap-12 bg-surface py-20 md:grid-cols-2 md:gap-24 md:py-24">
-          <ImageBox alt="Detail van het ambacht" caption="detailbeeld — zijden bloemblad, nerven en verftextuur, macro" className="aspect-[16/10] !p-[18px] !text-[12px]" placeholderIndex={7} />
+          <ImageBox alt={`Detail van het ambacht — ${product.name}`} caption="detailbeeld — zijden bloemblad, nerven en verftextuur, macro" className="aspect-[16/10] !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 50vw" placeholderIndex={7} />
           <div className="flex max-w-[480px] flex-col gap-6">
             <div className="brandline">Het ambacht</div>
             <h2 className="h3"><Rich text={product.craft_title} /></h2>

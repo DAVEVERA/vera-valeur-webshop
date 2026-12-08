@@ -1,18 +1,32 @@
 /**
- * Tijdelijke beeldset uit public/src. De tweede eucalyptus-file is bewust
- * uitgesloten: eucalyptus-hortensia-boeket-geribbelde-vaas.png is
- * byte-voor-byte gelijk aan eucalyptusboeke.png.
+ * Gecureerde beeldset uit public/images/bloemstukken (exacte bestandsnamen,
+ * hoofdlettergevoelig voor Linux/Vercel).
  */
 export const placeholderImages = [
-  '/src/eucalyptusboeke.png',
-  '/src/Minimalcalla.png',
-  '/src/Minimalkera.png',
-  '/src/Minimallila.png',
-  '/src/orchideekera.png',
-  '/src/rozenautumn.png',
-  '/src/Rozenautumn2.png',
-  '/src/Smalltensia.png',
+  '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
+  '/images/bloemstukken/minimalcalla.png',
+  '/images/bloemstukken/minimalkera.png',
+  '/images/bloemstukken/minimallila.png',
+  '/images/bloemstukken/orchideekera.png',
+  '/images/bloemstukken/rozenautumn.png',
+  '/images/bloemstukken/rozenautumn2.png',
+  '/images/bloemstukken/smalltensia.png',
 ] as const;
+
+const legacySrcMap: Record<string, string> = {
+  'eucalyptusboeke.png': '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
+  'eucalyptus-hortensia-boeket-geribbelde-vaas.png': '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
+  'minimalcalla.png': '/images/bloemstukken/minimalcalla.png',
+  'minimalkera.png': '/images/bloemstukken/minimalkera.png',
+  'minimallila.png': '/images/bloemstukken/minimallila.png',
+  'orchideekera.png': '/images/bloemstukken/orchideekera.png',
+  'rozenautumn.png': '/images/bloemstukken/rozenautumn.png',
+  'rozenautumn2.png': '/images/bloemstukken/rozenautumn2.png',
+  'rozenautumnchristmas.png': '/images/bloemstukken/rozenautumnchristmas.png',
+  'rozenautumnontable.png': '/images/bloemstukken/rozenautumnontable.png',
+  'smalltensia.png': '/images/bloemstukken/smalltensia.png',
+  'lenteboeke.png': '/images/bloemstukken/lenteboeke.png',
+};
 
 const curatedIndexes: Record<string, number> = {
   'pivoine-sauvage': 0,
@@ -67,4 +81,36 @@ export function placeholderImageForKey(key: string) {
 export function placeholderSequence(key: string, count: number) {
   const start = placeholderIndexForKey(key);
   return Array.from({ length: count }, (_, index) => placeholderImage(start + index));
+}
+
+/**
+ * Normaliseert een afbeelding-URL zodat legacy src-paden (ook vanuit een
+ * bestaande Supabase-database) altijd worden omgezet naar geldige,
+ * hoofdlettergevoelige paden onder public/images.
+ */
+export function normalizeImageUrl(url: string | null | undefined, fallbackKey?: string): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+
+  if (trimmed.toLowerCase().startsWith('/src/')) {
+    const filename = trimmed.slice(5).toLowerCase();
+    return legacySrcMap[filename] ?? (fallbackKey ? placeholderImageForKey(fallbackKey) : placeholderImages[0]);
+  }
+
+  return trimmed;
+}
+
+export function normalizeImageList(urls: readonly string[] | null | undefined, fallbackKey?: string): string[] {
+  if (!Array.isArray(urls) || urls.length === 0) return [];
+  const out: string[] = [];
+  for (const raw of urls) {
+    const normalized = normalizeImageUrl(raw, fallbackKey);
+    if (normalized) out.push(normalized);
+  }
+  return out;
 }

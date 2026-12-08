@@ -26,7 +26,7 @@ export function ProductCard({ product, surface = false, interactive = true, prio
             caption={product.image_caption}
             variant={surface ? 'surface' : 'default'}
             className="absolute inset-0 group-hover:items-center group-hover:justify-center"
-            sizes="(max-width: 640px) 50vw, 25vw"
+            sizes="(max-width: 899px) 50vw, 25vw"
             priority={priority}
             placeholderIndex={placeholderIndexForKey(product.slug)}
           />
@@ -63,7 +63,7 @@ export function CategoryCard({ category, count }: { category: Category; count: n
           alt={category.name}
           caption={category.image_caption}
           className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]"
-          sizes="(max-width: 640px) 50vw, 25vw"
+          sizes="(max-width: 899px) 50vw, 25vw"
           placeholderIndex={placeholderIndexForKey(category.slug)}
         />
       </div>
@@ -80,7 +80,7 @@ export function StoryCard({ post }: { post: JournalPost }) {
   return (
     <Link href={`/journal/${post.slug}`} className="group flex flex-col gap-[18px]">
       <div className="relative aspect-[4/5] overflow-hidden">
-        <ImageBox src={post.cover_url} alt={post.title.replace(/\*/g, '')} caption={post.cover_caption} className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]" sizes="(max-width: 900px) 100vw, 33vw" placeholderIndex={placeholderIndexForKey(post.slug)} />
+        <ImageBox src={post.cover_url} alt={post.title.replace(/\*/g, '')} caption={post.cover_caption} className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]" sizes="(max-width: 639px) 100vw, (max-width: 899px) 50vw, 33vw" placeholderIndex={placeholderIndexForKey(post.slug)} />
       </div>
       <div className="flex flex-col gap-[10px]">
         <div className="label text-accent">{post.category}{post.read_minutes ? ` · ${post.read_minutes} min` : ''}</div>
@@ -95,7 +95,7 @@ export function StoryCard({ post }: { post: JournalPost }) {
 export function CampaignTile({ className = '' }: { className?: string }) {
   return (
     <div className={`band grid sm:grid-cols-2 ${className}`} style={{ border: '1px solid var(--band-line)' }}>
-      <ImageBox alt="Campagnebeeld herfst" caption="campagnebeeld — herfst" variant="band" className="min-h-[280px]" placeholderIndex={5} />
+      <ImageBox alt="Campagnebeeld herfstcollectie — rozen, rookglas en travertin" caption="campagnebeeld — herfst" variant="band" className="min-h-[280px]" sizes="(max-width: 639px) 100vw, 50vw" placeholderIndex={5} />
       <div className="flex flex-col justify-end gap-5 px-9 py-10">
         <div className="brandline" style={{ color: 'var(--band-accent)' }}>Herfst MMXXVI</div>
         <div className="font-display text-[clamp(34px,3vw,44px)] leading-[1.02]">Rozen, <i>rook</i> &amp; travertin</div>

@@ -7,7 +7,8 @@ import { Icon } from './Icon';
 import { ImageBox } from './ImageBox';
 
 export function Gallery({ images, caption, name, badge }: { images: string[]; caption: string; name: string; badge?: React.ReactNode }) {
-  const slides = (images.length ? images : placeholderSequence(name, 4)).map((src) => ({ src, label: '' }));
+  const validImages = images.map((src) => src.trim()).filter((src) => Boolean(src) && !src.startsWith('/src/'));
+  const slides = (validImages.length ? validImages : placeholderSequence(name, 4)).map((src) => ({ src, label: '' }));
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
 
@@ -26,16 +27,16 @@ export function Gallery({ images, caption, name, badge }: { images: string[]; ca
   const cur = slides[i];
   return (
     <div className="grid gap-5 md:grid-cols-[96px_minmax(0,1fr)]">
-      <div className="order-2 flex gap-3 md:order-1 md:flex-col">
+      <div className="order-2 flex gap-3 overflow-x-auto no-scrollbar md:order-1 md:flex-col md:overflow-visible">
         {slides.map((s, n) => (
           <button key={n} type="button" onClick={() => setI(n)} aria-label={`Beeld ${n + 1}`} aria-current={i === n}
-            className={`relative aspect-[3/4] w-[72px] md:w-auto border ${i === n ? 'border-outline' : 'border-transparent'}`}>
+            className={`relative aspect-[3/4] w-[72px] shrink-0 md:w-auto border ${i === n ? 'border-outline' : 'border-transparent'}`}>
             <ImageBox src={s.src} alt="" caption={s.label} className="absolute inset-0 !p-[6px] !text-[9px]" sizes="96px" />
           </button>
         ))}
       </div>
       <div className="frame-lg relative order-1 aspect-[4/5] md:order-2">
-        <ImageBox src={cur.src} alt={name} caption={caption} className="flex-1 !p-[18px] !pr-20 !text-[12px]" priority sizes="(max-width: 900px) 100vw, 45vw" />
+        <ImageBox src={cur.src} alt={name} caption={caption} className="flex-1 !p-[18px] !pr-20 !text-[12px]" priority sizes="(max-width: 899px) 100vw, 50vw" />
         {badge && <div className="absolute left-9 top-9">{badge}</div>}
         <button type="button" onClick={() => setZoom(true)} aria-label="Inzoomen" className="absolute bottom-9 right-9 flex h-11 w-11 items-center justify-center bg-bg hover:text-accent">
           <Icon name="zoom" />
@@ -50,7 +51,7 @@ export function Gallery({ images, caption, name, badge }: { images: string[]; ca
           </div>
           <div className="wrap relative flex flex-1 items-center justify-center pb-10">
             <div className="relative h-full w-full max-w-[900px]">
-              {cur.src ? <Image src={cur.src} alt={name} fill className="object-contain" sizes="100vw" /> : <ImageBox alt={name} caption={caption} className="absolute inset-0 !text-[12px]" />}
+              {cur.src && !cur.src.startsWith('/src/') ? <Image src={cur.src} alt={name} fill className="object-contain" sizes="100vw" /> : <ImageBox alt={name} caption={caption} className="absolute inset-0 !text-[12px]" sizes="100vw" />}
             </div>
             <button onClick={() => setI((x) => (x - 1 + slides.length) % slides.length)} aria-label="Vorige" className="absolute left-[var(--gutter)] flex h-11 w-11 items-center justify-center border border-line bg-bg"><Icon name="prev" size={18} /></button>
             <button onClick={() => setI((x) => (x + 1) % slides.length)} aria-label="Volgende" className="absolute right-[var(--gutter)] flex h-11 w-11 items-center justify-center border border-outline bg-bg"><Icon name="next" size={18} /></button>

@@ -36,7 +36,7 @@ export function Cart() {
             {items.map((it) => (
               <div key={it.key} className="grid grid-cols-[96px_minmax(0,1fr)] gap-5 border-b border-line py-8 sm:grid-cols-[140px_minmax(0,1fr)_auto] sm:gap-8">
                 <Link href={`/product/${it.slug}`} className="relative aspect-[3/4]">
-                  <ImageBox src={it.image} alt={it.name} caption={it.slug.split('-')[0]} className="absolute inset-0 !p-2 !text-[10px]" sizes="140px" />
+                  <ImageBox src={it.image} alt={it.name} caption={it.slug.split('-')[0]} className="absolute inset-0 !p-2 !text-[10px]" sizes="(max-width: 639px) 96px, 140px" />
                 </Link>
                 <div className="flex flex-col gap-2">
                   <div className="label text-muted">{it.material_label}</div>

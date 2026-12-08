@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: { categorie
       {featured && (
         <section className="wrap grid items-center gap-10 pb-24 pt-16 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-16">
           <Link href={`/journal/${featured.slug}`} className="frame-lg aspect-[4/3]">
-            <ImageBox src={featured.cover_url} alt={featured.title.replace(/\*/g, '')} caption={featured.cover_caption} className="relative flex-1 !p-[18px] !text-[12px]" priority placeholderIndex={placeholderIndexForKey(featured.slug)} />
+            <ImageBox src={featured.cover_url} alt={featured.title.replace(/\*/g, '')} caption={featured.cover_caption} className="relative flex-1 !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 58vw" priority placeholderIndex={placeholderIndexForKey(featured.slug)} />
           </Link>
           <div className="flex flex-col gap-6">
             <div className="label text-accent">{featured.category}{featured.read_minutes ? ` · ${featured.read_minutes} min lezen` : ''}</div>

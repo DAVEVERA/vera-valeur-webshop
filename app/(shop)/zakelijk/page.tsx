@@ -41,8 +41,8 @@ export default function Page() {
             <a href="#projecten" className="btn btn-secondary">Bekijk projecten</a>
           </div>
         </div>
-        <div className="frame-lg h-[420px] md:h-[680px]">
-          <ImageBox alt="Mosswand in een lobby" caption="projectbeeld — mosswand in lobby, travertin balie, zijden orchideeën" className="flex-1 !p-[18px] !text-[12px]" priority placeholderIndex={4} />
+        <div className="frame-lg h-[360px] sm:h-[420px] md:h-[680px]">
+          <ImageBox src="/corporate/corporate1.png" alt="Botanische moswand en zijden compositie in een zakelijke lobby" caption="projectbeeld — moswand in lobby, travertin balie, zijden orchideeën" className="flex-1 !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 56vw" priority placeholderIndex={4} />
         </div>
       </section>
 
@@ -51,7 +51,7 @@ export default function Page() {
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
           {make.map(([cap, t, d], index) => (
             <div key={t} className="flex flex-col gap-4">
-              <ImageBox alt={t} caption={cap} className="aspect-[4/5]" placeholderIndex={index} />
+              <ImageBox alt={`${t} — zakelijke botanische inrichting van Vera & Valeur`} caption={cap} className="aspect-[4/5]" sizes="(max-width: 899px) 50vw, 25vw" placeholderIndex={index} />
               <h3 className="font-display text-[26px]">{t}</h3>
               <p className="body-sm text-fg2">{d}</p>
             </div>
@@ -60,7 +60,7 @@ export default function Page() {
       </section>
 
       <section className="wrap grid items-center gap-12 py-24 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-24 md:py-28">
-        <ImageBox alt="Detail van een mosswand" caption="detail — mosswand, structuur van kussenmos en rendiermos" className="aspect-[4/3] !p-[18px] !text-[12px]" placeholderIndex={5} />
+        <ImageBox src="/corporate/corporate2.png" alt="Detail van een handgemaakte moswand met kussenmos en rendiermos" caption="detail — moswand, structuur van kussenmos en rendiermos" className="aspect-[4/3] !p-[18px] !text-[12px]" sizes="(max-width: 899px) 100vw, 55vw" placeholderIndex={5} />
         <div className="flex flex-col gap-7">
           <div className="brandline">De mosswand</div>
           <h2 className="font-display text-[clamp(38px,3.6vw,52px)] leading-[1.05]">Levend van uiterlijk, <i>tijdloos</i> van aard.</h2>
@@ -85,12 +85,12 @@ export default function Page() {
 
       <section id="projecten" className="wrap grid scroll-mt-20 gap-6 pb-24 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:pb-28">
         {[
-          ['project — kantoor, mosswand 42 m²', 'Kantoor Zuidas', 'Botanische wand', 'aspect-[16/10]'],
-          ['project — hotel', 'Boutique hotel', 'Hospitality', 'aspect-[16/10] md:aspect-auto md:flex-1'],
-          ['project — boutique', 'Flagshipstore', 'Etalage', 'aspect-[16/10] md:aspect-auto md:flex-1'],
-        ].map(([cap, t, k, cls], index) => (
+          ['/corporate/corporate1.png', 'project — kantoor, mosswand 42 m²', 'Kantoor Zuidas', 'Botanische wand', 'aspect-[16/10]', '(max-width: 899px) 100vw, 50vw'],
+          ['/corporate/corporate2.png', 'project — hotel', 'Boutique hotel', 'Hospitality', 'aspect-[16/10] md:aspect-auto md:flex-1', '(max-width: 899px) 100vw, 25vw'],
+          ['/corporate/corporate3.png', 'project — boutique', 'Flagshipstore', 'Etalage', 'aspect-[16/10] md:aspect-auto md:flex-1', '(max-width: 899px) 100vw, 25vw'],
+        ].map(([src, cap, t, k, cls, sizes], index) => (
           <div key={t} className="flex flex-col gap-[14px]">
-            <ImageBox alt={t} caption={cap} className={cls} placeholderIndex={6 + index} />
+            <ImageBox src={src} alt={`${t} — ${k.toLowerCase()} door Vera & Valeur`} caption={cap} className={cls} sizes={sizes} placeholderIndex={6 + index} />
             <div className="flex items-baseline justify-between text-[14px]">
               <span className="font-display text-[22px]">{t}</span><span className="text-muted">{k}</span>
             </div>
