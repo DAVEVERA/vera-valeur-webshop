@@ -1034,36 +1034,6 @@
         "vase-59/2.webp"
       ]
     },
-    "lepelclub-lepelset-rose-spoons": {
-      "sku": "lepelclub-lepelset-rose-spoons",
-      "name": "Cadeau upgrade: Lepelclub Lepelset - Rose Spoons",
-      "category": "boeketten",
-      "variant": "collectie",
-      "height_cm": 55,
-      "width_cm": 40,
-      "depth_cm": 40,
-      "primary_color_hex": "#DDD3C5",
-      "material": "Zijde & real-touch botanicals",
-      "images": [
-        "lepelclub-lepelset-rose-spoons/1.webp",
-        "lepelclub-lepelset-rose-spoons/2.webp",
-        "lepelclub-lepelset-rose-spoons/3.webp"
-      ]
-    },
-    "bag-gb-01": {
-      "sku": "bag-gb-01",
-      "name": "Good Bag GB.01",
-      "category": "boeketten",
-      "variant": "collectie",
-      "height_cm": 55,
-      "width_cm": 40,
-      "depth_cm": 40,
-      "primary_color_hex": "#DDD3C5",
-      "material": "Zijde & real-touch botanicals",
-      "images": [
-        "bag-gb-01/1.webp"
-      ]
-    },
     "kunstboeket-ss10": {
       "sku": "kunstboeket-ss10",
       "name": "Zijden Boeket XL | SS.10",

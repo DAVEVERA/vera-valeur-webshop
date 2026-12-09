@@ -402,8 +402,24 @@ def main() -> int:
                     "images": [{"src": img_url}],
                 }
 
-    # Filter out non-product items (e.g. gift cards / merchandise / shipping protection if any)
-    skip_keywords = ("cadeaubon", "giftcard", "gift card", "verzend", "t-shirt", "hoodie", "merchandise", "sample-sale-ticket")
+    # Filter out non-floral / non-product items (e.g. gift cards, spoons, bags, merchandise)
+    skip_keywords = (
+        "cadeaubon",
+        "giftcard",
+        "gift card",
+        "verzend",
+        "t-shirt",
+        "hoodie",
+        "merchandise",
+        "sample-sale-ticket",
+        "lepelset",
+        "lepelclub",
+        "spoons",
+        "bag-",
+        "good bag",
+        "atelier tas",
+    )
+    skip_regex = re.compile(r"(?i)\b(?:spoons?|lepel(?:set|club)?|bags?|tas(?:sen)?)\b")
 
     # 4. Build download tasks and catalog records
     used_slugs: set[str] = set()
@@ -411,7 +427,11 @@ def main() -> int:
 
     for handle, prod in by_handle.items():
         raw_title = str(prod.get("title") or handle)
-        if any(k in handle.lower() or k in raw_title.lower() for k in skip_keywords):
+        if (
+            any(k in handle.lower() or k in raw_title.lower() for k in skip_keywords)
+            or skip_regex.search(handle)
+            or skip_regex.search(raw_title)
+        ):
             continue
 
         # Ensure unique clean lowercase slug
