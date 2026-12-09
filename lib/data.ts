@@ -6,19 +6,27 @@ import type { Category, CategorySlug, JournalBlock, JournalPost, Product, Season
 
 /**
  * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
- * anders uit de lokale startcatalogus (lib/seed.ts).
+ * en vult ontbrekende categorieën/producten naadloos aan vanuit lib/seed.ts
+ * (Supabase blijft leidend voor bestaande slugs).
  */
 
 const byFeatured = (a: Product, b: Product) => b.featured - a.featured || a.name.localeCompare(b.name);
-
-function normalizeCategory(category: Category): Category {
-  return {
-    ...category,
-    image_url: normalizeImageUrl(category.image_url, category.slug),
-  };
-}
+const bySort = (a: Category, b: Category) => a.sort - b.sort || a.name.localeCompare(b.name);
 
 const VALID_SEASONS = new Set<SeasonSlug>(['lente', 'zomer', 'herfst', 'winter', 'kerst']);
+const seedCategoryBySlug = new Map(seed.categories.map((c) => [c.slug, c]));
+
+function normalizeCategory(category: Category): Category {
+  const seedFallback = seedCategoryBySlug.get(category.slug);
+  const resolvedUrl =
+    normalizeImageUrl(category.image_url, category.slug) ??
+    normalizeImageUrl(seedFallback?.image_url, category.slug);
+
+  return {
+    ...category,
+    image_url: resolvedUrl,
+  };
+}
 
 function resolveSeason(product: Product): SeasonSlug | null {
   if (product.season && VALID_SEASONS.has(product.season)) return product.season;
@@ -57,32 +65,51 @@ function normalizeJournalPost(post: JournalPost): JournalPost {
   };
 }
 
+function mergeBySlug<T extends { slug: string }>(remote: T[], local: T[]): T[] {
+  const merged = new Map<string, T>();
+  for (const item of local) {
+    merged.set(item.slug, item);
+  }
+  for (const item of remote) {
+    merged.set(item.slug, item);
+  }
+  return Array.from(merged.values());
+}
+
 export async function getCategories(): Promise<Category[]> {
+  const localCategories = seed.categories.map(normalizeCategory);
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('categories').select('*').order('sort');
-    if (!error && data) return (data as Category[]).map(normalizeCategory);
+    if (!error && data) {
+      const remoteCategories = (data as Category[]).map(normalizeCategory);
+      return mergeBySlug(remoteCategories, localCategories).sort(bySort);
+    }
     console.error('[data] categories', error?.message);
   }
-  return seed.categories.map(normalizeCategory);
+  return localCategories.sort(bySort);
 }
 
 export async function getProducts(): Promise<Product[]> {
+  const localProducts = seed.products.map(normalizeProduct);
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('products').select('*').eq('active', true);
-    if (!error && data) return (data as Product[]).map(normalizeProduct).sort(byFeatured);
+    if (!error && data) {
+      const remoteProducts = (data as Product[]).map(normalizeProduct);
+      return mergeBySlug(remoteProducts, localProducts).sort(byFeatured);
+    }
     console.error('[data] products', error?.message);
   }
-  return seed.products.map(normalizeProduct).sort(byFeatured);
+  return localProducts.sort(byFeatured);
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
   const db = supabasePublic();
   if (db) {
     const { data, error } = await db.from('products').select('*').eq('slug', slug).eq('active', true).maybeSingle();
-    if (!error) return data ? normalizeProduct(data as Product) : null;
-    console.error('[data] product', error.message);
+    if (!error && data) return normalizeProduct(data as Product);
+    if (error) console.error('[data] product', error.message);
   }
   const found = seed.products.find((p) => p.slug === slug);
   return found ? normalizeProduct(found) : null;
