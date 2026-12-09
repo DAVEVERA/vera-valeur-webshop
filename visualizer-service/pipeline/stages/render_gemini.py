@@ -8,7 +8,7 @@ from typing import Optional, Protocol
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from catalog import load_reference_pack, resolve_product
+from catalog import load_reference_pack, load_reference_pack_multi, resolve_product
 from models import QualityOption, SceneJson, SceneSurface
 
 
@@ -72,23 +72,28 @@ def build_gemini_prompt(
         f"depth: {p.depth_cm:.1f} cm, color reference: {p.primary_color_hex}"
         for p in specs
     )
+    multi_note = (
+        f"- STYLED ENSEMBLE ({len(specs)} PIECES): Arrange ALL {len(specs)} listed pieces together naturally as a cohesive luxury grouping on the {surface.label} around [{anchor[0]:.3f}, {anchor[1]:.3f}] with realistic spacing, slight depth staggering, and shared contact shadows."
+        if len(specs) > 1
+        else "- Reproduce the exact vase shape, glaze/texture, floral species, petal colors, stem density, and proportions from Images 2–6. Never substitute a generic vase or generic flowers."
+    )
     lighting = scene.lighting
     camera = scene.camera
     return f"""
 TASK: Ultra-Photorealistic Luxury Interior Product Placement for Vera & Valeur.
-You are editing Image 1 (an existing real interior photograph) to physically place the exact luxury floral/ceramic piece shown in Images 2–6 onto the {surface.label}.
+You are editing Image 1 (an existing real interior photograph) to physically place the exact luxury floral/ceramic piece(s) shown in Images 2–6 onto the {surface.label}.
 
 REFERENCE IMAGES (6 total, in strict order):
 1. Full uncropped target room photograph with a thin 1px magenta (#FF00FF) rectangle marking the edit_region.
-2. Real product photo (angle 1).
-3. Real product photo (angle 2).
-4. Real product photo (angle 3).
+2. Real product photo (reference 1).
+3. Real product photo (reference 2).
+4. Real product photo (reference 3).
 5. Real product front variant reference.
 6. Close-up macro texture & material reference of the real product.
 
 PRODUCT SPECIFICATION (MATCH IMAGES 2–6 FAITHFULLY):
 {product_lines}
-- Reproduce the exact vase shape, glaze/texture, floral species, petal colors, stem density, and proportions from Images 2–6. Never substitute a generic vase or generic flowers.
+{multi_note}
 
 PLACEMENT, PERSPECTIVE & SCALE (STRICT):
 - Surface: {surface.label} ({surface.type}), estimated {surface.estimated_width_cm:.0f} x {surface.estimated_depth_cm:.0f} cm.
@@ -249,9 +254,9 @@ class GeminiFlashImageRenderer:
         px_per_cm: float,
         quality: QualityOption = "1K",
     ) -> RenderOutput:
-        # Build exact 6 reference images: [room_with_magenta_border, 3 angles on white, front variant, macro]
+        # Build exact 6 reference images: [room_with_magenta_border, 5 real product reference slots]
         bordered_room = draw_magenta_edit_border(room_image, edit_region)
-        ref_pack = load_reference_pack(skus[0], self.assets_dir)
+        ref_pack = load_reference_pack_multi(skus, self.assets_dir)
         assert len(ref_pack) == 5, "Product reference pack must contain exactly 5 images."
         six_images = [bordered_room, *ref_pack]
 
@@ -310,7 +315,7 @@ class StubGeminiRenderer:
     ) -> RenderOutput:
         # Exercise the exact 6-image preparation & prompt builder even in stub mode
         _ = draw_magenta_edit_border(room_image, edit_region)
-        ref_pack = load_reference_pack(skus[0], self.assets_dir)
+        ref_pack = load_reference_pack_multi(skus, self.assets_dir)
         prompt = build_gemini_prompt(scene, surface, anchor, edit_region, skus, px_per_cm, quality)
 
         out = room_image.convert("RGBA").copy()

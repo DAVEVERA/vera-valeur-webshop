@@ -4,6 +4,7 @@ import hmac
 import logging
 import secrets
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -22,6 +23,7 @@ from models import (
     HealthResponse,
     JobState,
     JobStatusResponse,
+    LightingOverride,
     MasksJson,
     PlaceRequest,
     PlaceResponse,
@@ -60,6 +62,12 @@ STEP_TO_STATE: dict[str, JobState] = {
     "done": "done",
 }
 
+LIGHTING_PRESETS: dict[str, dict[str, Any]] = {
+    "warm_evening": {"key_kelvin": 2800, "white_balance_cast": "warm", "softness": 0.75},
+    "soft_daylight": {"key_kelvin": 4800, "white_balance_cast": "neutral", "softness": 0.65},
+    "bright_morning": {"key_kelvin": 5600, "white_balance_cast": "cool", "softness": 0.45},
+}
+
 
 @dataclass
 class PhotoRecord:
@@ -85,6 +93,8 @@ class JobRecord:
     step_meta: dict[str, Any] = field(default_factory=dict)
     surface_id: Optional[str] = None
     anchor: Optional[list[float]] = None
+    auto_place: bool = True
+    lighting_override: LightingOverride = "auto"
     ignore_low_light: bool = False
     scene: Optional[SceneJson] = None
     masks: Optional[MasksJson] = None
@@ -119,6 +129,7 @@ class VisualizerServiceState:
         self._lock = threading.Lock()
         self.photos: dict[str, PhotoRecord] = {}
         self.jobs: dict[str, JobRecord] = {}
+        self.scene_cache: dict[str, tuple[SceneJson, float]] = {}  # photo_id -> (scene, expires_epoch)
 
     def _set_state(
         self,
@@ -172,34 +183,73 @@ class VisualizerServiceState:
 
         try:
             stage_cb = self._make_stage_cb(job)
-            self._set_state(job, "analysing", 15, step_key="analysing")
-            room_img = Image.open(BytesIO(raw)).convert("RGB")
-            p1 = self.orchestrator.run_phase1(
-                room_img,
-                job.skus,
-                ignore_low_light=job.ignore_low_light,
-                on_stage=stage_cb,
-            )
+            now_epoch = time.time()
+            cached_scene: Optional[SceneJson] = None
             with self._lock:
-                job.scene = p1.scene
-                job.traces.extend(p1.traces)
+                entry = self.scene_cache.get(job.photo_id)
+                if entry and entry[1] > now_epoch:
+                    cached_scene = entry[0].model_copy(deep=True)
+                elif entry:
+                    self.scene_cache.pop(job.photo_id, None)
 
-            if p1.fatal_blockers:
-                first = p1.fatal_blockers[0]
-                self._fail_job(job_id, first.code, first.message)
-                return
+            if cached_scene is not None:
+                scene = cached_scene
+                needs_choice = len(scene.surfaces) != 1
+                with self._lock:
+                    job.scene = scene
+                    job.traces.append(
+                        StageTrace(
+                            name="phase1_scene_analysis",
+                            adapter="scene-cache",
+                            duration_ms=0.0,
+                            status="skipped",
+                            metadata={"cached": True, "surfaces": len(scene.surfaces)},
+                        )
+                    )
+            else:
+                self._set_state(job, "analysing", 15, step_key="analysing")
+                room_img = Image.open(BytesIO(raw)).convert("RGB")
+                p1 = self.orchestrator.run_phase1(
+                    room_img,
+                    job.skus,
+                    ignore_low_light=job.ignore_low_light,
+                    on_stage=stage_cb,
+                )
+                with self._lock:
+                    job.scene = p1.scene
+                    job.traces.extend(p1.traces)
 
-            # If caller did not specify a surface AND there are != 1 surfaces, pause for interactive choice
-            if job.surface_id is None and p1.needs_surface_choice:
+                if p1.fatal_blockers:
+                    first = p1.fatal_blockers[0]
+                    self._fail_job(job_id, first.code, first.message)
+                    return
+
+                scene = p1.scene
+                needs_choice = p1.needs_surface_choice
+                ttl_s = self.settings.default_ttl_hours * 3600
+                with self._lock:
+                    self.scene_cache[job.photo_id] = (scene.model_copy(deep=True), time.time() + ttl_s)
+
+            # Pause in awaiting_choice ONLY when auto_place=False and caller did not pre-select surface/anchor
+            if not job.auto_place and job.surface_id is None and job.anchor is None and needs_choice:
                 self._set_state(job, "awaiting_choice", 35, step_key="awaiting_choice")
                 return
 
-            # Skip awaiting_choice when there is 1 clear surface (or caller pre-selected surface)
-            if job.surface_id is None and len(p1.scene.surfaces) == 1:
-                with self._lock:
-                    job.surface_id = p1.scene.surfaces[0].id
-                    if p1.scene.placements:
-                        job.anchor = p1.scene.placements[0].anchor
+            # Auto-select highest-confidence surface & placement anchor if not explicitly provided
+            with self._lock:
+                if job.surface_id is None and scene.surfaces:
+                    best_surface = max(scene.surfaces, key=lambda s: s.confidence)
+                    job.surface_id = best_surface.id
+                if job.anchor is None and job.surface_id is not None:
+                    matching = next((p for p in scene.placements if p.surface_id == job.surface_id), None)
+                    if matching is not None:
+                        job.anchor = list(matching.anchor)
+                    else:
+                        surf_obj = next((s for s in scene.surfaces if s.id == job.surface_id), None)
+                        if surf_obj is not None:
+                            cx = sum(pt[0] for pt in surf_obj.polygon) / 4.0
+                            cy = sum(pt[1] for pt in surf_obj.polygon) / 4.0
+                            job.anchor = [round(cx, 4), round(cy, 4)]
 
             self.execute_phase2_and_3(job_id)
         except Exception:
@@ -216,14 +266,25 @@ class VisualizerServiceState:
             if job is None or job.scene is None:
                 return
             photo = self.photos.get(job.photo_id)
-            scene = job.scene
+            scene = job.scene.model_copy(deep=True)
             surface_id = job.surface_id
             anchor = job.anchor
             skus = list(job.skus)
             quality = job.quality
+            lighting_override = job.lighting_override or "auto"
         if photo is None:
             self._fail_job(job_id, "photo_not_found", "Foto niet gevonden.")
             return
+
+        # Apply optional Configurator lighting override without mutating the cached base scene
+        preset = LIGHTING_PRESETS.get(lighting_override)
+        if preset:
+            scene.lighting.key_kelvin = preset["key_kelvin"]
+            scene.lighting.white_balance_cast = preset["white_balance_cast"]
+            scene.lighting.softness = preset["softness"]
+            with self._lock:
+                job.scene = scene
+                job.step_meta["key_kelvin"] = scene.lighting.key_kelvin
 
         raw = self.storage.get_bytes(photo.storage_key)
         if raw is None:
@@ -267,7 +328,7 @@ class VisualizerServiceState:
             self.storage.put_bytes(result_key, p23.png_bytes, "image/png")
 
             cache_key = self.limiter.build_cache_key(
-                job.photo_id, skus, surface_id, anchor, quality
+                job.photo_id, skus, surface_id, anchor, quality, lighting_override
             )
             self.limiter.store_cache(cache_key, job_id)
 
@@ -422,13 +483,15 @@ def create_app(
             if existing is not None:
                 return CreateJobResponse(job_id=existing.job_id, state=existing.state, cached=True)
 
-        # 2. 24h render cache check for identical photo + sku + surface + anchor + quality
+        # 2. 24h render cache check for identical photo + sku + surface + anchor + quality + lighting
+        lighting_override: LightingOverride = payload.lighting_override or "auto"
         cache_key = state.limiter.build_cache_key(
             payload.photo_id,
             payload.sku,
             payload.surface_id,
             payload.anchor,
             payload.quality,
+            lighting_override,
         )
         cached_id = state.limiter.lookup_cache(cache_key)
         if cached_id:
@@ -470,6 +533,8 @@ def create_app(
             quality=payload.quality,
             surface_id=payload.surface_id,
             anchor=payload.anchor,
+            auto_place=payload.auto_place,
+            lighting_override=lighting_override,
             ignore_low_light=payload.ignore_low_light,
             remaining_today=check.remaining_today,
             requires_email=check.requires_email,
@@ -516,6 +581,8 @@ def create_app(
             step_meta=step_meta,
             scene=job.scene,
             surfaces=job.scene.surfaces if job.scene else None,
+            selected_surface_id=job.surface_id,
+            selected_anchor=job.anchor,
             masks=job.masks,
             result_url=result_url,
             error=job.error,

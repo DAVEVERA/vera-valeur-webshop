@@ -136,6 +136,8 @@ export interface StepMeta {
 
 export type RenderQuality = '1K' | '2K';
 
+export type LightingPreset = 'auto' | 'warm_evening' | 'soft_daylight' | 'bright_morning';
+
 export type VisualizerErrorCode =
   | 'not_a_room'
   | 'low_light'
@@ -164,6 +166,10 @@ export interface CreateJobRequest {
   quality: RenderQuality;
   email?: string;
   force_low_light?: boolean;
+  auto_place?: boolean;
+  surface_id?: string;
+  anchor?: [number, number];
+  lighting_override?: LightingPreset;
 }
 
 export interface JobStatusResponse {
@@ -175,6 +181,8 @@ export interface JobStatusResponse {
   step_meta?: StepMeta;
   scene?: SceneJson;
   surfaces?: SceneSurface[];
+  selected_surface_id?: string | null;
+  selected_anchor?: [number, number] | null;
   result_url?: string;
   error?: string;
   error_code?: VisualizerErrorCode;

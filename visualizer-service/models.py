@@ -15,6 +15,7 @@ JobState = Literal[
 ]
 
 QualityOption = Literal["1K", "2K"]
+LightingOverride = Literal["auto", "warm_evening", "soft_daylight", "bright_morning"]
 
 
 # ───────── Phase 1: Scene Analysis Schema (scene.json) ─────────
@@ -137,11 +138,13 @@ class UploadResponse(BaseModel):
 
 class CreateJobRequest(BaseModel):
     photo_id: str
-    sku: list[str] = Field(..., min_length=1, max_length=4)
+    sku: list[str] = Field(..., min_length=1, max_length=3)
     quality: QualityOption = "1K"
     email: Optional[str] = None
+    auto_place: bool = True
     surface_id: Optional[str] = None
     anchor: Optional[list[float]] = Field(default=None, min_length=2, max_length=2)
+    lighting_override: Optional[LightingOverride] = "auto"
     ignore_low_light: bool = False
 
 
@@ -178,6 +181,8 @@ class JobStatusResponse(BaseModel):
     step_meta: Optional[dict[str, Any]] = None
     scene: Optional[SceneJson] = None
     surfaces: Optional[list[SceneSurface]] = None
+    selected_surface_id: Optional[str] = None
+    selected_anchor: Optional[list[float]] = None
     masks: Optional[MasksJson] = None
     result_url: Optional[str] = None
     error: Optional[str] = None

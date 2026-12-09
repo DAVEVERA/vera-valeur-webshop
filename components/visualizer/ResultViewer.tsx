@@ -382,8 +382,8 @@ export function ResultViewer({
         <p className="caption flex items-start gap-2">
           <Icon name="lock" size={15} className="mt-0.5 text-muted" />
           <span>
-            Uw foto en render worden standaard na 24 uur automatisch verwijderd (EXIF gewist, nooit
-            gebruikt voor AI-training).
+            Uw foto en render worden standaard na 24 uur automatisch verwijderd en nooit gebruikt
+            voor AI-training.
           </span>
         </p>
 

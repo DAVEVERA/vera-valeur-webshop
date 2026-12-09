@@ -3,6 +3,7 @@ import type {
   JobStatusResponse,
   LeadRequest,
   LeadResponse,
+  LightingPreset,
   PlaceRequest,
   PlaceResponse,
   ShareResponse,
@@ -11,7 +12,7 @@ import type {
 } from './types';
 
 /**
- * Deterministic client-side idempotency key for (photo_id + sku + quality + surface/anchor)
+ * Deterministic client-side idempotency key for (photo_id + sku + quality + surface/anchor + lighting)
  * so switching back and forth between products reuses cached renders at zero cost.
  */
 export function buildIdempotencyKey(parts: {
@@ -20,6 +21,7 @@ export function buildIdempotencyKey(parts: {
   quality?: string;
   surfaceId?: string;
   anchor?: [number, number];
+  lightingOverride?: LightingPreset;
 }): string {
   const normalized = [
     parts.photoId,
@@ -27,6 +29,7 @@ export function buildIdempotencyKey(parts: {
     parts.quality ?? '1K',
     parts.surfaceId ?? 'auto',
     parts.anchor ? `${parts.anchor[0].toFixed(3)},${parts.anchor[1].toFixed(3)}` : 'auto',
+    parts.lightingOverride ?? 'auto',
   ].join('|');
 
   let hash = 2166136261;

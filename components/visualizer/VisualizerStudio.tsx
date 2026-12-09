@@ -5,10 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   VISUALIZER_PRODUCTS,
   findVisualizerProductByWebshopSlug,
+  getVisualizerVariant,
 } from '@/lib/visualizer/catalog';
 import {
   VISUALIZER_LIMITS,
   type JobStatusResponse,
+  type LightingPreset,
   type RenderQuality,
   type SceneSurface,
   type UploadResponse,
@@ -27,6 +29,7 @@ import {
 import { PhotoUploadZone, type UploadStatus } from './PhotoUploadZone';
 import { ProductCatalogPicker } from './ProductCatalogPicker';
 import { ProgressStages } from './ProgressStages';
+import { ResultConfigurator } from './ResultConfigurator';
 import { ResultViewer } from './ResultViewer';
 import { SurfaceSelectorOverlay } from './SurfaceSelectorOverlay';
 
@@ -42,7 +45,6 @@ async function computeIdempotencyKey(parts: string[]): Promise<string> {
   } catch {
     /* fallback hieronder */
   }
-  // Deterministische FNV-1a fallback
   let hash = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
     hash ^= input.charCodeAt(i);
@@ -76,6 +78,7 @@ export function VisualizerStudio({
   const [selectedVariant, setSelectedVariant] = useState<VisualizerVariant>(
     initialProduct.variants[0],
   );
+  const [selectedSkus, setSelectedSkus] = useState<string[]>([initialProduct.variants[0].sku]);
 
   // 3. Parallelle foto-upload
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -83,12 +86,14 @@ export function VisualizerStudio({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadedPhoto, setUploadedPhoto] = useState<UploadResponse | null>(null);
 
-  // 4. Job & polling state
+  // 4. Job, polling & configurator state
   const [job, setJob] = useState<JobStatusResponse | null>(null);
   const [submittingJob, setSubmittingJob] = useState(false);
   const [submittingPlacement, setSubmittingPlacement] = useState(false);
   const [quality, setQuality] = useState<RenderQuality>('1K');
-  const [lastPlacementKey, setLastPlacementKey] = useState<string>('auto');
+  const [lightingOverride, setLightingOverride] = useState<LightingPreset>('auto');
+  const [activeSurfaceId, setActiveSurfaceId] = useState<string | undefined>(undefined);
+  const [activeAnchor, setActiveAnchor] = useState<[number, number] | undefined>(undefined);
 
   // 5. Failure modes & e-mail gate
   const [emailGateOpen, setEmailGateOpen] = useState(false);
@@ -98,13 +103,14 @@ export function VisualizerStudio({
   const [queueError, setQueueError] = useState<string | null>(null);
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
 
-  // Lokale cache op Idempotency-Key zodat wisselen tussen producten direct en kosteloos hergebruikt wordt
+  // Lokale cache op Idempotency-Key + refs voor soepel scrollen
   const renderCacheRef = useRef<Map<string, JobStatusResponse>>(new Map());
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollAbortRef = useRef<AbortController | null>(null);
   const stageAnchorRef = useRef<HTMLDivElement | null>(null);
   const surfaceAnchorRef = useRef<HTMLDivElement | null>(null);
   const resultAnchorRef = useRef<HTMLDivElement | null>(null);
+  const configuratorAnchorRef = useRef<HTMLDivElement | null>(null);
   const lastScrolledStateRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -196,6 +202,13 @@ export function VisualizerStudio({
           consecutiveErrors = 0;
           setJob(data);
 
+          if (data.selected_surface_id) {
+            setActiveSurfaceId(data.selected_surface_id);
+          }
+          if (data.selected_anchor) {
+            setActiveAnchor(data.selected_anchor);
+          }
+
           if (data.state === 'done') {
             renderCacheRef.current.set(cacheKey, data);
             return;
@@ -234,6 +247,9 @@ export function VisualizerStudio({
       setEmailGateOpen(false);
       setUploadError(null);
       setUploadedPhoto(null);
+      setActiveSurfaceId(undefined);
+      setActiveAnchor(undefined);
+      setLightingOverride('auto');
 
       if (previewUrl && previewUrl.startsWith('blob:')) {
         URL.revokeObjectURL(previewUrl);
@@ -283,31 +299,63 @@ export function VisualizerStudio({
     setJob(null);
     setQueueError(null);
     setEmailGateOpen(false);
+    setActiveSurfaceId(undefined);
+    setActiveAnchor(undefined);
+    setLightingOverride('auto');
   }, [previewUrl, stopPolling]);
 
   const startRenderJob = useCallback(
     async (opts?: {
+      skus?: string[];
       variant?: VisualizerVariant;
       qualityOverride?: RenderQuality;
       emailOverride?: string;
       forceLowLight?: boolean;
-      placementKey?: string;
+      surfaceId?: string;
+      anchor?: [number, number];
+      lightingOverride?: LightingPreset;
     }) => {
       if (!uploadedPhoto) return;
 
-      const targetVariant = opts?.variant ?? selectedVariant;
+      const targetSkus =
+        opts?.skus && opts.skus.length > 0
+          ? opts.skus.slice(0, 3)
+          : opts?.variant
+            ? [opts.variant.sku]
+            : selectedSkus.length > 0
+              ? selectedSkus
+              : [selectedVariant.sku];
+
       const targetQuality = opts?.qualityOverride ?? quality;
       const targetEmail = opts?.emailOverride ?? registeredEmail;
-      const placementKey = opts?.placementKey ?? lastPlacementKey;
+      const targetLighting = opts?.lightingOverride ?? lightingOverride;
+      const targetSurfaceId = opts?.surfaceId !== undefined ? opts.surfaceId : activeSurfaceId;
+      const targetAnchor = opts?.anchor !== undefined ? opts.anchor : activeAnchor;
+
+      // Sync primaire product/variant met eerste SKU in de lijst
+      const firstMatch = getVisualizerVariant(targetSkus[0]);
+      if (firstMatch) {
+        setSelectedProduct(firstMatch.product);
+        setSelectedVariant(firstMatch.variant);
+      }
+      setSelectedSkus(targetSkus);
+      setLightingOverride(targetLighting);
+      setActiveSurfaceId(targetSurfaceId);
+      setActiveAnchor(targetAnchor);
+
+      const placementKey = targetSurfaceId
+        ? `${targetSurfaceId}:${targetAnchor ? `${targetAnchor[0].toFixed(2)},${targetAnchor[1].toFixed(2)}` : 'auto'}`
+        : 'auto';
 
       const idemKey = await computeIdempotencyKey([
         uploadedPhoto.photo_id,
-        targetVariant.sku,
+        targetSkus.join(','),
         placementKey,
+        targetLighting,
         targetQuality,
       ]);
 
-      // Hergebruik lokale cache bij heen-en-weer schakelen tussen producten
+      // Hergebruik lokale cache bij heen-en-weer schakelen
       const cached = renderCacheRef.current.get(idemKey);
       if (cached && cached.state === 'done' && !opts?.forceLowLight) {
         stopPolling();
@@ -340,10 +388,14 @@ export function VisualizerStudio({
           },
           body: JSON.stringify({
             photo_id: uploadedPhoto.photo_id,
-            sku: [targetVariant.sku],
+            sku: targetSkus,
             quality: targetQuality,
             email: targetEmail || undefined,
             force_low_light: opts?.forceLowLight || undefined,
+            auto_place: true,
+            surface_id: targetSurfaceId || undefined,
+            anchor: targetAnchor || undefined,
+            lighting_override: targetLighting,
           }),
         });
 
@@ -359,7 +411,11 @@ export function VisualizerStudio({
           return;
         }
 
-        if (res.status >= 500 || data.error_code === 'upstream_error' || data.error_code === 'timeout') {
+        if (
+          res.status >= 500 ||
+          data.error_code === 'upstream_error' ||
+          data.error_code === 'timeout'
+        ) {
           setQueueError(
             data.error ||
               'Het is even druk in ons digitale atelier. Laat uw e-mailadres achter, dan sturen wij het resultaat zodra het gereed is.',
@@ -382,12 +438,14 @@ export function VisualizerStudio({
         const initialJob: JobStatusResponse = {
           job_id: data.job_id,
           state: data.state ?? 'queued',
-          progress: data.progress ?? 10,
-          status_label: data.status_label ?? 'Ruimte & licht lezen',
+          progress: data.progress ?? 12,
+          status_label: data.status_label ?? 'Ruimte & licht analyseren',
           current_step: data.current_step ?? (data.state === 'done' ? 'done' : 'analysing'),
           step_meta: data.step_meta,
           scene: data.scene,
           surfaces: data.surfaces,
+          selected_surface_id: data.selected_surface_id,
+          selected_anchor: data.selected_anchor,
           result_url: data.result_url,
           error: data.error,
           error_code: data.error_code,
@@ -413,10 +471,13 @@ export function VisualizerStudio({
     },
     [
       uploadedPhoto,
-      selectedVariant,
+      selectedSkus,
+      selectedVariant.sku,
       quality,
       registeredEmail,
-      lastPlacementKey,
+      lightingOverride,
+      activeSurfaceId,
+      activeAnchor,
       status?.requires_email_next,
       stopPolling,
       pollJob,
@@ -428,14 +489,15 @@ export function VisualizerStudio({
       if (!job?.job_id || !uploadedPhoto) return;
       setSubmittingPlacement(true);
       setQueueError(null);
+      setActiveSurfaceId(surfaceId);
+      setActiveAnchor(anchor);
 
       const placementKey = `${surfaceId}:${anchor[0].toFixed(2)},${anchor[1].toFixed(2)}`;
-      setLastPlacementKey(placementKey);
-
       const idemKey = await computeIdempotencyKey([
         uploadedPhoto.photo_id,
-        selectedVariant.sku,
+        selectedSkus.join(','),
         placementKey,
+        lightingOverride,
         quality,
       ]);
 
@@ -480,7 +542,7 @@ export function VisualizerStudio({
                 ...prev,
                 state: data.state ?? 'rendering',
                 progress: data.progress ?? 50,
-                status_label: data.status_label ?? 'Diepte & voorgrond maskeren',
+                status_label: data.status_label ?? 'Beste plek & diepte bepalen',
                 current_step: data.current_step ?? 'detecting',
                 step_meta: data.step_meta ?? prev.step_meta,
               }
@@ -495,7 +557,7 @@ export function VisualizerStudio({
         setSubmittingPlacement(false);
       }
     },
-    [job?.job_id, uploadedPhoto, selectedVariant.sku, quality, pollJob],
+    [job?.job_id, uploadedPhoto, selectedSkus, lightingOverride, quality, pollJob],
   );
 
   const handleEmailGateSubmit = async (email: string) => {
@@ -509,7 +571,7 @@ export function VisualizerStudio({
           email,
           context: 'second_render',
           photo_id: uploadedPhoto?.photo_id,
-          sku: [selectedVariant.sku],
+          sku: selectedSkus,
         }),
       });
       if (!res.ok) {
@@ -553,15 +615,28 @@ export function VisualizerStudio({
     (job?.state === 'failed' && blockers.includes('low_light'));
   const isProcessing =
     submittingJob ||
-    (job != null &&
-      ['queued', 'analysing', 'detecting', 'rendering'].includes(job.state));
+    (job != null && ['queued', 'analysing', 'detecting', 'rendering'].includes(job.state));
   const showJourney = Boolean(previewUrl || job || uploadStatus === 'uploading');
   const roomImageSrc = uploadedPhoto?.signed_url || previewUrl || '';
+
+  const detectedSurfaces = job?.surfaces ?? job?.scene?.surfaces ?? [];
+  const resolvedSurfaceId =
+    job?.selected_surface_id ?? activeSurfaceId ?? job?.scene?.placements?.[0]?.surface_id ?? null;
+  const resolvedSurfaceLabel =
+    detectedSurfaces.find((s) => s.id === resolvedSurfaceId)?.label ??
+    (resolvedSurfaceId === 'manual' ? 'Eigen gekozen punt' : null);
+
+  const activeProductLabel =
+    selectedSkus.length > 1
+      ? `${selectedProduct.name} + ${selectedSkus.length - 1} ${
+          selectedSkus.length - 1 === 1 ? 'stuk' : 'stukken'
+        }`
+      : `${selectedProduct.name} · ${selectedVariant.name}`;
 
   return (
     <div className="wrap pb-24 pt-6 md:pb-28">
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14">
-        {/* Linkerkolom: Upload, voortgang, oppervlaktekeuze of resultaat */}
+        {/* Linkerkolom: Upload, A-tot-Z voortgang, live analyse, resultaat & configurator */}
         <div className="flex flex-col gap-6">
           <PhotoUploadZone
             previewUrl={previewUrl}
@@ -589,7 +664,7 @@ export function VisualizerStudio({
           {dailyLimitReached && (
             <div role="status" className="border border-frame bg-surface p-6">
               <span className="label text-accent">Daglimiet bereikt</span>
-              <h3 className="h5 mt-2 text-fg">U heeft vandaag 2 voorbeelden gemaakt</h3>
+              <h3 className="h5 mt-2 text-fg">U heeft uw daglimiet bereikt</h3>
               <p className="body-sm mt-2 text-fg2">
                 Morgen kunt u weer nieuwe composities in uw interieur bekijken. Wilt u persoonlijk
                 advies voor uw ruimte? Ons atelier helpt u graag verder.
@@ -625,7 +700,7 @@ export function VisualizerStudio({
             />
           )}
 
-          {/* Generieke foutmelding (niet een van bovenstaande) */}
+          {/* Generieke foutmelding */}
           {job?.state === 'failed' && !isNotARoom && !isLowLight && !queueError && (
             <QueueFallbackPanel
               jobId={job.job_id}
@@ -634,7 +709,7 @@ export function VisualizerStudio({
             />
           )}
 
-          {/* Flagship A-tot-Z live voortgang gedurende de hele flow */}
+          {/* 6-stappen A-tot-Z live voortgang gedurende de hele flow */}
           {showJourney && job?.state !== 'failed' && !isNotARoom && !isLowLight && (
             <div ref={stageAnchorRef}>
               <ProgressStages
@@ -644,20 +719,45 @@ export function VisualizerStudio({
                 statusLabel={job?.status_label}
                 progress={job?.progress}
                 stepMeta={job?.step_meta}
-                surfacesCount={job?.surfaces?.length ?? job?.scene?.surfaces?.length}
+                surfacesCount={detectedSurfaces.length || undefined}
+                selectedSurfaceLabel={resolvedSurfaceLabel}
                 keyKelvin={job?.scene?.lighting?.key_kelvin}
                 roomType={job?.scene?.room?.type}
-                productName={`${selectedProduct.name} · ${selectedVariant.name}`}
+                productName={activeProductLabel}
               />
             </div>
           )}
 
-          {/* Interactieve oppervlakte-selectie wanneer state === "awaiting_choice" */}
+          {/* Live uitkomst van de ruimte-analyse zodra scene binnen is (tijdens het renderen) */}
+          {isProcessing && job?.scene && (
+            <div className="border border-line bg-bg px-4 py-3.5 text-[13px] text-fg2">
+              <span className="label text-accent">Ruimte-analyse gereed</span>
+              <p className="mt-1">
+                Herkend als <strong className="font-medium text-fg">{job.scene.room.type}</strong>
+                {detectedSurfaces.length > 0
+                  ? ` met ${detectedSurfaces.length} mogelijke ${
+                      detectedSurfaces.length === 1 ? 'plek' : 'plekken'
+                    }`
+                  : ''}
+                {resolvedSurfaceLabel ? (
+                  <>
+                    {' '}
+                    · AI kiest automatisch voor{' '}
+                    <strong className="font-medium text-fg">{resolvedSurfaceLabel}</strong>.
+                  </>
+                ) : (
+                  '.'
+                )}
+              </p>
+            </div>
+          )}
+
+          {/* Fallback oppervlakte-selectie mocht een oudere job toch awaiting_choice teruggeven */}
           {job?.state === 'awaiting_choice' && roomImageSrc && (
             <div ref={surfaceAnchorRef}>
               <SurfaceSelectorOverlay
                 imageUrl={roomImageSrc}
-                surfaces={job.surfaces ?? job.scene?.surfaces ?? []}
+                surfaces={detectedSurfaces}
                 submitting={submittingPlacement}
                 onSelectSurface={(surface: SceneSurface, anchor: [number, number]) =>
                   handleSelectPlacement(surface.id, anchor)
@@ -669,32 +769,51 @@ export function VisualizerStudio({
             </div>
           )}
 
-          {/* Resultaatweergave */}
+          {/* Resultaatweergave + Post-render Interieur-Configurator */}
           {job?.state === 'done' && job.result_url && roomImageSrc && (
-            <div ref={resultAnchorRef}>
-              <ResultViewer
-                jobId={job.job_id}
-                beforeUrl={roomImageSrc}
-                afterUrl={job.result_url}
-                product={selectedProduct}
-                variant={selectedVariant}
-                quality={job.quality ?? quality}
-                upgradingTo2K={submittingJob && quality === '2K'}
-                onUpgrade2K={() => startRenderJob({ qualityOverride: '2K' })}
-                onTryAnotherPlacement={() => {
-                  setJob((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          state: 'awaiting_choice',
-                          current_step: 'awaiting_choice',
-                          surfaces: prev.surfaces ?? prev.scene?.surfaces ?? [],
-                        }
-                      : null,
-                  );
-                }}
-              />
-            </div>
+            <>
+              <div ref={resultAnchorRef}>
+                <ResultViewer
+                  jobId={job.job_id}
+                  beforeUrl={roomImageSrc}
+                  afterUrl={job.result_url}
+                  product={selectedProduct}
+                  variant={selectedVariant}
+                  quality={job.quality ?? quality}
+                  upgradingTo2K={submittingJob && quality === '2K'}
+                  onUpgrade2K={() => startRenderJob({ qualityOverride: '2K' })}
+                  onTryAnotherPlacement={() => {
+                    configuratorAnchorRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                />
+              </div>
+
+              <div ref={configuratorAnchorRef}>
+                <ResultConfigurator
+                  key={`${job.job_id}-${resolvedSurfaceId ?? 'auto'}-${lightingOverride}-${selectedSkus.join(',')}`}
+                  roomImageUrl={roomImageSrc}
+                  scene={job.scene}
+                  surfaces={detectedSurfaces}
+                  selectedSurfaceId={resolvedSurfaceId}
+                  selectedAnchor={job.selected_anchor ?? activeAnchor ?? null}
+                  lightingOverride={lightingOverride}
+                  selectedSkus={selectedSkus}
+                  regenerating={submittingJob || isProcessing}
+                  onRegenerate={({ surfaceId, anchor, lightingOverride: nextLight, skus }) => {
+                    void startRenderJob({
+                      surfaceId,
+                      anchor,
+                      lightingOverride: nextLight,
+                      skus,
+                      qualityOverride: '1K',
+                    });
+                  }}
+                />
+              </div>
+            </>
           )}
 
           {/* Voorbeeld van geüploade foto + Start-CTA zolang nog geen job draait */}
@@ -717,7 +836,8 @@ export function VisualizerStudio({
                     <span className="font-sans text-[15px] text-fg2">{selectedVariant.name}</span>
                   </p>
                   <p className="caption">
-                    Werkelijke hoogte: {selectedVariant.height_cm ?? selectedProduct.height_cm} cm
+                    Werkelijke hoogte: {selectedVariant.height_cm ?? selectedProduct.height_cm} cm ·
+                    AI kiest automatisch de mooiste plek
                   </p>
                 </div>
 
@@ -763,9 +883,13 @@ export function VisualizerStudio({
             onSelectVariant={(product, variant) => {
               setSelectedProduct(product);
               setSelectedVariant(variant);
-              // Als er al een foto klaarstaat én we al een render zagen, direct opnieuw renderen (hergebruikt Idempotency-Key cache)
+              setSelectedSkus([variant.sku]);
               if (uploadedPhoto && job?.state === 'done') {
-                void startRenderJob({ variant, qualityOverride: '1K' });
+                void startRenderJob({
+                  skus: [variant.sku],
+                  variant,
+                  qualityOverride: '1K',
+                });
               }
             }}
           />

@@ -16,7 +16,6 @@ export type StepMetaLike = {
 export type JourneyStepKey =
   | 'upload'
   | 'analysing'
-  | 'awaiting_choice'
   | 'detecting'
   | 'rendering'
   | 'compositing'
@@ -33,44 +32,38 @@ const JOURNEY_STEPS: StepDef[] = [
   {
     key: 'upload',
     title: 'Foto voorbereiden',
-    detail: 'Optimaliseren en EXIF-locatiegegevens wissen',
-    activeNote: 'Uw interieurfoto wordt veilig geüpload en direct ontdaan van locatiegegevens.',
+    detail: 'Uw ruimtefoto klaarmaken',
+    activeNote: 'Uw interieurfoto wordt veilig geüpload en klaargezet voor analyse.',
   },
   {
     key: 'analysing',
-    title: 'Ruimte & licht lezen',
-    detail: 'Perspectief, kleurtemperatuur en schaduwrichting bepalen',
-    activeNote: 'We analyseren lichtinval, kleurtemperatuur en de schaal van uw meubels.',
-  },
-  {
-    key: 'awaiting_choice',
-    title: 'Plaatsingsvlak kiezen',
-    detail: 'Selecteer waar uw compositie mag staan',
-    activeNote: 'Kies hieronder een gemarkeerd vlak of tik zelf een plek aan op uw foto.',
+    title: 'Ruimte & licht analyseren',
+    detail: 'Ruimtetype, lichtval en mogelijke plekken herkennen',
+    activeNote: 'We lezen de ruimte, het daglicht, de kleurtemperatuur en geschikte oppervlakken.',
   },
   {
     key: 'detecting',
-    title: 'Diepte & voorgrond maskeren',
-    detail: 'Tafelvlak en objecten ervoor pixel-nauwkeurig scheiden',
-    activeNote: 'We bepalen exact het oppervlak en eventuele objecten op de voorgrond.',
+    title: 'Beste plek & diepte bepalen',
+    detail: 'Ideale positie kiezen en voorgrond scheiden',
+    activeNote: 'De beste plaatsing wordt gekozen en voorgrondobjecten worden nauwkeurig gescheiden.',
   },
   {
     key: 'rendering',
     title: 'Fotorealistisch renderen',
-    detail: 'Compositie op ware schaal met natuurlijk kamerlicht',
-    activeNote: 'Uw gekozen compositie wordt op ware grootte en met bijpassende schaduwen gerenderd.',
+    detail: 'Compositie op ware schaal in uw interieur plaatsen',
+    activeNote: 'Uw gekozen compositie wordt op ware grootte en met natuurlijk kamerlicht gerenderd.',
   },
   {
     key: 'compositing',
-    title: 'Pixel lock & lichtverfijning',
-    detail: 'Originele kamer terugzetten, schaduw en filmkorrel matchen',
-    activeNote: 'Alle pixels buiten het plaatsingsvlak blijven origineel; schaduw en korrel worden verfijnd.',
+    title: 'Licht & schaduw verfijnen',
+    detail: 'Originele kamer behouden en schaduw matchen',
+    activeNote: 'Uw originele interieur blijft onaangeroerd; schaduw, lichtval en korrel worden verfijnd.',
   },
   {
     key: 'done',
     title: 'Klaar in uw interieur',
-    detail: 'Uw voorbeeld is gereed om te vergelijken',
-    activeNote: 'Uw fotorealistische voorbeeld staat klaar. Gebruik de schaal- en vergelijkfunctie.',
+    detail: 'Pas hierna vrij licht, plek en producten aan',
+    activeNote: 'Uw voorbeeld staat klaar. Gebruik de configurator hieronder om vrij te variëren.',
   },
 ];
 
@@ -80,15 +73,13 @@ function resolveActiveStepKey(
   currentStep?: string | null,
 ): JourneyStepKey {
   if (!jobState) {
-    if (uploadStatus === 'uploading') return 'upload';
     return 'upload';
   }
 
   const raw = (currentStep || jobState).toLowerCase();
   if (raw === 'upload') return 'upload';
   if (raw === 'queued' || raw === 'analysing' || raw === 'geometry') return 'analysing';
-  if (raw === 'awaiting_choice') return 'awaiting_choice';
-  if (raw === 'detecting') return 'detecting';
+  if (raw === 'awaiting_choice' || raw === 'detecting') return 'detecting';
   if (raw === 'rendering') return 'rendering';
   if (raw === 'compositing' || raw === 'verifying') return 'compositing';
   if (raw === 'done') return 'done';
@@ -132,9 +123,9 @@ function SpinnerRing({ size = 18 }: { size?: number }) {
 }
 
 /**
- * Flagship A-tot-Z live pipeline-voortgangscomponent.
- * Toont helder: (1) wat er is gebeurd, (2) wat de tool nu doet met live loader + timer,
- * en (3) wat de volgende stap is. Klapt compact in zodra het resultaat klaar is.
+ * 6-stappen A-tot-Z live pipeline-voortgangscomponent.
+ * Toont helder: (1) Afgerond met live analyse-uitkomsten, (2) Nu bezig met live loader + timer,
+ * en (3) Volgende stap / Hierna. Klapt compact in zodra het resultaat klaar is.
  */
 export function ProgressStages({
   uploadStatus,
@@ -144,6 +135,7 @@ export function ProgressStages({
   progress,
   stepMeta,
   surfacesCount,
+  selectedSurfaceLabel,
   keyKelvin,
   roomType,
   productName,
@@ -155,6 +147,7 @@ export function ProgressStages({
   progress?: number;
   stepMeta?: StepMetaLike | null;
   surfacesCount?: number;
+  selectedSurfaceLabel?: string | null;
   keyKelvin?: number;
   roomType?: string;
   productName?: string;
@@ -162,10 +155,10 @@ export function ProgressStages({
   const activeKey = resolveActiveStepKey(uploadStatus, state, currentStep);
   const activeIdx = JOURNEY_STEPS.findIndex((s) => s.key === activeKey);
   const isDone = activeKey === 'done';
-  const isWaitingForUser = activeKey === 'awaiting_choice' || (!state && uploadStatus === 'ready');
+  const isReadyBeforeJob = !state && uploadStatus === 'ready';
   const isActivelyWorking =
     uploadStatus === 'uploading' ||
-    (Boolean(state) && !isDone && activeKey !== 'awaiting_choice' && state !== 'failed');
+    (Boolean(state) && !isDone && state !== 'failed' && state !== 'awaiting_choice');
 
   const [expandedWhenDone, setExpandedWhenDone] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -179,13 +172,20 @@ export function ProgressStages({
     return () => clearInterval(interval);
   }, [isActivelyWorking]);
 
-  // Reset teller bij een nieuwe foto of nieuwe start
+  // Reset teller bij een nieuwe foto of nieuwe renderstart
   useEffect(() => {
     if (uploadStatus === 'uploading' && !state) {
       setElapsedSec(0);
       setExpandedWhenDone(false);
     }
   }, [uploadStatus, state]);
+
+  useEffect(() => {
+    if (state === 'queued' || state === 'analysing') {
+      setElapsedSec(0);
+      setExpandedWhenDone(false);
+    }
+  }, [state]);
 
   const effectiveSurfaces = stepMeta?.surfaces_count ?? surfacesCount;
   const effectiveKelvin = stepMeta?.key_kelvin ?? keyKelvin;
@@ -200,7 +200,7 @@ export function ProgressStages({
   const getStepChips = (key: JourneyStepKey, completed: boolean, current: boolean): string[] => {
     const chips: string[] = [];
     if (key === 'upload' && completed) {
-      chips.push('EXIF gewist');
+      chips.push('Foto gereed');
     }
     if (key === 'analysing' && (completed || current)) {
       if (effectiveRoom) chips.push(effectiveRoom);
@@ -208,13 +208,19 @@ export function ProgressStages({
       if (kLabel) chips.push(kLabel);
       if (typeof effectiveSurfaces === 'number' && effectiveSurfaces > 0) {
         chips.push(
-          `${effectiveSurfaces} ${effectiveSurfaces === 1 ? 'vlak' : 'vlakken'} gevonden`,
+          `${effectiveSurfaces} ${effectiveSurfaces === 1 ? 'plek' : 'plekken'} gevonden`,
         );
       }
     }
-    if (key === 'detecting' && completed && typeof effectiveConfidence === 'number') {
-      const pct = effectiveConfidence <= 1 ? Math.round(effectiveConfidence * 100) : Math.round(effectiveConfidence);
-      if (pct > 0) chips.push(`${pct}% masker-zekerheid`);
+    if (key === 'detecting' && (completed || current)) {
+      if (selectedSurfaceLabel) chips.push(`Gekozen: ${selectedSurfaceLabel}`);
+      if (completed && typeof effectiveConfidence === 'number') {
+        const pct =
+          effectiveConfidence <= 1
+            ? Math.round(effectiveConfidence * 100)
+            : Math.round(effectiveConfidence);
+        if (pct > 0) chips.push(`${pct}% nauwkeurigheid`);
+      }
     }
     if (key === 'rendering' && (completed || current) && effectiveProduct) {
       chips.push(effectiveProduct);
@@ -225,7 +231,7 @@ export function ProgressStages({
     return chips;
   };
 
-  // Compacte samenvatting zodra alle stappen zijn voltooid (zodat het resultaat direct schittert)
+  // Compacte samenvatting zodra alle stappen zijn voltooid
   if (isDone && !expandedWhenDone) {
     return (
       <div className="border border-line bg-surface px-4 py-3.5 sm:px-5">
@@ -236,12 +242,12 @@ export function ProgressStages({
             </span>
             <div>
               <p className="text-[14px] font-medium text-fg">
-                Alle 7 stappen voltooid · Uw voorbeeld is gereed
+                Alle 6 stappen voltooid · Uw voorbeeld is gereed
               </p>
               <div className="mt-0.5 flex flex-wrap gap-2 text-[12px] text-muted">
                 {effectiveElapsed > 0 && <span>Doorlooptijd: {effectiveElapsed}s</span>}
+                {selectedSurfaceLabel && <span>· Geplaatst op: {selectedSurfaceLabel}</span>}
                 {formatKelvin(effectiveKelvin) && <span>· {formatKelvin(effectiveKelvin)}</span>}
-                <span>· Pixel lock toegepast</span>
               </div>
             </div>
           </div>
@@ -278,18 +284,13 @@ export function ProgressStages({
           <div className="flex items-center gap-2">
             <span className="label text-accent">
               {isDone
-                ? 'Voltooid · Stap 7 van 7'
+                ? 'Voltooid · Stap 6 van 6'
                 : `Proces · Stap ${Math.max(1, activeIdx + 1)} van ${JOURNEY_STEPS.length}`}
             </span>
             {isActivelyWorking && (
               <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-bg px-2 py-0.5 text-[11px] font-medium uppercase tracking-[.12em] text-accent">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                 Nu bezig
-              </span>
-            )}
-            {activeKey === 'awaiting_choice' && (
-              <span className="inline-flex items-center gap-1.5 border border-outline bg-bg px-2 py-0.5 text-[11px] font-medium uppercase tracking-[.12em] text-fg">
-                Uw keuze
               </span>
             )}
           </div>
@@ -316,7 +317,7 @@ export function ProgressStages({
         </div>
       </div>
 
-      {/* Vloeiende voortgangsbalk met subtiele shimmer tijdens verwerking */}
+      {/* Vloeiende voortgangsbalk */}
       <div className="relative mt-4 h-[3px] w-full overflow-hidden bg-line">
         <div
           className="h-full bg-[var(--btn-bg)] transition-all duration-700 ease-out"
@@ -331,18 +332,14 @@ export function ProgressStages({
         )}
       </div>
 
-      {/* Volledige A-tot-Z tijdlijn */}
+      {/* 6-stappen A-tot-Z tijdlijn */}
       <ol className="mt-5 flex flex-col gap-2">
         {JOURNEY_STEPS.map((step, idx) => {
-          const isReadyBeforeJob = !state && uploadStatus === 'ready';
           const completed =
             isDone ||
             idx < activeIdx ||
             (isReadyBeforeJob && step.key === 'upload');
-          const current =
-            !isDone &&
-            !isReadyBeforeJob &&
-            idx === activeIdx;
+          const current = !isDone && !isReadyBeforeJob && idx === activeIdx;
           const isNext =
             !isDone &&
             ((isReadyBeforeJob && idx === 1) || (!isReadyBeforeJob && idx === activeIdx + 1));
@@ -364,7 +361,6 @@ export function ProgressStages({
               }`}
             >
               <div className="flex items-start gap-3">
-                {/* Status-icoon */}
                 <span
                   className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border text-[11px] font-medium ${
                     completed
@@ -376,14 +372,13 @@ export function ProgressStages({
                 >
                   {completed ? (
                     <Icon name="check" size={14} />
-                  ) : current && !isWaitingForUser ? (
+                  ) : current ? (
                     <SpinnerRing size={15} />
                   ) : (
                     idx + 1
                   )}
                 </span>
 
-                {/* Tekst + statusbadge + live metadata chips */}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p
@@ -408,9 +403,7 @@ export function ProgressStages({
                       {completed
                         ? 'Afgerond'
                         : current
-                          ? step.key === 'awaiting_choice'
-                            ? 'Uw keuze'
-                            : 'Nu bezig'
+                          ? 'Nu bezig'
                           : isNext
                             ? 'Volgende stap'
                             : 'Hierna'}

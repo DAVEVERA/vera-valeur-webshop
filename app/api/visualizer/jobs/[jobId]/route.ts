@@ -90,6 +90,8 @@ export async function GET(
       step_meta: data.step_meta,
       scene: normalizedScene,
       surfaces: data.surfaces ?? normalizedScene?.surfaces,
+      selected_surface_id: data.selected_surface_id ?? null,
+      selected_anchor: data.selected_anchor ?? null,
       result_url: data.result_url,
       error: data.error,
       error_code: data.error_code ? mapUpstreamErrorCode(data.error_code) : undefined,

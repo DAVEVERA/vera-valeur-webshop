@@ -131,7 +131,12 @@ def test_multi_surface_pauses_awaiting_choice_then_places(tmp_path):
 
     create = client.post(
         "/v1/jobs",
-        json={"photo_id": up["photo_id"], "sku": ["facetvaas-terracotta"], "quality": "2K"},
+        json={
+            "photo_id": up["photo_id"],
+            "sku": ["facetvaas-terracotta"],
+            "quality": "2K",
+            "auto_place": False,
+        },
         headers={"X-Visitor-Id": "visitor-multi"},
     )
     assert create.status_code == 200
@@ -151,6 +156,8 @@ def test_multi_surface_pauses_awaiting_choice_then_places(tmp_path):
     done = client.get(f"/v1/jobs/{job_id}").json()
     assert done["state"] == "done"
     assert done["result_url"] is not None
+    assert done["selected_surface_id"] == mid["surfaces"][1]["id"]
+    assert done["selected_anchor"] == [0.17, 0.49]
 
 
 def test_idempotency_key_and_cache_avoid_double_billing(tmp_path):
@@ -320,3 +327,52 @@ def test_failed_or_blocked_job_refunds_quota(tmp_path):
 
     # Monthly count and visitor quota were refunded back to 0
     assert client.get("/v1/status").json()["monthly_count"] == 0
+
+
+def test_auto_place_lighting_override_scene_cache_and_multi_sku(tmp_path):
+    client = _make_client(tmp_path, multi_surface=True)
+    up = client.post("/v1/upload", files={"file": ("room.jpg", _make_jpeg_bytes(), "image/jpeg")}).json()
+
+    # 1. Default auto_place=True on multi-surface room skips awaiting_choice and picks best surface
+    r1 = client.post(
+        "/v1/jobs",
+        json={
+            "photo_id": up["photo_id"],
+            "sku": ["pioenen-roze-facetvaas"],
+            "quality": "1K",
+            "email": "config@veravaleur.com",
+        },
+        headers={"X-Visitor-Id": "v-config"},
+    )
+    assert r1.status_code == 200
+    j1 = client.get(f"/v1/jobs/{r1.json()['job_id']}").json()
+    assert j1["state"] == "done"
+    assert len(j1["surfaces"]) == 2
+    assert j1["selected_surface_id"] == j1["surfaces"][0]["id"]  # highest confidence (0.92 vs 0.84)
+    assert j1["selected_anchor"] is not None
+
+    # 2. Regenerate from Configurator with lighting_override + 3 SKUs -> reuses cached Phase-1 scene!
+    r2 = client.post(
+        "/v1/jobs",
+        json={
+            "photo_id": up["photo_id"],
+            "sku": ["pioenen-roze-facetvaas", "facetvaas-saliegroen", "plateau-creme"],
+            "quality": "1K",
+            "surface_id": j1["surfaces"][1]["id"],
+            "anchor": [0.17, 0.49],
+            "lighting_override": "warm_evening",
+            "email": "config@veravaleur.com",
+        },
+        headers={"X-Visitor-Id": "v-config"},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["cached"] is False
+    j2 = client.get(f"/v1/jobs/{r2.json()['job_id']}").json()
+    assert j2["state"] == "done"
+    assert j2["selected_surface_id"] == j1["surfaces"][1]["id"]
+    assert j2["scene"]["lighting"]["key_kelvin"] == 2800
+    assert j2["scene"]["lighting"]["white_balance_cast"] == "warm"
+    # Verify Phase-1 scene cache skipped Claude analysis
+    p1_trace = next(t for t in j2["trace"] if t["name"] == "phase1_scene_analysis")
+    assert p1_trace["adapter"] == "scene-cache"
+    assert p1_trace["status"] == "skipped"

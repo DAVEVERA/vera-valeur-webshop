@@ -161,6 +161,25 @@ def load_reference_pack(sku: str, assets_dir: Optional[Path] = None) -> list[Ima
     return [_synthesize_reference_image(spec, idx) for idx in range(5)]
 
 
+def load_reference_pack_multi(skus: list[str], assets_dir: Optional[Path] = None) -> list[Image.Image]:
+    """Build the 5 product reference images for 1 to 3 combined SKUs.
+
+    - 1 SKU: standard 5-image pack for that SKU.
+    - 2 SKUs: [sku1_img1, sku1_img2, sku2_img1, sku2_img2, sku1_macro].
+    - 3 SKUs: [sku1_img1, sku2_img1, sku3_img1, sku1_img2, sku1_macro].
+    """
+    cleaned = [s for s in skus if s and s.strip()][:3]
+    if not cleaned:
+        return load_reference_pack("facetvaas-roze", assets_dir)
+    if len(cleaned) == 1:
+        return load_reference_pack(cleaned[0], assets_dir)
+
+    packs = [load_reference_pack(s, assets_dir) for s in cleaned]
+    if len(packs) == 2:
+        return [packs[0][0], packs[0][1], packs[1][0], packs[1][1], packs[0][4]]
+    return [packs[0][0], packs[1][0], packs[2][0], packs[0][1], packs[0][4]]
+
+
 def _synthesize_reference_image(spec: ProductSpec, angle_index: int) -> Image.Image:
     size = (512, 512)
     img = Image.new("RGB", size, (252, 251, 249))

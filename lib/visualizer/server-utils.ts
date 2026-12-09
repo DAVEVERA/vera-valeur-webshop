@@ -179,10 +179,14 @@ export function validateUploadFile(file: File): { ok: true; mime: string } | { o
 
 export const createJobSchema = z.object({
   photo_id: z.string().min(4).max(128).regex(/^[a-zA-Z0-9_-]+$/),
-  sku: z.array(z.string().min(2).max(64)).min(1).max(3),
+  sku: z.array(z.string().min(1).max(64)).min(1).max(3),
   quality: z.enum(['1K', '2K']).default('1K'),
   email: z.string().email().max(200).optional(),
   force_low_light: z.boolean().optional(),
+  auto_place: z.boolean().optional(),
+  surface_id: z.string().min(1).max(64).optional(),
+  anchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
+  lighting_override: z.enum(['auto', 'warm_evening', 'soft_daylight', 'bright_morning']).optional(),
 });
 
 export const placeJobSchema = z.object({

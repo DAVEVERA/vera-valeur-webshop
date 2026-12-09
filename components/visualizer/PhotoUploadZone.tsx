@@ -180,8 +180,8 @@ export function PhotoUploadZone({
       <p className="caption flex items-start gap-2">
         <Icon name="lock" size={15} className="mt-0.5 text-muted" />
         <span>
-          Privacy gewaarborgd: locatiegegevens (EXIF) worden direct verwijderd, uw foto verdwijnt
-          automatisch na 24 uur en wordt nooit gebruikt voor AI-training.
+          Privacy gewaarborgd: uw foto wordt na 24 uur automatisch verwijderd en nooit gebruikt voor
+          AI-training.
         </span>
       </p>
     </div>

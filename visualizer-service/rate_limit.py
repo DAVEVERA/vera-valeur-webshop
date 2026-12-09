@@ -56,11 +56,13 @@ class UsageAndRateLimiter:
         surface_id: Optional[str],
         anchor: Optional[list[float]],
         quality: str,
+        lighting_override: Optional[str] = "auto",
     ) -> str:
         anchor_str = (
             f"{round(anchor[0], 2)},{round(anchor[1], 2)}" if anchor and len(anchor) == 2 else "auto"
         )
-        raw = f"{photo_id}|{'+'.join(sorted(skus))}|{surface_id or 'auto'}|{anchor_str}|{quality}"
+        lighting = lighting_override or "auto"
+        raw = f"{photo_id}|{'+'.join(sorted(skus))}|{surface_id or 'auto'}|{anchor_str}|{quality}|{lighting}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _prune(self, bucket: list[float], window_seconds: float, now: float) -> list[float]:

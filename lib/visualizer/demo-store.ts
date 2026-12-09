@@ -12,6 +12,7 @@ import {
   type JobStatusResponse,
   type LeadRequest,
   type LeadResponse,
+  type LightingPreset,
   type PlaceRequest,
   type PlaceResponse,
   type RenderQuality,
@@ -45,6 +46,8 @@ interface StoredJob {
   placed_at: number | null;
   selected_surface_id: string | null;
   selected_anchor: [number, number] | null;
+  auto_place: boolean;
+  lighting_override: LightingPreset;
   scene: SceneJson;
   error?: string;
   error_code?: VisualizerErrorCode;
@@ -261,16 +264,19 @@ function advanceJobState(job: StoredJob): void {
       return;
     }
 
-    if (job.scene.surfaces.length > 1) {
+    if (!job.auto_place && !job.selected_surface_id && job.scene.surfaces.length > 1) {
       job.state = 'awaiting_choice';
       job.progress = 52;
       return;
     }
 
-    // Single clear surface: auto-place
-    const first = job.scene.placements[0];
-    job.selected_surface_id = first?.surface_id ?? 'surface-table';
-    job.selected_anchor = first?.anchor ?? [0.5, 0.65];
+    // Auto-place (or single clear surface / explicit surface_id)
+    const chosenPlacement =
+      (job.selected_surface_id
+        ? job.scene.placements.find((p) => p.surface_id === job.selected_surface_id)
+        : undefined) ?? job.scene.placements[0];
+    job.selected_surface_id = job.selected_surface_id ?? chosenPlacement?.surface_id ?? 'surface-table';
+    job.selected_anchor = job.selected_anchor ?? chosenPlacement?.anchor ?? [0.5, 0.65];
     job.placed_at = now;
   }
 
@@ -441,6 +447,17 @@ export function demoCreateJob(
 
   const job_id = `job_${crypto.randomBytes(8).toString('hex')}`;
   const scene = buildDemoScene(photo.filename, req.force_low_light);
+  const lightingOverride: LightingPreset = req.lighting_override ?? 'auto';
+  if (lightingOverride === 'warm_evening') {
+    scene.lighting.key_kelvin = 2800;
+    scene.lighting.white_balance_cast = 'warm avondlicht';
+  } else if (lightingOverride === 'soft_daylight') {
+    scene.lighting.key_kelvin = 4800;
+    scene.lighting.white_balance_cast = 'zacht daglicht';
+  } else if (lightingOverride === 'bright_morning') {
+    scene.lighting.key_kelvin = 5600;
+    scene.lighting.white_balance_cast = 'helder ochtendlicht';
+  }
 
   const job: StoredJob = {
     job_id,
@@ -453,8 +470,10 @@ export function demoCreateJob(
     progress: 10,
     created_at: Date.now(),
     placed_at: null,
-    selected_surface_id: null,
-    selected_anchor: null,
+    selected_surface_id: req.surface_id ?? null,
+    selected_anchor: req.anchor ?? null,
+    auto_place: req.auto_place ?? true,
+    lighting_override: lightingOverride,
     scene,
     force_low_light: req.force_low_light,
   };
@@ -612,6 +631,8 @@ function formatJobResponse(
     },
     scene: job.state === 'queued' ? undefined : job.scene,
     surfaces: job.state === 'queued' ? undefined : job.scene.surfaces,
+    selected_surface_id: job.selected_surface_id,
+    selected_anchor: job.selected_anchor,
     result_url:
       job.state === 'done'
         ? `/api/visualizer/demo-asset/${job.job_id}?kind=result`
