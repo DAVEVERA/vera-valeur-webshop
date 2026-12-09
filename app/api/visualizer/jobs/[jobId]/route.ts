@@ -42,7 +42,11 @@ export async function GET(
         isNew,
       );
     }
-    return attachVisitorCookie(NextResponse.json(job), visitorId, isNew);
+    return attachVisitorCookie(
+      NextResponse.json(job, { headers: { 'Cache-Control': 'no-store, max-age=0' } }),
+      visitorId,
+      isNew,
+    );
   }
 
   try {
@@ -82,6 +86,8 @@ export async function GET(
       state,
       progress: data.progress ?? 0,
       status_label: data.status_label || JOB_STATUS_LABELS[state],
+      current_step: data.current_step,
+      step_meta: data.step_meta,
       scene: normalizedScene,
       surfaces: data.surfaces ?? normalizedScene?.surfaces,
       result_url: data.result_url,
@@ -97,7 +103,11 @@ export async function GET(
       demo_mode: false,
     };
 
-    return attachVisitorCookie(NextResponse.json(normalized), visitorId, isNew);
+    return attachVisitorCookie(
+      NextResponse.json(normalized, { headers: { 'Cache-Control': 'no-store, max-age=0' } }),
+      visitorId,
+      isNew,
+    );
   } catch (err) {
     console.error('[visualizer/jobs/get] upstream error:', err);
     return attachVisitorCookie(

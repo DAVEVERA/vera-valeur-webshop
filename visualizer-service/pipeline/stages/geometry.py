@@ -117,9 +117,9 @@ class SurfaceGeometryEstimator:
 
         valid = bool(
             _is_convex(quad_px)
-            and area >= 100.0
+            and area >= 40.0
             and min(top_w, bottom_w) >= 24.0
-            and min(left_h, right_h) >= 12.0
+            and min(left_h, right_h) >= 4.0
         )
 
         w_cm = max(10.0, float(surface.estimated_width_cm))

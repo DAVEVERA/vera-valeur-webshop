@@ -48,10 +48,19 @@ def _load_manifest(assets_dir_str: str) -> tuple[dict[str, dict], dict[str, str]
         return {}, {}
 
 
+_EXTRA_SKU_ALIASES: dict[str, str] = {
+    "vv-boeket-pioen-roz": "vv-boeket-pioenen-roz",
+    "vv-boeket-pioen-sal": "vv-boeket-pioenen-sal",
+    "vv-boeket-pioen-ged": "vv-boeket-pioenen-ged",
+}
+
+
 def _resolve_key(sku: str, assets_dir: Optional[Path] = None) -> tuple[str, Optional[dict]]:
     base = assets_dir if assets_dir is not None else _DEFAULT_ASSETS_DIR
     products, aliases = _load_manifest(str(base.resolve()))
     key = sku.strip().lower()
+    if key in _EXTRA_SKU_ALIASES:
+        key = _EXTRA_SKU_ALIASES[key]
     if key in aliases:
         key = aliases[key]
     if key in products:

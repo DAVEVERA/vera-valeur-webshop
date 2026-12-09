@@ -28,7 +28,7 @@ class PixelLockCompositor:
 
     name = "pixel-lock-compositor"
 
-    def __init__(self, feather_px: int = 8) -> None:
+    def __init__(self, feather_px: int = 14) -> None:
         self.feather_px = feather_px
 
     @staticmethod
@@ -46,10 +46,10 @@ class PixelLockCompositor:
         hard = edit_mask.convert("L").point(lambda v: 255 if v >= 128 else 0)
         if feather_px <= 0:
             return hard
-        # Erode inward so Gaussian blur reaches 0 right at the boundary
-        erode_size = max(3, (feather_px | 1))
+        # Erode inward so Gaussian blur reaches 0 right at the boundary without harsh edges
+        erode_size = max(3, min(15, (feather_px | 1)))
         eroded = hard.filter(ImageFilter.MinFilter(erode_size))
-        blurred = eroded.filter(ImageFilter.GaussianBlur(radius=feather_px / 2.0))
+        blurred = eroded.filter(ImageFilter.GaussianBlur(radius=max(2.0, feather_px * 0.6)))
         # Clamp strictly to hard edit_region so zero pixels bleed outside
         return ImageChops.multiply(blurred, hard)
 
@@ -74,7 +74,11 @@ class PixelLockCompositor:
         )
         alignment = geometry_align.measure(src, cand, placement_mask=align_mask)
         was_realigned = False
-        if not geometry_align.aligned(alignment) and geometry_align.correctable(alignment):
+        if (
+            not geometry_align.aligned(alignment)
+            and geometry_align.correctable(alignment)
+            and abs(float(alignment.get("zoom", 1.0)) - 1.0) > 0.01
+        ):
             cand = geometry_align.realign(cand, alignment, src.size)
             was_realigned = True
 

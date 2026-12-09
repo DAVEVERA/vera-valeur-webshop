@@ -44,14 +44,14 @@ class RendererPort(Protocol):
 
 
 def draw_magenta_edit_border(room_image: Image.Image, edit_region: list[float]) -> Image.Image:
-    """Draw a thin 2px magenta (#FF00FF) guide border around edit_region on a copy of the room image."""
+    """Draw a thin 1px magenta (#FF00FF) guide border around edit_region on a full uncropped copy of the room."""
     annotated = room_image.convert("RGB").copy()
     w, h = annotated.size
     x1 = max(0, min(w - 1, round(edit_region[0] * w)))
     y1 = max(0, min(h - 1, round(edit_region[1] * h)))
     x2 = max(x1 + 1, min(w - 1, round(edit_region[2] * w)))
     y2 = max(y1 + 1, min(h - 1, round(edit_region[3] * h)))
-    ImageDraw.Draw(annotated).rectangle((x1, y1, x2, y2), outline=MAGENTA, width=2)
+    ImageDraw.Draw(annotated).rectangle((x1, y1, x2, y2), outline=MAGENTA, width=1)
     return annotated
 
 
@@ -75,38 +75,43 @@ def build_gemini_prompt(
     lighting = scene.lighting
     camera = scene.camera
     return f"""
-TASK: Photorealistic Luxury Interior Product Placement for Vera & Valeur.
+TASK: Ultra-Photorealistic Luxury Interior Product Placement for Vera & Valeur.
+You are editing Image 1 (an existing real interior photograph) to physically place the exact luxury floral/ceramic piece shown in Images 2–6 onto the {surface.label}.
 
 REFERENCE IMAGES (6 total, in strict order):
-1. Target room photograph with a thin magenta (#FF00FF) rectangle marking the ONLY allowed edit_region.
-2. Product angle 1 on pure white studio background.
-3. Product angle 2 on pure white studio background.
-4. Product angle 3 on pure white studio background.
-5. Product front variant reference.
-6. Close-up macro texture & material reference.
+1. Full uncropped target room photograph with a thin 1px magenta (#FF00FF) rectangle marking the edit_region.
+2. Real product photo (angle 1).
+3. Real product photo (angle 2).
+4. Real product photo (angle 3).
+5. Real product front variant reference.
+6. Close-up macro texture & material reference of the real product.
 
-PRODUCT SPECIFICATION:
+PRODUCT SPECIFICATION (MATCH IMAGES 2–6 FAITHFULLY):
 {product_lines}
+- Reproduce the exact vase shape, glaze/texture, floral species, petal colors, stem density, and proportions from Images 2–6. Never substitute a generic vase or generic flowers.
 
-PLACEMENT & SCALE (STRICT):
+PLACEMENT, PERSPECTIVE & SCALE (STRICT):
 - Surface: {surface.label} ({surface.type}), estimated {surface.estimated_width_cm:.0f} x {surface.estimated_depth_cm:.0f} cm.
 - Contact anchor (normalized): [{anchor[0]:.3f}, {anchor[1]:.3f}] inside edit_region {edit_region}.
-- Scale factor at anchor: {px_per_cm:.2f} px/cm. Maintain exact physical proportions relative to the {surface.label}.
-- Camera: eye height {camera.eye_height_cm:.0f} cm, pitch {camera.pitch_deg:.1f} deg, FOV {camera.fov_deg:.0f} deg.
+- Scale factor at anchor: {px_per_cm:.2f} px/cm. The base MUST rest solidly ON the tabletop at [{anchor[0]:.3f}, {anchor[1]:.3f}] — never floating, never cropped by the rectangle edge.
+- Camera perspective: eye height {camera.eye_height_cm:.0f} cm, pitch {camera.pitch_deg:.1f} deg, FOV {camera.fov_deg:.0f} deg. Match the exact perspective plane of the {surface.label}.
 
-LIGHTING & SHADOW PHYSICS (FROM SCENE ANALYSIS):
+PHOTOREALISTIC LIGHTING, SHADOWS & REFLECTIONS (FROM SCENE ANALYSIS):
 - Key light direction: {lighting.key_direction}
 - Color temperature: {lighting.key_kelvin}K (white balance cast: {lighting.white_balance_cast})
 - Shadow direction: {lighting.shadow_direction_deg:.1f} degrees
 - Light softness: {lighting.softness:.2f}, ambient ratio: {lighting.ambient_ratio:.2f}
-- Cast a grounded contact shadow directly beneath the base and a directional shadow at {lighting.shadow_direction_deg:.1f} degrees matching the room's {lighting.key_kelvin}K illumination.
+- Render a tight dark ambient-occlusion contact shadow directly under the vase/bowl base where it touches the {surface.label}.
+- Render a natural soft directional cast shadow extending at {lighting.shadow_direction_deg:.1f} degrees across the tabletop, fading smoothly with distance.
+- Match the room's {lighting.key_kelvin}K warm/cool light on the petals, foliage, and ceramic/glass highlights, including subtle reflections on polished surfaces.
 
-HARD PRESERVATION & CLEANUP RULES:
-- ONLY modify pixels inside the magenta rectangle. Keep the rest of the room 100% identical in geometry, framing, exposure, and zoom.
-- COMPLETELY REMOVE the thin magenta border (#FF00FF) in the output image — ZERO magenta outline pixels may remain.
-- Do NOT alter any faces, people, walls, floors, windows, or furniture outside the product placement.
-- Match the camera lens sharpness and subtle sensor grain of the original photograph.
-- Output format: PNG ({quality} resolution), single photorealistic photograph.
+HARD PRESERVATION & FRAMING RULES:
+- PRESERVE THE EXACT ASPECT RATIO, FRAMING, ZOOM, CAMERA ANGLE, AND EXPOSURE OF IMAGE 1. Do NOT crop, zoom, pan, or re-frame the room.
+- ONLY place the product and its natural shadows/reflections inside the magenta rectangle. Keep the rest of the room 100% identical.
+- COMPLETELY REMOVE the thin magenta border (#FF00FF) in the output image — ZERO magenta outline pixels or pink border tint may remain.
+- Do NOT alter any people, faces, walls, floors, windows, or furniture outside the placement.
+- Match the lens focus, depth of field, and subtle camera grain of Image 1 so it looks 100% captured in-camera, never pasted or composited.
+- Output format: PNG ({quality} resolution), single seamless photograph.
 """.strip()
 
 

@@ -120,6 +120,8 @@ export async function POST(req: Request) {
       state,
       progress: data.progress ?? 10,
       status_label: data.status_label || JOB_STATUS_LABELS[state],
+      current_step: data.current_step,
+      step_meta: data.step_meta,
       scene: normalizedScene,
       surfaces: data.surfaces ?? normalizedScene?.surfaces,
       result_url: data.result_url,
@@ -130,7 +132,10 @@ export async function POST(req: Request) {
       demo_mode: false,
     };
 
-    const res = NextResponse.json(normalized, { status: upstream.status });
+    const res = NextResponse.json(normalized, {
+      status: upstream.status,
+      headers: { 'Cache-Control': 'no-store, max-age=0' },
+    });
     if (parsed.data.email) {
       attachEmailCookie(res, parsed.data.email);
     }

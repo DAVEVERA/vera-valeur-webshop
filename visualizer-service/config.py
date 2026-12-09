@@ -74,7 +74,7 @@ class Settings:
     sam3_min_score: float = 0.55
     sam3_max_occluder_masks: int = 6
     edit_region_margin: float = 0.06
-    pixel_lock_feather_px: int = 8
+    pixel_lock_feather_px: int = 14
     gemini_thinking_level: str = "medium"
     gemini_safety_retry_tolerance: int = 5
 
@@ -106,6 +106,14 @@ class Settings:
                 return default
             return int(raw)
 
+        raw_assets = os.getenv("VISUALIZER_PRODUCT_ASSETS_DIR", "").strip()
+        if raw_assets:
+            assets_path = Path(raw_assets)
+            if not assets_path.is_absolute() and not assets_path.is_dir():
+                assets_path = (_SERVICE_DIR / assets_path).resolve()
+        else:
+            assets_path = _SERVICE_DIR / "assets" / "products"
+
         return cls(
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
             claude_model=os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5").strip(),
@@ -136,7 +144,5 @@ class Settings:
             hourly_anon_limit=_int("VISUALIZER_HOURLY_ANON_LIMIT", 5),
             hourly_email_limit=_int("VISUALIZER_HOURLY_EMAIL_LIMIT", 30),
             internal_api_key=os.getenv("VISUALIZER_INTERNAL_API_KEY", "").strip(),
-            product_assets_dir=Path(
-                os.getenv("VISUALIZER_PRODUCT_ASSETS_DIR", str(_SERVICE_DIR / "assets" / "products"))
-            ),
+            product_assets_dir=assets_path,
         )

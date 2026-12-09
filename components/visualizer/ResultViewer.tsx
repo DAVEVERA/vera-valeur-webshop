@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { euro } from '@/lib/format';
@@ -34,9 +34,21 @@ export function ResultViewer({
   onTryAnotherPlacement: () => void;
 }) {
   const { add, notify } = useStore();
-  const [viewMode, setViewMode] = useState<'compare' | 'after' | 'before'>('compare');
-  const [splitPct, setSplitPct] = useState(55);
+  // Standaard op 'after' zodat het gerenderde product direct 100% zichtbaar is
+  const [viewMode, setViewMode] = useState<'after' | 'compare' | 'before'>('after');
+  const [splitPct, setSplitPct] = useState(50);
+  const [draggingSplit, setDraggingSplit] = useState(false);
   const [scalePct, setScalePct] = useState(100);
+  const compareBoxRef = useRef<HTMLDivElement>(null);
+
+  const updateSplitFromPointer = (clientX: number) => {
+    const el = compareBoxRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    setSplitPct(Math.round(pct));
+  };
 
   // Opt-in 30 dagen bewaren/delen
   const [shareOptIn, setShareOptIn] = useState(false);
@@ -141,9 +153,9 @@ export function ResultViewer({
         <div role="group" aria-label="Weergavemodus" className="flex flex-wrap gap-2">
           {(
             [
+              ['after', 'Resultaat'],
               ['compare', 'Voor & na'],
-              ['after', 'Na'],
-              ['before', 'Voor'],
+              ['before', 'Origineel'],
             ] as const
           ).map(([mode, label]) => (
             <button
@@ -183,9 +195,33 @@ export function ResultViewer({
         </div>
       </div>
 
-      {/* Render-weergave met Voor/Na-vergelijking */}
+      {/* Render-weergave met Voor/Na-vergelijking (direct sleepbaar op mobiel & desktop) */}
       <div className="frame bg-surface">
-        <div className="relative w-full overflow-hidden bg-bg">
+        <div
+          ref={compareBoxRef}
+          onPointerDown={
+            viewMode === 'compare'
+              ? (e) => {
+                  setDraggingSplit(true);
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  updateSplitFromPointer(e.clientX);
+                }
+              : undefined
+          }
+          onPointerMove={
+            viewMode === 'compare'
+              ? (e) => {
+                  if (!draggingSplit) return;
+                  updateSplitFromPointer(e.clientX);
+                }
+              : undefined
+          }
+          onPointerUp={viewMode === 'compare' ? () => setDraggingSplit(false) : undefined}
+          onPointerCancel={viewMode === 'compare' ? () => setDraggingSplit(false) : undefined}
+          className={`relative w-full overflow-hidden bg-bg select-none ${
+            viewMode === 'compare' ? 'cursor-ew-resize touch-none' : ''
+          }`}
+        >
           <div
             className="relative w-full overflow-hidden transition-transform duration-150"
             style={{

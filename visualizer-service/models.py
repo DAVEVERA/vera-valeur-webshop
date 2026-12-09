@@ -174,6 +174,8 @@ class JobStatusResponse(BaseModel):
     state: JobState
     progress: int = Field(ge=0, le=100)
     status_label: str
+    current_step: Optional[str] = None
+    step_meta: Optional[dict[str, Any]] = None
     scene: Optional[SceneJson] = None
     surfaces: Optional[list[SceneSurface]] = None
     masks: Optional[MasksJson] = None

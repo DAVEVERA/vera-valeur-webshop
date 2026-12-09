@@ -3,12 +3,15 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from io import BytesIO
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from PIL import Image
 
+from catalog import resolve_product
 from config import Settings
 from models import MasksJson, QualityOption, SceneBlocker, SceneJson, SceneSurface, StageTrace
+
+StageCallback = Callable[[str, int, str, dict[str, Any]], None]
 from pipeline.stages.analyzer import AnalyzerPort, ClaudeSceneAnalyzer, StubSceneAnalyzer
 from pipeline.stages.compositor import PixelLockCompositor
 from pipeline.stages.gates import QualityGate
@@ -128,6 +131,7 @@ class VisualizerOrchestrator:
         skus: list[str],
         *,
         ignore_low_light: bool = False,
+        on_stage: Optional[StageCallback] = None,
     ) -> Phase1Result:
         """Phase 1: Claude Sonnet 5.5 scene analysis + surface homography geometry.
 
@@ -135,6 +139,16 @@ class VisualizerOrchestrator:
         A 'person' blocker does NOT stop rendering because pixel lock protects faces.
         """
         traces: list[StageTrace] = []
+        spec = resolve_product(skus[0]) if skus else resolve_product("facetvaas-roze")
+
+        if on_stage:
+            on_stage(
+                "analysing",
+                15,
+                "Ruimte & licht analyseren",
+                {"product_name": spec.name},
+            )
+
         scene: SceneJson = self._timed_stage(
             traces,
             "phase1_scene_analysis",
@@ -155,6 +169,20 @@ class VisualizerOrchestrator:
                 fatal_blockers=fatal,
                 needs_surface_choice=False,
                 traces=traces,
+            )
+
+        if on_stage:
+            on_stage(
+                "geometry",
+                28,
+                "Perspectief & schaal berekenen",
+                {
+                    "surfaces_count": len(scene.surfaces),
+                    "room_type": scene.room.type,
+                    "key_kelvin": scene.lighting.key_kelvin,
+                    "shadow_direction_deg": scene.lighting.shadow_direction_deg,
+                    "product_name": spec.name,
+                },
             )
 
         # Compute homography & refined px_per_cm for each detected surface
@@ -186,6 +214,19 @@ class VisualizerOrchestrator:
 
         # Skip awaiting_choice when there is exactly 1 clear surface
         needs_choice = len(scene.surfaces) != 1
+        if needs_choice and on_stage:
+            on_stage(
+                "awaiting_choice",
+                35,
+                "Kies een plaatsingsvlak",
+                {
+                    "surfaces_count": len(scene.surfaces),
+                    "room_type": scene.room.type,
+                    "key_kelvin": scene.lighting.key_kelvin,
+                    "shadow_direction_deg": scene.lighting.shadow_direction_deg,
+                    "product_name": spec.name,
+                },
+            )
         return Phase1Result(
             scene=scene,
             geometries=geometries,
@@ -205,9 +246,18 @@ class VisualizerOrchestrator:
         skus: list[str],
         quality: QualityOption,
         job_id: str,
+        on_stage: Optional[StageCallback] = None,
     ) -> Phase2And3Result:
         """Phase 2 (SAM 3 segmentation) -> Phase 3 (Gemini 3.1 Flash Image) -> Compositor -> Quality Gate."""
         traces: list[StageTrace] = []
+        spec = resolve_product(skus[0]) if skus else resolve_product("facetvaas-roze")
+        base_meta: dict[str, Any] = {
+            "surfaces_count": len(scene.surfaces),
+            "room_type": scene.room.type,
+            "key_kelvin": scene.lighting.key_kelvin,
+            "shadow_direction_deg": scene.lighting.shadow_direction_deg,
+            "product_name": spec.name,
+        }
 
         # Resolve target surface & anchor (supports manual placement when surfaces[] is empty)
         surface = next((s for s in scene.surfaces if s.id == surface_id), None)
@@ -245,6 +295,13 @@ class VisualizerOrchestrator:
         )
 
         # Phase 2: SAM 3 segmentation (surface + occluders + 6% edit_region)
+        if on_stage:
+            on_stage(
+                "detecting",
+                50,
+                "Diepte & voorgrond maskeren (SAM 3)",
+                base_meta,
+            )
         seg = self._timed_stage(
             traces,
             "phase2_sam3_segmentation",
@@ -266,8 +323,16 @@ class VisualizerOrchestrator:
                 "edit_region": s.masks_json.edit_region,
             },
         )
+        base_meta["confidence"] = seg.masks_json.confidence
 
         # Phase 3: Gemini 3.1 Flash Image (6 reference images, magenta border, 1K/2K)
+        if on_stage:
+            on_stage(
+                "rendering",
+                70,
+                "Fotorealistische compositie renderen",
+                base_meta,
+            )
         rendered = self._timed_stage(
             traces,
             "phase3_gemini_render",
@@ -291,7 +356,14 @@ class VisualizerOrchestrator:
             },
         )
 
-        # Post-processing: align -> pixel lock (8px feather) -> occluders -> grain matching
+        # Post-processing: align -> pixel lock -> occluders -> grain matching
+        if on_stage:
+            on_stage(
+                "compositing",
+                88,
+                "Licht, pixel lock & korrel verfijnen",
+                base_meta,
+            )
         comp = self._timed_stage(
             traces,
             "post_pixel_lock_composite",
@@ -312,6 +384,13 @@ class VisualizerOrchestrator:
         )
 
         # Quality Gate before returning render
+        if on_stage:
+            on_stage(
+                "verifying",
+                95,
+                "Kwaliteitscontrole uitvoeren",
+                base_meta,
+            )
         report = self._timed_stage(
             traces,
             "quality_gate",

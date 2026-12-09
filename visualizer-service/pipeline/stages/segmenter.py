@@ -45,25 +45,32 @@ def compute_edit_region(
     px_per_cm: float,
     margin: float = 0.06,
 ) -> list[float]:
-    """Compute normalized [x1, y1, x2, y2] edit region around product footprint + height with 6% margin."""
+    """Compute generous normalized [x1, y1, x2, y2] edit region around product + cast shadows.
+
+    Covers:
+    - Horizontally: width * 1.8 (±0.90 * prod_w_px) for bouquet spread & directional shadows
+    - Upward: height * 1.45 above anchor so tall stems/blossoms are never clipped
+    - Downward: height * 0.12 below anchor for grounded contact shadows
+    - Plus 6% image margin, clamped to [0, 1], with >= 18% min width and >= 25% min height.
+    """
     width, height = image_size
     specs = [resolve_product(s) for s in skus] or [resolve_product("facetvaas-roze")]
     total_w_cm = sum(s.width_cm for s in specs) * (0.9 if len(specs) > 1 else 1.0)
     max_h_cm = max(s.height_cm for s in specs)
 
-    prod_w_px = max(48.0, total_w_cm * px_per_cm)
-    prod_h_px = max(64.0, max_h_cm * px_per_cm)
+    prod_w_px = max(64.0, total_w_cm * px_per_cm)
+    prod_h_px = max(84.0, max_h_cm * px_per_cm)
 
     ax = anchor[0] * width
     ay = anchor[1] * height
 
-    # Anchor is the base center on the surface; product rises upward from anchor
-    x1 = ax - prod_w_px * 0.65
-    x2 = ax + prod_w_px * 0.65
-    y1 = ay - prod_h_px * 1.15
-    y2 = ay + prod_h_px * 0.18  # room for contact shadow on surface
+    # Generous framing around anchor for natural lighting, stems, and cast shadow integration
+    x1 = ax - prod_w_px * 0.90
+    x2 = ax + prod_w_px * 0.90
+    y1 = ay - prod_h_px * 1.45
+    y2 = ay + max(16.0, prod_h_px * 0.12)
 
-    # Apply 6% margin relative to image dimensions
+    # Apply margin relative to image dimensions
     mx = width * margin
     my = height * margin
     nx1 = max(0.0, min(1.0, (x1 - mx) / width))
@@ -71,13 +78,18 @@ def compute_edit_region(
     nx2 = max(0.0, min(1.0, (x2 + mx) / width))
     ny2 = max(0.0, min(1.0, (y2 + my) / height))
 
-    # Guarantee minimum non-degenerate box
-    if nx2 - nx1 < 0.08:
+    # Enforce generous minimum dimensions (18% width, 25% height) so shadows & stems never clip
+    min_w = 0.18
+    min_h = 0.25
+    if nx2 - nx1 < min_w:
         cx = (nx1 + nx2) / 2.0
-        nx1, nx2 = max(0.0, cx - 0.05), min(1.0, cx + 0.05)
-    if ny2 - ny1 < 0.08:
-        cy = (ny1 + ny2) / 2.0
-        ny1, ny2 = max(0.0, cy - 0.05), min(1.0, cy + 0.05)
+        nx1 = max(0.0, cx - min_w / 2.0)
+        nx2 = min(1.0, nx1 + min_w)
+        nx1 = max(0.0, nx2 - min_w)
+    if ny2 - ny1 < min_h:
+        # Grow mostly upward from anchor so tabletop base stays grounded
+        ny1 = max(0.0, ny2 - min_h)
+        ny2 = min(1.0, ny1 + min_h)
 
     return [round(nx1, 4), round(ny1, 4), round(nx2, 4), round(ny2, 4)]
 

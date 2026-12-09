@@ -112,6 +112,28 @@ export type JobState =
   | 'done'
   | 'failed';
 
+export type PipelineStepKey =
+  | 'upload'
+  | 'analysing'
+  | 'geometry'
+  | 'awaiting_choice'
+  | 'detecting'
+  | 'rendering'
+  | 'compositing'
+  | 'verifying'
+  | 'done';
+
+export interface StepMeta {
+  surfaces_count?: number;
+  room_type?: string;
+  key_kelvin?: number;
+  shadow_direction_deg?: number;
+  confidence?: number;
+  product_name?: string;
+  elapsed_s?: number;
+  detail?: string;
+}
+
 export type RenderQuality = '1K' | '2K';
 
 export type VisualizerErrorCode =
@@ -149,6 +171,8 @@ export interface JobStatusResponse {
   state: JobState;
   progress: number;
   status_label: string;
+  current_step?: PipelineStepKey | string;
+  step_meta?: StepMeta;
   scene?: SceneJson;
   surfaces?: SceneSurface[];
   result_url?: string;

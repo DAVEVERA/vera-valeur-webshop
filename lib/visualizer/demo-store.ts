@@ -585,11 +585,31 @@ function formatJobResponse(
   cached: boolean,
 ): JobStatusResponse {
   const remainingToday = Math.max(0, VISUALIZER_LIMITS.DAILY_RENDERS_PER_VISITOR - usage.day_count);
+  const primarySku = job.sku[0];
+  const productMatch = primarySku ? getVisualizerProduct(primarySku) : undefined;
+  const elapsedS = Math.max(0, Math.round((Date.now() - job.created_at) / 1000));
+  const currentStep =
+    job.state === 'queued'
+      ? 'analysing'
+      : job.state === 'failed'
+        ? undefined
+        : job.state;
+
   return {
     job_id: job.job_id,
     state: job.state,
     progress: job.progress,
     status_label: JOB_STATUS_LABELS[job.state],
+    current_step: currentStep,
+    step_meta: {
+      surfaces_count: job.scene.surfaces.length,
+      room_type: job.scene.room.type,
+      key_kelvin: job.scene.lighting.key_kelvin,
+      shadow_direction_deg: job.scene.lighting.shadow_direction_deg,
+      confidence: 0.94,
+      product_name: productMatch?.name,
+      elapsed_s: elapsedS,
+    },
     scene: job.state === 'queued' ? undefined : job.scene,
     surfaces: job.state === 'queued' ? undefined : job.scene.surfaces,
     result_url:

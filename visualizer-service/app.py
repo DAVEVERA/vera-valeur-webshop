@@ -8,7 +8,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import BackgroundTasks, Cookie, FastAPI, File, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -41,12 +41,23 @@ logger = logging.getLogger("visualizer")
 
 STATUS_LABELS: dict[JobState, str] = {
     "queued": "In wachtrij",
-    "analysing": "Ruimte lezen",
-    "awaiting_choice": "Kies een vlak",
-    "detecting": "Vlakken zoeken",
-    "rendering": "Compositie plaatsen",
-    "done": "Klaar",
+    "analysing": "Ruimte & licht analyseren",
+    "awaiting_choice": "Kies een plaatsingsvlak",
+    "detecting": "Diepte & voorgrond maskeren (SAM 3)",
+    "rendering": "Fotorealistische compositie renderen",
+    "done": "Uw voorbeeld is gereed",
     "failed": "Mislukt",
+}
+
+STEP_TO_STATE: dict[str, JobState] = {
+    "analysing": "analysing",
+    "geometry": "analysing",
+    "awaiting_choice": "awaiting_choice",
+    "detecting": "detecting",
+    "rendering": "rendering",
+    "compositing": "rendering",
+    "verifying": "rendering",
+    "done": "done",
 }
 
 
@@ -70,6 +81,8 @@ class JobRecord:
     state: JobState = "queued"
     progress: int = 5
     status_label: str = STATUS_LABELS["queued"]
+    current_step: Optional[str] = "upload"
+    step_meta: dict[str, Any] = field(default_factory=dict)
     surface_id: Optional[str] = None
     anchor: Optional[list[float]] = None
     ignore_low_light: bool = False
@@ -104,11 +117,40 @@ class VisualizerServiceState:
         self.photos: dict[str, PhotoRecord] = {}
         self.jobs: dict[str, JobRecord] = {}
 
-    def _set_state(self, job: JobRecord, state: JobState, progress: int) -> None:
+    def _set_state(
+        self,
+        job: JobRecord,
+        state: JobState,
+        progress: int,
+        *,
+        step_key: Optional[str] = None,
+        status_label: Optional[str] = None,
+        detail: Optional[dict[str, Any]] = None,
+    ) -> None:
+        elapsed = round((datetime.now(timezone.utc) - job.created_at).total_seconds(), 1)
         with self._lock:
             job.state = state
             job.progress = progress
-            job.status_label = STATUS_LABELS[state]
+            job.status_label = status_label or STATUS_LABELS[state]
+            if step_key is not None:
+                job.current_step = step_key
+            if detail:
+                job.step_meta.update(detail)
+            job.step_meta["elapsed_s"] = elapsed
+
+    def _make_stage_cb(self, job: JobRecord):
+        def _cb(step_key: str, progress: int, label: str, detail: dict[str, Any]) -> None:
+            mapped_state = STEP_TO_STATE.get(step_key, job.state)
+            self._set_state(
+                job,
+                mapped_state,
+                progress,
+                step_key=step_key,
+                status_label=label,
+                detail=detail,
+            )
+
+        return _cb
 
     def execute_phase1_and_maybe_render(self, job_id: str) -> None:
         with self._lock:
@@ -126,12 +168,14 @@ class VisualizerServiceState:
             return
 
         try:
-            self._set_state(job, "analysing", 20)
+            stage_cb = self._make_stage_cb(job)
+            self._set_state(job, "analysing", 15, step_key="analysing")
             room_img = Image.open(BytesIO(raw)).convert("RGB")
             p1 = self.orchestrator.run_phase1(
                 room_img,
                 job.skus,
                 ignore_low_light=job.ignore_low_light,
+                on_stage=stage_cb,
             )
             with self._lock:
                 job.scene = p1.scene
@@ -144,7 +188,7 @@ class VisualizerServiceState:
 
             # If caller did not specify a surface AND there are != 1 surfaces, pause for interactive choice
             if job.surface_id is None and p1.needs_surface_choice:
-                self._set_state(job, "awaiting_choice", 40)
+                self._set_state(job, "awaiting_choice", 35, step_key="awaiting_choice")
                 return
 
             # Skip awaiting_choice when there is 1 clear surface (or caller pre-selected surface)
@@ -184,11 +228,11 @@ class VisualizerServiceState:
             return
 
         try:
-            self._set_state(job, "detecting", 55)
+            stage_cb = self._make_stage_cb(job)
+            self._set_state(job, "detecting", 50, step_key="detecting")
             room_img = Image.open(BytesIO(raw)).convert("RGB")
             photo_signed_url = self.storage.create_signed_url(photo.storage_key)
 
-            self._set_state(job, "rendering", 75)
             p23 = self.orchestrator.run_phase2_and_3(
                 room_img,
                 photo_signed_url,
@@ -198,6 +242,7 @@ class VisualizerServiceState:
                 skus=skus,
                 quality=quality,
                 job_id=job_id,
+                on_stage=stage_cb,
             )
 
             with self._lock:
@@ -223,11 +268,14 @@ class VisualizerServiceState:
             )
             self.limiter.store_cache(cache_key, job_id)
 
+            elapsed = round((datetime.now(timezone.utc) - job.created_at).total_seconds(), 1)
             with self._lock:
                 job.result_storage_key = result_key
                 job.state = "done"
                 job.progress = 100
+                job.current_step = "done"
                 job.status_label = STATUS_LABELS["done"]
+                job.step_meta["elapsed_s"] = elapsed
         except Exception:
             logger.exception("Visualizer Phase 2/3 render failed for job_id=%s", job_id)
             self._fail_job(
@@ -438,11 +486,17 @@ def create_app(
                 ttl_seconds=state.settings.signed_url_ttl_seconds,
             )
 
+        elapsed = round((datetime.now(timezone.utc) - job.created_at).total_seconds(), 1)
+        step_meta = dict(job.step_meta)
+        step_meta["elapsed_s"] = elapsed
+
         return JobStatusResponse(
             job_id=job.job_id,
             state=job.state,
             progress=job.progress,
             status_label=job.status_label,
+            current_step=job.current_step,
+            step_meta=step_meta,
             scene=job.scene,
             surfaces=job.scene.surfaces if job.scene else None,
             masks=job.masks,

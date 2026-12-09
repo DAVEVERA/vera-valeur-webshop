@@ -102,6 +102,10 @@ export function VisualizerStudio({
   const renderCacheRef = useRef<Map<string, JobStatusResponse>>(new Map());
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollAbortRef = useRef<AbortController | null>(null);
+  const stageAnchorRef = useRef<HTMLDivElement | null>(null);
+  const surfaceAnchorRef = useRef<HTMLDivElement | null>(null);
+  const resultAnchorRef = useRef<HTMLDivElement | null>(null);
+  const lastScrolledStateRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -132,6 +136,21 @@ export function VisualizerStudio({
       pollAbortRef.current?.abort();
     };
   }, [previewUrl]);
+
+  // Scroll actief onderdeel soepel in beeld bij fase-overgangen (vooral op mobiel)
+  useEffect(() => {
+    const stateKey = job?.state ?? null;
+    if (!stateKey || stateKey === lastScrolledStateRef.current) return;
+    lastScrolledStateRef.current = stateKey;
+
+    if (stateKey === 'awaiting_choice') {
+      surfaceAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (stateKey === 'done') {
+      resultAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (stateKey === 'queued' || stateKey === 'analysing' || stateKey === 'rendering') {
+      stageAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [job?.state]);
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current) {
@@ -364,7 +383,9 @@ export function VisualizerStudio({
           job_id: data.job_id,
           state: data.state ?? 'queued',
           progress: data.progress ?? 10,
-          status_label: data.status_label ?? 'Ruimte lezen',
+          status_label: data.status_label ?? 'Ruimte & licht lezen',
+          current_step: data.current_step ?? (data.state === 'done' ? 'done' : 'analysing'),
+          step_meta: data.step_meta,
           scene: data.scene,
           surfaces: data.surfaces,
           result_url: data.result_url,
@@ -458,8 +479,10 @@ export function VisualizerStudio({
             ? {
                 ...prev,
                 state: data.state ?? 'rendering',
-                progress: data.progress ?? 70,
-                status_label: data.status_label ?? 'Compositie plaatsen',
+                progress: data.progress ?? 50,
+                status_label: data.status_label ?? 'Diepte & voorgrond maskeren',
+                current_step: data.current_step ?? 'detecting',
+                step_meta: data.step_meta ?? prev.step_meta,
               }
             : null,
         );
@@ -532,6 +555,7 @@ export function VisualizerStudio({
     submittingJob ||
     (job != null &&
       ['queued', 'analysing', 'detecting', 'rendering'].includes(job.state));
+  const showJourney = Boolean(previewUrl || job || uploadStatus === 'uploading');
   const roomImageSrc = uploadedPhoto?.signed_url || previewUrl || '';
 
   return (
@@ -610,52 +634,67 @@ export function VisualizerStudio({
             />
           )}
 
-          {/* Woordgebaseerde voortgang tijdens verwerking */}
-          {isProcessing && (
-            <ProgressStages
-              state={job?.state ?? 'queued'}
-              statusLabel={job?.status_label}
-            />
+          {/* Flagship A-tot-Z live voortgang gedurende de hele flow */}
+          {showJourney && job?.state !== 'failed' && !isNotARoom && !isLowLight && (
+            <div ref={stageAnchorRef}>
+              <ProgressStages
+                uploadStatus={uploadStatus}
+                state={submittingJob && !job ? 'queued' : job?.state}
+                currentStep={submittingJob && !job ? 'analysing' : job?.current_step}
+                statusLabel={job?.status_label}
+                progress={job?.progress}
+                stepMeta={job?.step_meta}
+                surfacesCount={job?.surfaces?.length ?? job?.scene?.surfaces?.length}
+                keyKelvin={job?.scene?.lighting?.key_kelvin}
+                roomType={job?.scene?.room?.type}
+                productName={`${selectedProduct.name} · ${selectedVariant.name}`}
+              />
+            </div>
           )}
 
           {/* Interactieve oppervlakte-selectie wanneer state === "awaiting_choice" */}
           {job?.state === 'awaiting_choice' && roomImageSrc && (
-            <SurfaceSelectorOverlay
-              imageUrl={roomImageSrc}
-              surfaces={job.surfaces ?? job.scene?.surfaces ?? []}
-              submitting={submittingPlacement}
-              onSelectSurface={(surface: SceneSurface, anchor: [number, number]) =>
-                handleSelectPlacement(surface.id, anchor)
-              }
-              onSelectManualAnchor={(anchor: [number, number]) =>
-                handleSelectPlacement('manual', anchor)
-              }
-            />
+            <div ref={surfaceAnchorRef}>
+              <SurfaceSelectorOverlay
+                imageUrl={roomImageSrc}
+                surfaces={job.surfaces ?? job.scene?.surfaces ?? []}
+                submitting={submittingPlacement}
+                onSelectSurface={(surface: SceneSurface, anchor: [number, number]) =>
+                  handleSelectPlacement(surface.id, anchor)
+                }
+                onSelectManualAnchor={(anchor: [number, number]) =>
+                  handleSelectPlacement('manual', anchor)
+                }
+              />
+            </div>
           )}
 
           {/* Resultaatweergave */}
           {job?.state === 'done' && job.result_url && roomImageSrc && (
-            <ResultViewer
-              jobId={job.job_id}
-              beforeUrl={roomImageSrc}
-              afterUrl={job.result_url}
-              product={selectedProduct}
-              variant={selectedVariant}
-              quality={job.quality ?? quality}
-              upgradingTo2K={submittingJob && quality === '2K'}
-              onUpgrade2K={() => startRenderJob({ qualityOverride: '2K' })}
-              onTryAnotherPlacement={() => {
-                setJob((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        state: 'awaiting_choice',
-                        surfaces: prev.surfaces ?? prev.scene?.surfaces ?? [],
-                      }
-                    : null,
-                );
-              }}
-            />
+            <div ref={resultAnchorRef}>
+              <ResultViewer
+                jobId={job.job_id}
+                beforeUrl={roomImageSrc}
+                afterUrl={job.result_url}
+                product={selectedProduct}
+                variant={selectedVariant}
+                quality={job.quality ?? quality}
+                upgradingTo2K={submittingJob && quality === '2K'}
+                onUpgrade2K={() => startRenderJob({ qualityOverride: '2K' })}
+                onTryAnotherPlacement={() => {
+                  setJob((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          state: 'awaiting_choice',
+                          current_step: 'awaiting_choice',
+                          surfaces: prev.surfaces ?? prev.scene?.surfaces ?? [],
+                        }
+                      : null,
+                  );
+                }}
+              />
+            </div>
           )}
 
           {/* Voorbeeld van geüploade foto + Start-CTA zolang nog geen job draait */}
@@ -688,9 +727,26 @@ export function VisualizerStudio({
                   onClick={() => startRenderJob({ qualityOverride: '1K' })}
                   className="btn btn-primary btn-md w-full shrink-0 sm:w-auto"
                 >
-                  {uploadStatus === 'uploading'
-                    ? 'Foto voorbereiden…'
-                    : 'Plaats in mijn interieur'}
+                  {(uploadStatus === 'uploading' || submittingJob) && (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="animate-spin"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
+                      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  <span>
+                    {uploadStatus === 'uploading'
+                      ? 'Foto voorbereiden…'
+                      : submittingJob
+                        ? 'Visualisatie starten…'
+                        : 'Visualiseer in uw interieur'}
+                  </span>
                 </button>
               </div>
             </div>
