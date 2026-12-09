@@ -133,12 +133,11 @@ class ClaudeSceneAnalyzer:
         return json.loads(cleaned[start : end + 1])
 
     def analyze(self, image: Image.Image, skus: list[str]) -> SceneJson:
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1600,
-            temperature=0,
-            system=SCENE_SYSTEM_PROMPT,
-            messages=[
+        req_kwargs = {
+            "model": self.model,
+            "max_tokens": 4096,
+            "system": SCENE_SYSTEM_PROMPT,
+            "messages": [
                 {
                     "role": "user",
                     "content": [
@@ -154,13 +153,29 @@ class ClaudeSceneAnalyzer:
                     ],
                 }
             ],
-        )
+        }
+        # Claude Sonnet 5.5+ deprecates the temperature parameter; pass temperature=0 only for models that accept it
+        if "5-5" not in self.model and "5.5" not in self.model:
+            req_kwargs["temperature"] = 0
+        try:
+            response = self.client.messages.create(**req_kwargs)
+        except Exception as exc:
+            if "temperature" in str(exc).lower() and "temperature" in req_kwargs:
+                req_kwargs.pop("temperature", None)
+                response = self.client.messages.create(**req_kwargs)
+            else:
+                raise
         if not response.content:
             raise RuntimeError("Claude scene analysis returned an empty response.")
 
         raw_text = "".join(
             block.text for block in response.content if getattr(block, "type", None) == "text"
         )
+        if not raw_text.strip():
+            block_types = [getattr(b, "type", type(b).__name__) for b in response.content]
+            raise ValueError(
+                f"Claude returned no text blocks (stop_reason={getattr(response, 'stop_reason', None)}, blocks={block_types})."
+            )
         data = self._parse_json(raw_text)
         scene = SceneJson.model_validate(data)
         # Enforce invariant: 'person' blocker NEVER halts rendering

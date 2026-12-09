@@ -212,11 +212,22 @@ class GeminiFlashImageRenderer:
             except Exception:
                 pass
 
-        response = client.models.generate_content(
-            model=self.model,
-            contents=contents,
-            config=types.GenerateContentConfig(**config_kwargs),
-        )
+        try:
+            response = client.models.generate_content(
+                model=self.model,
+                contents=contents,
+                config=types.GenerateContentConfig(**config_kwargs),
+            )
+        except Exception as exc:
+            if "thinking" in str(exc).lower() and "thinking_config" in config_kwargs:
+                config_kwargs.pop("thinking_config", None)
+                response = client.models.generate_content(
+                    model=self.model,
+                    contents=contents,
+                    config=types.GenerateContentConfig(**config_kwargs),
+                )
+            else:
+                raise
         return self._extract_png(response)
 
     def render(

@@ -1,0 +1,1559 @@
+{
+  "products": {
+    "vv-vaas-facet-roz": {
+      "sku": "vv-vaas-facet-roz",
+      "name": "Facetvaas",
+      "category": "vazen",
+      "variant": "Roze",
+      "height_cm": 34,
+      "width_cm": 13,
+      "depth_cm": 13,
+      "primary_color_hex": "#E6B5AE",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-facet-roz/1.webp"
+      ]
+    },
+    "vv-vaas-facet-sal": {
+      "sku": "vv-vaas-facet-sal",
+      "name": "Facetvaas",
+      "category": "vazen",
+      "variant": "Saliegroen",
+      "height_cm": 34,
+      "width_cm": 13,
+      "depth_cm": 13,
+      "primary_color_hex": "#B6C3AC",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-facet-sal/1.webp"
+      ]
+    },
+    "vv-vaas-facet-ter": {
+      "sku": "vv-vaas-facet-ter",
+      "name": "Facetvaas",
+      "category": "vazen",
+      "variant": "Terracotta",
+      "height_cm": 34,
+      "width_cm": 13,
+      "depth_cm": 13,
+      "primary_color_hex": "#D89B7C",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-facet-ter/1.webp"
+      ]
+    },
+    "vv-vaas-gedraaid-ter": {
+      "sku": "vv-vaas-gedraaid-ter",
+      "name": "Gedraaide keramiekvaas",
+      "category": "vazen",
+      "variant": "Terracotta",
+      "height_cm": 30,
+      "width_cm": 15,
+      "depth_cm": 15,
+      "primary_color_hex": "#C98B66",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-gedraaid-ter/1.webp"
+      ]
+    },
+    "vv-vaas-gedraaid-lil": {
+      "sku": "vv-vaas-gedraaid-lil",
+      "name": "Gedraaide keramiekvaas",
+      "category": "vazen",
+      "variant": "Lila",
+      "height_cm": 30,
+      "width_cm": 15,
+      "depth_cm": 15,
+      "primary_color_hex": "#C6B8D6",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-gedraaid-lil/1.webp"
+      ]
+    },
+    "vv-vaas-gedraaid-del": {
+      "sku": "vv-vaas-gedraaid-del",
+      "name": "Gedraaide keramiekvaas",
+      "category": "vazen",
+      "variant": "Delfts blauw",
+      "height_cm": 30,
+      "width_cm": 15,
+      "depth_cm": 15,
+      "primary_color_hex": "#3C5A86",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-gedraaid-del/1.webp"
+      ]
+    },
+    "vv-vaas-geribbeld-cre": {
+      "sku": "vv-vaas-geribbeld-cre",
+      "name": "Geribbelde crèmevaas",
+      "category": "vazen",
+      "variant": "Crème",
+      "height_cm": 28,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#EDE3D6",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-geribbeld-cre/1.webp"
+      ]
+    },
+    "vv-vaas-geribbeld-zan": {
+      "sku": "vv-vaas-geribbeld-zan",
+      "name": "Geribbelde crèmevaas",
+      "category": "vazen",
+      "variant": "Zand",
+      "height_cm": 28,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#D8C7B2",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-geribbeld-zan/1.webp"
+      ]
+    },
+    "vv-vaas-geribbeld-ivo": {
+      "sku": "vv-vaas-geribbeld-ivo",
+      "name": "Geribbelde crèmevaas",
+      "category": "vazen",
+      "variant": "Ivoor",
+      "height_cm": 28,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#F5EFE6",
+      "material": "keramiek",
+      "images": [
+        "vv-vaas-geribbeld-ivo/1.webp"
+      ]
+    },
+    "vv-schaal-geo-lil": {
+      "sku": "vv-schaal-geo-lil",
+      "name": "Geometrische schaal",
+      "category": "schalen",
+      "variant": "Lila",
+      "height_cm": 9,
+      "width_cm": 28,
+      "depth_cm": 28,
+      "primary_color_hex": "#C6B8D6",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-geo-lil/1.webp"
+      ]
+    },
+    "vv-schaal-geo-roz": {
+      "sku": "vv-schaal-geo-roz",
+      "name": "Geometrische schaal",
+      "category": "schalen",
+      "variant": "Roze",
+      "height_cm": 9,
+      "width_cm": 28,
+      "depth_cm": 28,
+      "primary_color_hex": "#E3B4AC",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-geo-roz/1.webp"
+      ]
+    },
+    "vv-schaal-geo-gro": {
+      "sku": "vv-schaal-geo-gro",
+      "name": "Geometrische schaal",
+      "category": "schalen",
+      "variant": "Groen met goudlijn",
+      "height_cm": 9,
+      "width_cm": 28,
+      "depth_cm": 28,
+      "primary_color_hex": "#A8B79A",
+      "material": "keramiek met goudaccent",
+      "images": [
+        "vv-schaal-geo-gro/1.webp"
+      ]
+    },
+    "vv-schaal-voet-ter": {
+      "sku": "vv-schaal-voet-ter",
+      "name": "Voetschaal",
+      "category": "schalen",
+      "variant": "Terracotta met messing voet",
+      "height_cm": 16,
+      "width_cm": 26,
+      "depth_cm": 26,
+      "primary_color_hex": "#C98B66",
+      "material": "keramiek en messing",
+      "images": [
+        "vv-schaal-voet-ter/1.webp"
+      ]
+    },
+    "vv-schaal-voet-tra": {
+      "sku": "vv-schaal-voet-tra",
+      "name": "Voetschaal",
+      "category": "schalen",
+      "variant": "Beige travertijn",
+      "height_cm": 16,
+      "width_cm": 26,
+      "depth_cm": 26,
+      "primary_color_hex": "#D9CBB4",
+      "material": "travertijn",
+      "images": [
+        "vv-schaal-voet-tra/1.webp"
+      ]
+    },
+    "vv-schaal-voet-kle": {
+      "sku": "vv-schaal-voet-kle",
+      "name": "Voetschaal",
+      "category": "schalen",
+      "variant": "Warm klei",
+      "height_cm": 16,
+      "width_cm": 26,
+      "depth_cm": 26,
+      "primary_color_hex": "#B8896D",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-voet-kle/1.webp"
+      ]
+    },
+    "vv-schaal-plateau-roz": {
+      "sku": "vv-schaal-plateau-roz",
+      "name": "Plateau",
+      "category": "schalen",
+      "variant": "Roze",
+      "height_cm": 5,
+      "width_cm": 34,
+      "depth_cm": 22,
+      "primary_color_hex": "#E3B4AC",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-plateau-roz/1.webp"
+      ]
+    },
+    "vv-schaal-plateau-ter": {
+      "sku": "vv-schaal-plateau-ter",
+      "name": "Plateau",
+      "category": "schalen",
+      "variant": "Terracotta",
+      "height_cm": 5,
+      "width_cm": 34,
+      "depth_cm": 22,
+      "primary_color_hex": "#C98B66",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-plateau-ter/1.webp"
+      ]
+    },
+    "vv-schaal-plateau-cre": {
+      "sku": "vv-schaal-plateau-cre",
+      "name": "Plateau",
+      "category": "schalen",
+      "variant": "Crème",
+      "height_cm": 5,
+      "width_cm": 34,
+      "depth_cm": 22,
+      "primary_color_hex": "#EDE3D6",
+      "material": "keramiek",
+      "images": [
+        "vv-schaal-plateau-cre/1.webp"
+      ]
+    },
+    "vv-boeket-pioenen-roz": {
+      "sku": "vv-boeket-pioenen-roz",
+      "name": "Pioenen in vaas",
+      "category": "boeketten",
+      "variant": "Roze facetvaas",
+      "height_cm": 62,
+      "width_cm": 46,
+      "depth_cm": 46,
+      "primary_color_hex": "#E6B5AE",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-pioenen-roz/1.webp"
+      ]
+    },
+    "vv-boeket-pioenen-sal": {
+      "sku": "vv-boeket-pioenen-sal",
+      "name": "Pioenen in vaas",
+      "category": "boeketten",
+      "variant": "Saliegroen facetvaas",
+      "height_cm": 62,
+      "width_cm": 46,
+      "depth_cm": 46,
+      "primary_color_hex": "#B6C3AC",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-pioenen-sal/1.webp"
+      ]
+    },
+    "vv-boeket-pioenen-ged": {
+      "sku": "vv-boeket-pioenen-ged",
+      "name": "Pioenen in vaas",
+      "category": "boeketten",
+      "variant": "Saliegroene gedraaide vaas",
+      "height_cm": 62,
+      "width_cm": 46,
+      "depth_cm": 46,
+      "primary_color_hex": "#A8B79A",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-pioenen-ged/1.webp"
+      ]
+    },
+    "vv-boeket-klaproos-fac": {
+      "sku": "vv-boeket-klaproos-fac",
+      "name": "Klaprozen en ranonkels",
+      "category": "boeketten",
+      "variant": "Terracotta facetvaas",
+      "height_cm": 58,
+      "width_cm": 44,
+      "depth_cm": 44,
+      "primary_color_hex": "#D89B7C",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-klaproos-fac/1.webp"
+      ]
+    },
+    "vv-boeket-klaproos-ged": {
+      "sku": "vv-boeket-klaproos-ged",
+      "name": "Klaprozen en ranonkels",
+      "category": "boeketten",
+      "variant": "Terracotta gedraaide vaas",
+      "height_cm": 58,
+      "width_cm": 44,
+      "depth_cm": 44,
+      "primary_color_hex": "#C98B66",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-klaproos-ged/1.webp"
+      ]
+    },
+    "vv-boeket-klaproos-cre": {
+      "sku": "vv-boeket-klaproos-cre",
+      "name": "Klaprozen en ranonkels",
+      "category": "boeketten",
+      "variant": "Crème vaas",
+      "height_cm": 58,
+      "width_cm": 44,
+      "depth_cm": 44,
+      "primary_color_hex": "#EDE3D6",
+      "material": "zijdebloemen in keramiekvaas",
+      "images": [
+        "vv-boeket-klaproos-cre/1.webp"
+      ]
+    },
+    "vv-boeket-orchidee-cre": {
+      "sku": "vv-boeket-orchidee-cre",
+      "name": "Orchidee in vaas",
+      "category": "boeketten",
+      "variant": "Crème vaas",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#EDE3D6",
+      "material": "zijde-orchidee in keramiekvaas",
+      "images": [
+        "vv-boeket-orchidee-cre/1.webp"
+      ]
+    },
+    "vv-boeket-orchidee-gla": {
+      "sku": "vv-boeket-orchidee-gla",
+      "name": "Orchidee in vaas",
+      "category": "boeketten",
+      "variant": "Glazen vaas",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D7DDE0",
+      "material": "zijde-orchidee in glazen vaas",
+      "images": [
+        "vv-boeket-orchidee-gla/1.webp"
+      ]
+    },
+    "vv-boeket-orchidee-ker": {
+      "sku": "vv-boeket-orchidee-ker",
+      "name": "Orchidee in vaas",
+      "category": "boeketten",
+      "variant": "Keramiek",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#E2D5C4",
+      "material": "zijde-orchidee in keramiek",
+      "images": [
+        "vv-boeket-orchidee-ker/1.webp"
+      ]
+    },
+    "luxe-kunst-kerstkrans-klein-30-cm-blauwe-bes": {
+      "sku": "luxe-kunst-kerstkrans-klein-30-cm-blauwe-bes",
+      "name": "Luxe Kunst Kerstkrans 25 CM | K.01",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 25,
+      "width_cm": 18,
+      "depth_cm": 18,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "luxe-kunst-kerstkrans-klein-30-cm-blauwe-bes/1.webp",
+        "luxe-kunst-kerstkrans-klein-30-cm-blauwe-bes/2.webp"
+      ]
+    },
+    "kunst-kerstkrans-klein": {
+      "sku": "kunst-kerstkrans-klein",
+      "name": "Luxe Kunst Kerstkrans 30 CM | K.05",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 30,
+      "width_cm": 22,
+      "depth_cm": 22,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunst-kerstkrans-klein/1.webp",
+        "kunst-kerstkrans-klein/2.webp"
+      ]
+    },
+    "kunst-kerstkrans-groot-61-cm": {
+      "sku": "kunst-kerstkrans-groot-61-cm",
+      "name": "Luxe Kunst Kerstkrans 50 CM | K.02",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 50,
+      "width_cm": 36,
+      "depth_cm": 36,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunst-kerstkrans-groot-61-cm/1.webp"
+      ]
+    },
+    "luxe-kunst-kerstkrans-67-cm-k09": {
+      "sku": "luxe-kunst-kerstkrans-67-cm-k09",
+      "name": "Luxe Kunst Kerstkrans 67 CM | K.09",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 67,
+      "width_cm": 48,
+      "depth_cm": 48,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "luxe-kunst-kerstkrans-67-cm-k09/1.webp",
+        "luxe-kunst-kerstkrans-67-cm-k09/2.webp"
+      ]
+    },
+    "luxe-kunst-kerstkrans-70-cm-k08": {
+      "sku": "luxe-kunst-kerstkrans-70-cm-k08",
+      "name": "Luxe Kunst Kerstkrans 70 CM | K.08",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 70,
+      "width_cm": 50,
+      "depth_cm": 50,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "luxe-kunst-kerstkrans-70-cm-k08/1.webp",
+        "luxe-kunst-kerstkrans-70-cm-k08/2.webp"
+      ]
+    },
+    "luxe-kunst-kerstkrans-lampjes-60-cm-k07": {
+      "sku": "luxe-kunst-kerstkrans-lampjes-60-cm-k07",
+      "name": "Luxe Kunst Kerstkrans met Lampjes 60 CM | K.07",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 60,
+      "width_cm": 43,
+      "depth_cm": 43,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "luxe-kunst-kerstkrans-lampjes-60-cm-k07/1.webp",
+        "luxe-kunst-kerstkrans-lampjes-60-cm-k07/2.webp"
+      ]
+    },
+    "kunstkerstboom": {
+      "sku": "kunstkerstboom",
+      "name": "Luxe Kunstkerstboom 80 CM | KB.01",
+      "category": "boeketten",
+      "variant": "kerst",
+      "height_cm": 80,
+      "width_cm": 58,
+      "depth_cm": 58,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstkerstboom/1.webp",
+        "kunstkerstboom/2.webp",
+        "kunstkerstboom/3.webp",
+        "kunstkerstboom/4.webp"
+      ]
+    },
+    "kunstboeket-fw31": {
+      "sku": "kunstboeket-fw31",
+      "name": "Zijden Boeket XL | FW.31",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-fw31/1.webp",
+        "kunstboeket-fw31/2.webp",
+        "kunstboeket-fw31/3.webp",
+        "kunstboeket-fw31/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-38": {
+      "sku": "zijden-boeket-fw-38",
+      "name": "Zijden Boeket XL | FW.38",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#BBA6C8",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-38/1.webp",
+        "zijden-boeket-fw-38/2.webp",
+        "zijden-boeket-fw-38/3.webp",
+        "zijden-boeket-fw-38/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-40": {
+      "sku": "zijden-boeket-fw-40",
+      "name": "Zijden Boeket XL | FW.40",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-40/1.webp",
+        "zijden-boeket-fw-40/2.webp",
+        "zijden-boeket-fw-40/3.webp",
+        "zijden-boeket-fw-40/4.webp"
+      ]
+    },
+    "kunstboeket-fw04": {
+      "sku": "kunstboeket-fw04",
+      "name": "Zijden Boeket | FW.04",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#A83B3E",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-fw04/1.webp",
+        "kunstboeket-fw04/2.webp",
+        "kunstboeket-fw04/3.webp",
+        "kunstboeket-fw04/4.webp"
+      ]
+    },
+    "kunstboeket-fw25": {
+      "sku": "kunstboeket-fw25",
+      "name": "Zijden Boeket | FW.25",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-fw25/1.webp",
+        "kunstboeket-fw25/2.webp",
+        "kunstboeket-fw25/3.webp",
+        "kunstboeket-fw25/4.webp"
+      ]
+    },
+    "kunstboeket-fw27": {
+      "sku": "kunstboeket-fw27",
+      "name": "Zijden Boeket | FW.27",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#A83B3E",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-fw27/1.webp",
+        "kunstboeket-fw27/2.webp",
+        "kunstboeket-fw27/3.webp",
+        "kunstboeket-fw27/4.webp"
+      ]
+    },
+    "kunstboeket-fw30": {
+      "sku": "kunstboeket-fw30",
+      "name": "Zijden Boeket | FW.30",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-fw30/1.webp",
+        "kunstboeket-fw30/2.webp",
+        "kunstboeket-fw30/3.webp",
+        "kunstboeket-fw30/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-34": {
+      "sku": "zijden-boeket-fw-34",
+      "name": "Zijden Boeket | FW.34",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-34/1.webp",
+        "zijden-boeket-fw-34/2.webp",
+        "zijden-boeket-fw-34/3.webp",
+        "zijden-boeket-fw-34/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-35": {
+      "sku": "zijden-boeket-fw-35",
+      "name": "Zijden Boeket | FW.35",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-35/1.webp",
+        "zijden-boeket-fw-35/2.webp",
+        "zijden-boeket-fw-35/3.webp",
+        "zijden-boeket-fw-35/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-36": {
+      "sku": "zijden-boeket-fw-36",
+      "name": "Zijden Boeket | FW.36",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-36/1.webp",
+        "zijden-boeket-fw-36/2.webp",
+        "zijden-boeket-fw-36/3.webp",
+        "zijden-boeket-fw-36/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-37": {
+      "sku": "zijden-boeket-fw-37",
+      "name": "Zijden Boeket | FW.37",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#6D2832",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-37/1.webp",
+        "zijden-boeket-fw-37/2.webp",
+        "zijden-boeket-fw-37/3.webp",
+        "zijden-boeket-fw-37/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-39": {
+      "sku": "zijden-boeket-fw-39",
+      "name": "Zijden Boeket | FW.39",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#EAE2D3",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-39/1.webp",
+        "zijden-boeket-fw-39/2.webp",
+        "zijden-boeket-fw-39/3.webp",
+        "zijden-boeket-fw-39/4.webp"
+      ]
+    },
+    "zijden-boeket-fw-41": {
+      "sku": "zijden-boeket-fw-41",
+      "name": "Zijden Boeket | FW.41",
+      "category": "boeketten",
+      "variant": "herfst",
+      "height_cm": 54,
+      "width_cm": 39,
+      "depth_cm": 39,
+      "primary_color_hex": "#A83B3E",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-fw-41/1.webp",
+        "zijden-boeket-fw-41/2.webp",
+        "zijden-boeket-fw-41/3.webp",
+        "zijden-boeket-fw-41/4.webp"
+      ]
+    },
+    "vase-12": {
+      "sku": "vase-12",
+      "name": "Good Vase.12",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 14,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#F6F3EC",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-12/1.webp",
+        "vase-12/2.webp",
+        "vase-12/3.webp",
+        "vase-12/4.webp"
+      ]
+    },
+    "vase-13": {
+      "sku": "vase-13",
+      "name": "Good Vase.13",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 15,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#F6F3EC",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-13/1.webp",
+        "vase-13/2.webp",
+        "vase-13/3.webp",
+        "vase-13/4.webp"
+      ]
+    },
+    "vase-16": {
+      "sku": "vase-16",
+      "name": "Good Vase.16",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#EAE2D3",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-16/1.webp",
+        "vase-16/2.webp",
+        "vase-16/3.webp",
+        "vase-16/4.webp"
+      ]
+    },
+    "vase-17": {
+      "sku": "vase-17",
+      "name": "Good Vase.17",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#EAE2D3",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-17/1.webp",
+        "vase-17/2.webp",
+        "vase-17/3.webp",
+        "vase-17/4.webp"
+      ]
+    },
+    "vase-18": {
+      "sku": "vase-18",
+      "name": "Good Vase.18",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Mondgeblazen glas",
+      "images": [
+        "vase-18/1.webp",
+        "vase-18/2.webp",
+        "vase-18/3.webp",
+        "vase-18/4.webp"
+      ]
+    },
+    "vase-23": {
+      "sku": "vase-23",
+      "name": "Good Vase.23",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Mondgeblazen glas",
+      "images": [
+        "vase-23/1.webp"
+      ]
+    },
+    "vase-24": {
+      "sku": "vase-24",
+      "name": "Good Vase.24",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 34,
+      "width_cm": 15,
+      "depth_cm": 15,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-24/1.webp",
+        "vase-24/2.webp",
+        "vase-24/3.webp",
+        "vase-24/4.webp"
+      ]
+    },
+    "vase-29": {
+      "sku": "vase-29",
+      "name": "Good Vase.29",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-29/1.webp",
+        "vase-29/2.webp",
+        "vase-29/3.webp",
+        "vase-29/4.webp"
+      ]
+    },
+    "vase-43": {
+      "sku": "vase-43",
+      "name": "Good Vase.43",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-43/1.webp",
+        "vase-43/2.webp",
+        "vase-43/3.webp",
+        "vase-43/4.webp"
+      ]
+    },
+    "vase-44": {
+      "sku": "vase-44",
+      "name": "Good Vase.44",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-44/1.webp",
+        "vase-44/2.webp",
+        "vase-44/3.webp"
+      ]
+    },
+    "vase-48": {
+      "sku": "vase-48",
+      "name": "Good Vase.48",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DCE4E6",
+      "material": "Mondgeblazen glas",
+      "images": [
+        "vase-48/1.webp",
+        "vase-48/2.webp",
+        "vase-48/3.webp",
+        "vase-48/4.webp"
+      ]
+    },
+    "vase-49": {
+      "sku": "vase-49",
+      "name": "Good Vase.49",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Mondgeblazen glas",
+      "images": [
+        "vase-49/1.webp",
+        "vase-49/2.webp",
+        "vase-49/3.webp",
+        "vase-49/4.webp"
+      ]
+    },
+    "vase-50": {
+      "sku": "vase-50",
+      "name": "Good Vase.50",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 28,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#D8C8B4",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-50/1.webp",
+        "vase-50/2.webp",
+        "vase-50/3.webp",
+        "vase-50/4.webp"
+      ]
+    },
+    "vase-51": {
+      "sku": "vase-51",
+      "name": "Good Vase.51",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 28,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-51/1.webp",
+        "vase-51/2.webp",
+        "vase-51/3.webp",
+        "vase-51/4.webp"
+      ]
+    },
+    "vase-54": {
+      "sku": "vase-54",
+      "name": "Good Vase.54",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-54/1.webp",
+        "vase-54/2.webp",
+        "vase-54/3.webp",
+        "vase-54/4.webp"
+      ]
+    },
+    "vase-55": {
+      "sku": "vase-55",
+      "name": "Good Vase.55",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-55/1.webp",
+        "vase-55/2.webp",
+        "vase-55/3.webp",
+        "vase-55/4.webp"
+      ]
+    },
+    "vase-56": {
+      "sku": "vase-56",
+      "name": "Good Vase.56",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-56/1.webp",
+        "vase-56/2.webp"
+      ]
+    },
+    "vase-57": {
+      "sku": "vase-57",
+      "name": "Good Vase.57",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-57/1.webp",
+        "vase-57/2.webp",
+        "vase-57/3.webp"
+      ]
+    },
+    "vase-58": {
+      "sku": "vase-58",
+      "name": "Good Vase.58",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-58/1.webp",
+        "vase-58/2.webp"
+      ]
+    },
+    "vase-59": {
+      "sku": "vase-59",
+      "name": "Good Vase.59",
+      "category": "vazen",
+      "variant": "collectie",
+      "height_cm": 32,
+      "width_cm": 14,
+      "depth_cm": 14,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Handgeglazuurd keramiek",
+      "images": [
+        "vase-59/1.webp",
+        "vase-59/2.webp"
+      ]
+    },
+    "lepelclub-lepelset-rose-spoons": {
+      "sku": "lepelclub-lepelset-rose-spoons",
+      "name": "Cadeau upgrade: Lepelclub Lepelset - Rose Spoons",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "lepelclub-lepelset-rose-spoons/1.webp",
+        "lepelclub-lepelset-rose-spoons/2.webp",
+        "lepelclub-lepelset-rose-spoons/3.webp"
+      ]
+    },
+    "bag-gb-01": {
+      "sku": "bag-gb-01",
+      "name": "Good Bag GB.01",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "bag-gb-01/1.webp"
+      ]
+    },
+    "kunstboeket-ss10": {
+      "sku": "kunstboeket-ss10",
+      "name": "Zijden Boeket XL | SS.10",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss10/1.webp",
+        "kunstboeket-ss10/2.webp",
+        "kunstboeket-ss10/3.webp",
+        "kunstboeket-ss10/4.webp"
+      ]
+    },
+    "kunstboeket-ss22": {
+      "sku": "kunstboeket-ss22",
+      "name": "Zijden Boeket XL | SS.22",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss22/1.webp",
+        "kunstboeket-ss22/2.webp",
+        "kunstboeket-ss22/3.webp",
+        "kunstboeket-ss22/4.webp"
+      ]
+    },
+    "kunstboeket-ss28": {
+      "sku": "kunstboeket-ss28",
+      "name": "Zijden Boeket XL | SS.28",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 100,
+      "width_cm": 72,
+      "depth_cm": 72,
+      "primary_color_hex": "#6F8871",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss28/1.webp",
+        "kunstboeket-ss28/2.webp",
+        "kunstboeket-ss28/3.webp",
+        "kunstboeket-ss28/4.webp"
+      ]
+    },
+    "kunstboeket-ss36": {
+      "sku": "kunstboeket-ss36",
+      "name": "Zijden Boeket XL | SS.36",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss36/1.webp",
+        "kunstboeket-ss36/2.webp",
+        "kunstboeket-ss36/3.webp",
+        "kunstboeket-ss36/4.webp"
+      ]
+    },
+    "zijden-boeket-xl-ss-51": {
+      "sku": "zijden-boeket-xl-ss-51",
+      "name": "Zijden Boeket XL | SS.51",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-xl-ss-51/1.webp",
+        "zijden-boeket-xl-ss-51/2.webp",
+        "zijden-boeket-xl-ss-51/3.webp",
+        "zijden-boeket-xl-ss-51/4.webp"
+      ]
+    },
+    "kunstboeket-gift-02": {
+      "sku": "kunstboeket-gift-02",
+      "name": "Zijden Boeket | Good Gift.02",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 60,
+      "width_cm": 43,
+      "depth_cm": 43,
+      "primary_color_hex": "#7D5B8C",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-gift-02/1.webp",
+        "kunstboeket-gift-02/2.webp",
+        "kunstboeket-gift-02/3.webp",
+        "kunstboeket-gift-02/4.webp"
+      ]
+    },
+    "kunstboeket-mc01": {
+      "sku": "kunstboeket-mc01",
+      "name": "Zijden Boeket | Good MC.01",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc01/1.webp",
+        "kunstboeket-mc01/2.webp",
+        "kunstboeket-mc01/3.webp",
+        "kunstboeket-mc01/4.webp"
+      ]
+    },
+    "kunstboeket-mc02": {
+      "sku": "kunstboeket-mc02",
+      "name": "Zijden Boeket | Good MC.02",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc02/1.webp",
+        "kunstboeket-mc02/2.webp",
+        "kunstboeket-mc02/3.webp",
+        "kunstboeket-mc02/4.webp"
+      ]
+    },
+    "kunstboeket-mc07": {
+      "sku": "kunstboeket-mc07",
+      "name": "Zijden Boeket | Good MC.07",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 60,
+      "width_cm": 43,
+      "depth_cm": 43,
+      "primary_color_hex": "#DFB858",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc07/1.webp",
+        "kunstboeket-mc07/2.webp",
+        "kunstboeket-mc07/3.webp",
+        "kunstboeket-mc07/4.webp"
+      ]
+    },
+    "kunstboeket-mc16": {
+      "sku": "kunstboeket-mc16",
+      "name": "Zijden Boeket | Good MC.16",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc16/1.webp",
+        "kunstboeket-mc16/2.webp",
+        "kunstboeket-mc16/3.webp",
+        "kunstboeket-mc16/4.webp"
+      ]
+    },
+    "kunstboeket-mc30": {
+      "sku": "kunstboeket-mc30",
+      "name": "Zijden Boeket | Good MC.30",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 45,
+      "width_cm": 32,
+      "depth_cm": 32,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc30/1.webp",
+        "kunstboeket-mc30/2.webp",
+        "kunstboeket-mc30/3.webp",
+        "kunstboeket-mc30/4.webp"
+      ]
+    },
+    "zijden-boeket-mc-36": {
+      "sku": "zijden-boeket-mc-36",
+      "name": "Zijden Boeket | Good MC.36",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 70,
+      "width_cm": 50,
+      "depth_cm": 50,
+      "primary_color_hex": "#F6F3EC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-mc-36/1.webp",
+        "zijden-boeket-mc-36/2.webp",
+        "zijden-boeket-mc-36/3.webp",
+        "zijden-boeket-mc-36/4.webp"
+      ]
+    },
+    "zijden-boeket-pb02": {
+      "sku": "zijden-boeket-pb02",
+      "name": "Zijden Boeket | Good PB.02",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-pb02/1.webp"
+      ]
+    },
+    "kunstboeket-ss02": {
+      "sku": "kunstboeket-ss02",
+      "name": "Zijden Boeket | SS.02",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#A83B3E",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss02/1.webp",
+        "kunstboeket-ss02/2.webp",
+        "kunstboeket-ss02/3.webp",
+        "kunstboeket-ss02/4.webp"
+      ]
+    },
+    "kunstboeket-ss06": {
+      "sku": "kunstboeket-ss06",
+      "name": "Zijden Boeket | SS.06",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss06/1.webp",
+        "kunstboeket-ss06/2.webp",
+        "kunstboeket-ss06/3.webp",
+        "kunstboeket-ss06/4.webp"
+      ]
+    },
+    "kunstboeket-ss09": {
+      "sku": "kunstboeket-ss09",
+      "name": "Zijden Boeket | SS.09",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#BBA6C8",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss09/1.webp",
+        "kunstboeket-ss09/2.webp",
+        "kunstboeket-ss09/3.webp",
+        "kunstboeket-ss09/4.webp"
+      ]
+    },
+    "kunstboeket-ss12": {
+      "sku": "kunstboeket-ss12",
+      "name": "Zijden Boeket | SS.12",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss12/1.webp",
+        "kunstboeket-ss12/2.webp",
+        "kunstboeket-ss12/3.webp",
+        "kunstboeket-ss12/4.webp"
+      ]
+    },
+    "kunstboeket-ss37": {
+      "sku": "kunstboeket-ss37",
+      "name": "Zijden Boeket | SS.37",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss37/1.webp",
+        "kunstboeket-ss37/2.webp",
+        "kunstboeket-ss37/3.webp",
+        "kunstboeket-ss37/4.webp"
+      ]
+    },
+    "zijden-boeket-ss-43": {
+      "sku": "zijden-boeket-ss-43",
+      "name": "Zijden Boeket | SS.43",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#A83B3E",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-ss-43/1.webp",
+        "zijden-boeket-ss-43/2.webp",
+        "zijden-boeket-ss-43/3.webp",
+        "zijden-boeket-ss-43/4.webp"
+      ]
+    },
+    "zijden-boeket-ss-45": {
+      "sku": "zijden-boeket-ss-45",
+      "name": "Zijden Boeket | SS.45",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-ss-45/1.webp",
+        "zijden-boeket-ss-45/2.webp",
+        "zijden-boeket-ss-45/3.webp",
+        "zijden-boeket-ss-45/4.webp"
+      ]
+    },
+    "zijden-boeket-ss-46": {
+      "sku": "zijden-boeket-ss-46",
+      "name": "Zijden Boeket | SS.46",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#6F8871",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-ss-46/1.webp",
+        "zijden-boeket-ss-46/2.webp",
+        "zijden-boeket-ss-46/3.webp",
+        "zijden-boeket-ss-46/4.webp"
+      ]
+    },
+    "zijden-boeket-ss-47": {
+      "sku": "zijden-boeket-ss-47",
+      "name": "Zijden Boeket | SS.47",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 75,
+      "width_cm": 54,
+      "depth_cm": 54,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-ss-47/1.webp",
+        "zijden-boeket-ss-47/2.webp",
+        "zijden-boeket-ss-47/3.webp",
+        "zijden-boeket-ss-47/4.webp"
+      ]
+    },
+    "zijden-tulpen-boeket-tt-25": {
+      "sku": "zijden-tulpen-boeket-tt-25",
+      "name": "Zijden Boeket | Good TT.25",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 50,
+      "width_cm": 36,
+      "depth_cm": 36,
+      "primary_color_hex": "#D47342",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-tulpen-boeket-tt-25/1.webp"
+      ]
+    },
+    "kunstboeket-vg01": {
+      "sku": "kunstboeket-vg01",
+      "name": "Zijden Boeket | Good VG.01",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-vg01/1.webp",
+        "kunstboeket-vg01/2.webp",
+        "kunstboeket-vg01/3.webp",
+        "kunstboeket-vg01/4.webp"
+      ]
+    },
+    "kunstboeket-mc03": {
+      "sku": "kunstboeket-mc03",
+      "name": "Zijden Magnolia Boeket XL | Good MC.03",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-mc03/1.webp",
+        "kunstboeket-mc03/2.webp",
+        "kunstboeket-mc03/3.webp",
+        "kunstboeket-mc03/4.webp"
+      ]
+    },
+    "zijden-boeket-mc-37": {
+      "sku": "zijden-boeket-mc-37",
+      "name": "Zijden Magnolia Boeket | Good MC.37",
+      "category": "boeketten",
+      "variant": "collectie",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#DDD3C5",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "zijden-boeket-mc-37/1.webp",
+        "zijden-boeket-mc-37/2.webp",
+        "zijden-boeket-mc-37/3.webp",
+        "zijden-boeket-mc-37/4.webp"
+      ]
+    },
+    "kunstboeket-ss08": {
+      "sku": "kunstboeket-ss08",
+      "name": "Zijden Veldboeket | SS.08",
+      "category": "boeketten",
+      "variant": "lente",
+      "height_cm": 55,
+      "width_cm": 40,
+      "depth_cm": 40,
+      "primary_color_hex": "#D8A5AC",
+      "material": "Zijde & real-touch botanicals",
+      "images": [
+        "kunstboeket-ss08/1.webp",
+        "kunstboeket-ss08/2.webp",
+        "kunstboeket-ss08/3.webp",
+        "kunstboeket-ss08/4.webp"
+      ]
+    }
+  },
+  "aliases": {
+    "facetvaas-roze": "vv-vaas-facet-roz",
+    "vv-vaas-facet": "vv-vaas-facet-roz",
+    "facetvaas-saliegroen": "vv-vaas-facet-sal",
+    "facetvaas-terracotta": "vv-vaas-facet-ter",
+    "gedraaide-keramiekvaas-terracotta": "vv-vaas-gedraaid-ter",
+    "vv-vaas-gedraaid": "vv-vaas-gedraaid-ter",
+    "gedraaide-keramiekvaas-lila": "vv-vaas-gedraaid-lil",
+    "gedraaide-keramiekvaas-delfts-blauw": "vv-vaas-gedraaid-del",
+    "geribbelde-cremevaas-creme": "vv-vaas-geribbeld-cre",
+    "vv-vaas-geribbeld": "vv-vaas-geribbeld-cre",
+    "geribbelde-cremevaas-zand": "vv-vaas-geribbeld-zan",
+    "geribbelde-cremevaas-ivoor": "vv-vaas-geribbeld-ivo",
+    "geometrische-schaal-lila": "vv-schaal-geo-lil",
+    "vv-schaal-geometrisch": "vv-schaal-geo-lil",
+    "geometrische-schaal-roze": "vv-schaal-geo-roz",
+    "geometrische-schaal-groen-goudlijn": "vv-schaal-geo-gro",
+    "voetschaal-terracotta-messing": "vv-schaal-voet-ter",
+    "vv-schaal-voet": "vv-schaal-voet-ter",
+    "voetschaal-beige-travertijn": "vv-schaal-voet-tra",
+    "voetschaal-warm-klei": "vv-schaal-voet-kle",
+    "plateau-roze": "vv-schaal-plateau-roz",
+    "vv-schaal-plateau": "vv-schaal-plateau-roz",
+    "plateau-terracotta": "vv-schaal-plateau-ter",
+    "plateau-creme": "vv-schaal-plateau-cre",
+    "pioenen-roze-facetvaas": "vv-boeket-pioenen-roz",
+    "vv-boeket-pioenen": "vv-boeket-pioenen-roz",
+    "pioenen-saliegroen-facetvaas": "vv-boeket-pioenen-sal",
+    "pioenen-saliegroene-gedraaide-vaas": "vv-boeket-pioenen-ged",
+    "klaprozen-ranonkels-terracotta-facetvaas": "vv-boeket-klaproos-fac",
+    "vv-boeket-klaproos": "vv-boeket-klaproos-fac",
+    "klaprozen-ranonkels-terracotta-gedraaide-vaas": "vv-boeket-klaproos-ged",
+    "klaprozen-ranonkels-creme-vaas": "vv-boeket-klaproos-cre",
+    "orchidee-creme-vaas": "vv-boeket-orchidee-cre",
+    "vv-boeket-orchidee": "vv-boeket-orchidee-cre",
+    "orchidee-glazen-vaas": "vv-boeket-orchidee-gla",
+    "orchidee-keramiek": "vv-boeket-orchidee-ker"
+  }
+}

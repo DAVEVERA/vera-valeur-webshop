@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
+import httpx
 from PIL import Image, ImageOps
 
 from config import Settings
@@ -123,23 +124,29 @@ def prepare_uploaded_image(
 
 
 class PrivateStorage:
-    """Private object storage with 1-hour HMAC signed URLs (local disk or Supabase Storage)."""
+    """Private object storage with 1-hour signed URLs (Supabase Storage REST API or local disk)."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.root = settings.local_storage_dir.resolve()
         self.root.mkdir(parents=True, exist_ok=True)
-        self._supabase = None
-        if settings.supabase_url and settings.supabase_service_role_key:
-            try:
-                from supabase import create_client
+        self._sb_url = settings.supabase_url.rstrip("/")
+        self._sb_key = settings.supabase_service_role_key
+        self._sb_bucket = settings.supabase_bucket
+        self._sb_enabled = bool(self._sb_url and self._sb_key)
 
-                self._supabase = create_client(
-                    settings.supabase_url,
-                    settings.supabase_service_role_key,
-                )
-            except Exception:
-                self._supabase = None
+    @property
+    def supabase_enabled(self) -> bool:
+        return self._sb_enabled
+
+    def _sb_headers(self, extra: Optional[dict[str, str]] = None) -> dict[str, str]:
+        hdrs = {
+            "apikey": self._sb_key,
+            "Authorization": f"Bearer {self._sb_key}",
+        }
+        if extra:
+            hdrs.update(extra)
+        return hdrs
 
     def _safe_path(self, key: str) -> Path:
         normalized = key.lstrip("/").replace("\\", "/")
@@ -151,45 +158,64 @@ class PrivateStorage:
         return target
 
     def put_bytes(self, key: str, data: bytes, content_type: str = "image/png") -> str:
-        if self._supabase is not None:
+        clean_key = key.lstrip("/")
+        if self._sb_enabled:
             try:
-                self._supabase.storage.from_(self.settings.supabase_bucket).upload(
-                    path=key,
-                    file=data,
-                    file_options={"content-type": content_type, "upsert": "true"},
+                encoded = quote(clean_key, safe="/")
+                resp = httpx.post(
+                    f"{self._sb_url}/storage/v1/object/{self._sb_bucket}/{encoded}",
+                    headers=self._sb_headers({"Content-Type": content_type, "x-upsert": "true"}),
+                    content=data,
+                    timeout=30.0,
                 )
-                return key
+                if resp.status_code in (200, 201):
+                    return clean_key
             except Exception:
-                # Fall back to local private directory so uploads still succeed
                 pass
 
-        path = self._safe_path(key)
+        path = self._safe_path(clean_key)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-        return key
+        return clean_key
 
     def get_bytes(self, key: str) -> Optional[bytes]:
-        if self._supabase is not None:
+        clean_key = key.lstrip("/")
+        if self._sb_enabled:
             try:
-                return self._supabase.storage.from_(self.settings.supabase_bucket).download(key)
+                encoded = quote(clean_key, safe="/")
+                resp = httpx.get(
+                    f"{self._sb_url}/storage/v1/object/authenticated/{self._sb_bucket}/{encoded}",
+                    headers=self._sb_headers(),
+                    timeout=30.0,
+                )
+                if resp.status_code == 200:
+                    return resp.content
             except Exception:
                 pass
 
-        path = self._safe_path(key)
+        path = self._safe_path(clean_key)
         if not path.is_file():
             return None
         return path.read_bytes()
 
     def delete(self, key: str) -> bool:
+        clean_key = key.lstrip("/")
         deleted = False
-        if self._supabase is not None:
+        if self._sb_enabled:
             try:
-                self._supabase.storage.from_(self.settings.supabase_bucket).remove([key])
-                deleted = True
+                resp = httpx.request(
+                    "DELETE",
+                    f"{self._sb_url}/storage/v1/object/{self._sb_bucket}",
+                    headers=self._sb_headers({"Content-Type": "application/json"}),
+                    json={"prefixes": [clean_key]},
+                    timeout=20.0,
+                )
+                if resp.status_code in (200, 204):
+                    deleted = True
             except Exception:
                 pass
 
-        path = self._safe_path(key)
+        path = self._safe_path(clean_key)
         if path.is_file():
             path.unlink()
             deleted = True
@@ -204,21 +230,31 @@ class PrivateStorage:
         ).hexdigest()
 
     def create_signed_url(self, key: str, ttl_seconds: Optional[int] = None) -> str:
+        clean_key = key.lstrip("/")
         ttl = ttl_seconds if ttl_seconds is not None else self.settings.signed_url_ttl_seconds
-        if self._supabase is not None:
+        if self._sb_enabled:
             try:
-                res = self._supabase.storage.from_(self.settings.supabase_bucket).create_signed_url(
-                    key, ttl
+                encoded = quote(clean_key, safe="/")
+                resp = httpx.post(
+                    f"{self._sb_url}/storage/v1/object/sign/{self._sb_bucket}/{encoded}",
+                    headers=self._sb_headers({"Content-Type": "application/json"}),
+                    json={"expiresIn": int(ttl)},
+                    timeout=20.0,
                 )
-                signed = res.get("signedURL") or res.get("signedUrl")
-                if signed:
-                    return signed
+                if resp.status_code == 200:
+                    signed_path = resp.json().get("signedURL") or resp.json().get("signedUrl")
+                    if signed_path:
+                        if signed_path.startswith("http"):
+                            return signed_path
+                        if not signed_path.startswith("/storage/v1"):
+                            signed_path = "/storage/v1" + signed_path
+                        return f"{self._sb_url}{signed_path}"
             except Exception:
                 pass
 
         exp = int(time.time()) + ttl
-        sig = self._sign(key, exp)
-        encoded_key = quote(key, safe="/")
+        sig = self._sign(clean_key, exp)
+        encoded_key = quote(clean_key, safe="/")
         return f"{self.settings.public_base_url}/v1/files/{encoded_key}?exp={exp}&sig={sig}"
 
     def verify_signed_url(self, key: str, exp: int, sig: str) -> bool:

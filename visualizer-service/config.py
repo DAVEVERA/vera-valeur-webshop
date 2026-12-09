@@ -4,6 +4,30 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+_SERVICE_DIR = Path(__file__).resolve().parent
+
+
+def _load_dotenv_if_present() -> None:
+    env_file = _SERVICE_DIR / ".env"
+    if not env_file.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(env_file, override=False)
+        return
+    except Exception:
+        pass
+    for raw in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -68,6 +92,8 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        _load_dotenv_if_present()
+
         def _bool(name: str, default: bool = False) -> bool:
             raw = os.getenv(name)
             if raw is None:
@@ -91,7 +117,10 @@ class Settings:
             ),
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-image-preview").strip(),
             dry_run=_bool("VISUALIZER_DRY_RUN", False),
-            supabase_url=os.getenv("SUPABASE_URL", "").strip(),
+            supabase_url=(
+                os.getenv("SUPABASE_URL", "").strip()
+                or os.getenv("NEXT_PUBLIC_SUPABASE_URL", "").strip()
+            ),
             supabase_service_role_key=os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip(),
             supabase_bucket=os.getenv("SUPABASE_VISUALIZER_BUCKET", "visualizer-private").strip(),
             local_storage_dir=Path(os.getenv("VISUALIZER_STORAGE_DIR", "./.visualizer_data")),
@@ -107,5 +136,7 @@ class Settings:
             hourly_anon_limit=_int("VISUALIZER_HOURLY_ANON_LIMIT", 5),
             hourly_email_limit=_int("VISUALIZER_HOURLY_EMAIL_LIMIT", 30),
             internal_api_key=os.getenv("VISUALIZER_INTERNAL_API_KEY", "").strip(),
-            product_assets_dir=Path(os.getenv("VISUALIZER_PRODUCT_ASSETS_DIR", "./assets/products")),
+            product_assets_dir=Path(
+                os.getenv("VISUALIZER_PRODUCT_ASSETS_DIR", str(_SERVICE_DIR / "assets" / "products"))
+            ),
         )

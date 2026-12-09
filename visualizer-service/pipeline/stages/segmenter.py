@@ -188,18 +188,29 @@ class FalSam3Segmenter:
         fallback_used = False
 
         if best_score < self.min_score:
-            # Fallback to Phase-1 polygon box_prompts
+            # Fallback to Phase-1 polygon box_prompts (fal-ai/sam-3/image expects dict objects)
             fallback_used = True
-            res1 = self._run_fal(
-                {
-                    "image_url": image_url,
-                    "box_prompts": [surface_box_px],
-                    "include_boxes": True,
-                    "include_scores": True,
-                }
-            )
-            scores = res1.get("scores") or []
-            best_score = float(scores[0]) if scores else surface.confidence
+            try:
+                res1 = self._run_fal(
+                    {
+                        "image_url": image_url,
+                        "box_prompts": [
+                            {
+                                "x_min": surface_box_px[0],
+                                "y_min": surface_box_px[1],
+                                "x_max": surface_box_px[2],
+                                "y_max": surface_box_px[3],
+                            }
+                        ],
+                        "include_boxes": True,
+                        "include_scores": True,
+                    }
+                )
+                scores = res1.get("scores") or []
+                best_score = float(scores[0]) if scores else surface.confidence
+            except Exception:
+                res1 = {}
+                best_score = surface.confidence
 
         mask_url = (res1.get("image") or {}).get("url")
         if mask_url:

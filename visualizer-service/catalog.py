@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional
-from PIL import Image, ImageDraw
+
+from PIL import Image, ImageDraw, ImageOps
+
+
+_DEFAULT_ASSETS_DIR = Path(__file__).resolve().parent / "assets" / "products"
 
 
 @dataclass(frozen=True)
@@ -19,46 +25,56 @@ class ProductSpec:
     material: str
 
 
-# Vera & Valeur 9 core products (27 variants mapped by SKU prefix or exact SKU)
+# Fallback table if manifest.json is not present
 DEFAULT_PRODUCTS: dict[str, ProductSpec] = {
-    # Vazen
-    "facetvaas-roze": ProductSpec("facetvaas-roze", "Facetvaas", "vazen", "roze", 28.0, 18.0, 18.0, "#D8A7A7", "keramiek"),
-    "facetvaas-saliegroen": ProductSpec("facetvaas-saliegroen", "Facetvaas", "vazen", "saliegroen", 28.0, 18.0, 18.0, "#9BAE9B", "keramiek"),
-    "facetvaas-terracotta": ProductSpec("facetvaas-terracotta", "Facetvaas", "vazen", "terracotta", 28.0, 18.0, 18.0, "#B86B4B", "keramiek"),
-    "gedraaide-keramiekvaas-terracotta": ProductSpec("gedraaide-keramiekvaas-terracotta", "Gedraaide keramiekvaas", "vazen", "terracotta", 32.0, 20.0, 20.0, "#B5674A", "keramiek"),
-    "gedraaide-keramiekvaas-lila": ProductSpec("gedraaide-keramiekvaas-lila", "Gedraaide keramiekvaas", "vazen", "lila", 32.0, 20.0, 20.0, "#B8A6C4", "keramiek"),
-    "gedraaide-keramiekvaas-delfts-blauw": ProductSpec("gedraaide-keramiekvaas-delfts-blauw", "Gedraaide keramiekvaas", "vazen", "delfts blauw", 32.0, 20.0, 20.0, "#3E5C8A", "keramiek"),
-    "geribbelde-cremevaas-creme": ProductSpec("geribbelde-cremevaas-creme", "Geribbelde crèmevaas", "vazen", "crème", 30.0, 19.0, 19.0, "#EAE3D5", "keramiek"),
-    "geribbelde-cremevaas-zand": ProductSpec("geribbelde-cremevaas-zand", "Geribbelde crèmevaas", "vazen", "zand", 30.0, 19.0, 19.0, "#D6C6AE", "keramiek"),
-    "geribbelde-cremevaas-ivoor": ProductSpec("geribbelde-cremevaas-ivoor", "Geribbelde crèmevaas", "vazen", "ivoor", 30.0, 19.0, 19.0, "#F3EFE6", "keramiek"),
-    # Schalen
-    "geometrische-schaal-lila": ProductSpec("geometrische-schaal-lila", "Geometrische schaal", "schalen", "lila", 12.0, 28.0, 28.0, "#BAA7C7", "keramiek"),
-    "geometrische-schaal-roze": ProductSpec("geometrische-schaal-roze", "Geometrische schaal", "schalen", "roze", 12.0, 28.0, 28.0, "#DBA8AC", "keramiek"),
-    "geometrische-schaal-groen-goudlijn": ProductSpec("geometrische-schaal-groen-goudlijn", "Geometrische schaal", "schalen", "groen met goudlijn", 12.0, 28.0, 28.0, "#6E8570", "keramiek met goudaccent"),
-    "voetschaal-terracotta-messing": ProductSpec("voetschaal-terracotta-messing", "Voetschaal", "schalen", "terracotta met messing voet", 18.0, 26.0, 26.0, "#B86B4B", "keramiek en messing"),
-    "voetschaal-beige-travertijn": ProductSpec("voetschaal-beige-travertijn", "Voetschaal", "schalen", "beige travertijn", 18.0, 26.0, 26.0, "#D8CCB8", "travertijn"),
-    "voetschaal-warm-klei": ProductSpec("voetschaal-warm-klei", "Voetschaal", "schalen", "warm klei", 18.0, 26.0, 26.0, "#A97D63", "keramiek"),
-    "plateau-roze": ProductSpec("plateau-roze", "Plateau", "schalen", "roze", 4.0, 34.0, 22.0, "#DCACB0", "keramiek"),
-    "plateau-terracotta": ProductSpec("plateau-terracotta", "Plateau", "schalen", "terracotta", 4.0, 34.0, 22.0, "#B86B4B", "keramiek"),
-    "plateau-creme": ProductSpec("plateau-creme", "Plateau", "schalen", "crème", 4.0, 34.0, 22.0, "#EBE4D8", "keramiek"),
-    # Boeketten in vaas
-    "pioenen-roze-facetvaas": ProductSpec("pioenen-roze-facetvaas", "Pioenen in vaas", "boeketten", "roze facetvaas", 48.0, 34.0, 34.0, "#D99AA5", "zijdebloemen in keramiekvaas"),
-    "pioenen-saliegroen-facetvaas": ProductSpec("pioenen-saliegroen-facetvaas", "Pioenen in vaas", "boeketten", "saliegroen facetvaas", 48.0, 34.0, 34.0, "#9BAE9B", "zijdebloemen in keramiekvaas"),
-    "pioenen-saliegroene-gedraaide-vaas": ProductSpec("pioenen-saliegroene-gedraaide-vaas", "Pioenen in vaas", "boeketten", "saliegroene gedraaide vaas", 50.0, 36.0, 36.0, "#8DA18D", "zijdebloemen in keramiekvaas"),
-    "klaprozen-ranonkels-terracotta-facetvaas": ProductSpec("klaprozen-ranonkels-terracotta-facetvaas", "Klaprozen en ranonkels", "boeketten", "terracotta facetvaas", 52.0, 36.0, 36.0, "#C45B43", "zijdebloemen in keramiekvaas"),
-    "klaprozen-ranonkels-terracotta-gedraaide-vaas": ProductSpec("klaprozen-ranonkels-terracotta-gedraaide-vaas", "Klaprozen en ranonkels", "boeketten", "terracotta gedraaide vaas", 54.0, 38.0, 38.0, "#B85942", "zijdebloemen in keramiekvaas"),
-    "klaprozen-ranonkels-creme-vaas": ProductSpec("klaprozen-ranonkels-creme-vaas", "Klaprozen en ranonkels", "boeketten", "crème vaas", 52.0, 36.0, 36.0, "#EAE3D5", "zijdebloemen in keramiekvaas"),
-    "orchidee-creme-vaas": ProductSpec("orchidee-creme-vaas", "Orchidee in vaas", "boeketten", "crème vaas", 58.0, 30.0, 30.0, "#EFEAE0", "zijde-orchidee in keramiekvaas"),
-    "orchidee-glazen-vaas": ProductSpec("orchidee-glazen-vaas", "Orchidee in vaas", "boeketten", "glazen vaas", 58.0, 30.0, 30.0, "#DCE6E8", "zijde-orchidee in glazen vaas"),
-    "orchidee-keramiek": ProductSpec("orchidee-keramiek", "Orchidee in vaas", "boeketten", "keramiek", 56.0, 30.0, 30.0, "#D3C6B4", "zijde-orchidee in keramiek"),
+    "facetvaas-roze": ProductSpec("facetvaas-roze", "Facetvaas", "vazen", "roze", 34.0, 13.0, 13.0, "#E6B5AE", "keramiek"),
+    "facetvaas-saliegroen": ProductSpec("facetvaas-saliegroen", "Facetvaas", "vazen", "saliegroen", 34.0, 13.0, 13.0, "#B6C3AC", "keramiek"),
+    "facetvaas-terracotta": ProductSpec("facetvaas-terracotta", "Facetvaas", "vazen", "terracotta", 34.0, 13.0, 13.0, "#D89B7C", "keramiek"),
+    "pioenen-roze-facetvaas": ProductSpec("pioenen-roze-facetvaas", "Pioenen in vaas", "boeketten", "roze facetvaas", 62.0, 46.0, 46.0, "#E6B5AE", "zijdebloemen in keramiekvaas"),
+    "orchidee-creme-vaas": ProductSpec("orchidee-creme-vaas", "Orchidee in vaas", "boeketten", "crème vaas", 55.0, 40.0, 40.0, "#EDE3D6", "zijde-orchidee in keramiekvaas"),
+    "plateau-creme": ProductSpec("plateau-creme", "Plateau", "schalen", "crème", 5.0, 34.0, 22.0, "#EDE3D6", "keramiek"),
 }
 
 
-def resolve_product(sku: str) -> ProductSpec:
-    normalized = sku.strip().lower()
-    if normalized in DEFAULT_PRODUCTS:
-        return DEFAULT_PRODUCTS[normalized]
-    # Fallback for custom/unknown SKU strings
+@lru_cache(maxsize=8)
+def _load_manifest(assets_dir_str: str) -> tuple[dict[str, dict], dict[str, str]]:
+    manifest_path = Path(assets_dir_str) / "manifest.json"
+    if not manifest_path.is_file():
+        return {}, {}
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        return data.get("products", {}), data.get("aliases", {})
+    except Exception:
+        return {}, {}
+
+
+def _resolve_key(sku: str, assets_dir: Optional[Path] = None) -> tuple[str, Optional[dict]]:
+    base = assets_dir if assets_dir is not None else _DEFAULT_ASSETS_DIR
+    products, aliases = _load_manifest(str(base.resolve()))
+    key = sku.strip().lower()
+    if key in aliases:
+        key = aliases[key]
+    if key in products:
+        return key, products[key]
+    return key, None
+
+
+def resolve_product(sku: str, assets_dir: Optional[Path] = None) -> ProductSpec:
+    key, entry = _resolve_key(sku, assets_dir)
+    if entry is not None:
+        return ProductSpec(
+            sku=entry["sku"],
+            name=entry["name"],
+            category=entry["category"],
+            variant=entry.get("variant", ""),
+            height_cm=float(entry.get("height_cm", 40.0)),
+            width_cm=float(entry.get("width_cm", 24.0)),
+            depth_cm=float(entry.get("depth_cm", 24.0)),
+            primary_color_hex=entry.get("primary_color_hex", "#D8C8B4"),
+            material=entry.get("material", "keramiek"),
+        )
+    if key in DEFAULT_PRODUCTS:
+        return DEFAULT_PRODUCTS[key]
     return ProductSpec(
         sku=sku,
         name=sku.replace("-", " ").title(),
@@ -72,31 +88,68 @@ def resolve_product(sku: str) -> ProductSpec:
     )
 
 
-def load_reference_pack(sku: str, assets_dir: Optional[Path] = None) -> list[Image.Image]:
-    """Load the 5 product reference images (3 angles on white, front variant, macro).
+def _make_macro_crop(img: Image.Image) -> Image.Image:
+    """Create a crisp 512x512 detail macro crop from the center of a real product photo."""
+    w, h = img.size
+    crop_side = max(128, round(min(w, h) * 0.45))
+    cx, cy = w // 2, h // 2
+    box = (
+        max(0, cx - crop_side // 2),
+        max(0, cy - crop_side // 2),
+        min(w, cx + crop_side // 2),
+        min(h, cy + crop_side // 2),
+    )
+    return img.crop(box).resize((512, 512), Image.Resampling.LANCZOS)
 
-    When physical asset files are not present on disk (e.g. during CI/tests),
-    synthesizes clean neutral-white studio placeholder images with product color cues
-    so Gemini always receives the exact 5-product-image sequence (6 total with room).
-    """
-    spec = resolve_product(sku)
-    filenames = [
-        "angle_front_white.png",
-        "angle_three_quarter_white.png",
-        "angle_side_white.png",
-        "variant_front.png",
-        "material_macro.png",
-    ]
+
+def _find_real_images(sku: str, assets_dir: Path) -> list[Image.Image]:
+    key, entry = _resolve_key(sku, assets_dir)
+    paths: list[Path] = []
+    if entry and entry.get("images"):
+        for rel in entry["images"]:
+            p = assets_dir / rel
+            if p.is_file():
+                paths.append(p)
+    if not paths:
+        sku_dir = assets_dir / key
+        if sku_dir.is_dir():
+            for ext in ("*.webp", "*.png", "*.jpg", "*.jpeg"):
+                paths.extend(sorted(sku_dir.glob(ext)))
     loaded: list[Image.Image] = []
-    sku_dir = (assets_dir / spec.sku) if assets_dir else None
-
-    for idx, fname in enumerate(filenames):
-        if sku_dir and (sku_dir / fname).is_file():
-            with Image.open(sku_dir / fname) as img:
-                loaded.append(img.convert("RGB"))
-        else:
-            loaded.append(_synthesize_reference_image(spec, idx))
+    for p in paths[:4]:
+        try:
+            with Image.open(p) as im:
+                loaded.append(ImageOps.exif_transpose(im).convert("RGB"))
+        except Exception:
+            continue
     return loaded
+
+
+def load_reference_pack(sku: str, assets_dir: Optional[Path] = None) -> list[Image.Image]:
+    """Load the 5 product reference images (3 angles, front variant, macro).
+
+    Uses REAL bundled product photographs from `assets/products/` whenever available,
+    synthesizing a clean macro detail crop from the real photo for slot 5.
+    Falls back to studio placeholder silhouettes only if no real photo exists on disk.
+    """
+    base = assets_dir if assets_dir is not None else _DEFAULT_ASSETS_DIR
+    real_imgs = _find_real_images(sku, base)
+
+    # If custom assets_dir didn't contain it, also try default bundled assets dir
+    if not real_imgs and base.resolve() != _DEFAULT_ASSETS_DIR.resolve():
+        real_imgs = _find_real_images(sku, _DEFAULT_ASSETS_DIR)
+
+    if real_imgs:
+        primary = real_imgs[0]
+        angle1 = real_imgs[0]
+        angle2 = real_imgs[1] if len(real_imgs) >= 2 else primary.copy()
+        angle3 = real_imgs[2] if len(real_imgs) >= 3 else ImageOps.mirror(primary)
+        front_variant = real_imgs[3] if len(real_imgs) >= 4 else primary.copy()
+        macro = _make_macro_crop(primary)
+        return [angle1, angle2, angle3, front_variant, macro]
+
+    spec = resolve_product(sku, base)
+    return [_synthesize_reference_image(spec, idx) for idx in range(5)]
 
 
 def _synthesize_reference_image(spec: ProductSpec, angle_index: int) -> Image.Image:
@@ -108,12 +161,10 @@ def _synthesize_reference_image(spec: ProductSpec, angle_index: int) -> Image.Im
     dark = tuple(max(0, int(c * 0.72)) for c in rgb)
 
     if angle_index == 4:
-        # Macro texture tile
         draw.rectangle((48, 48, 464, 464), fill=rgb, outline=dark, width=4)
         for y in range(64, 448, 24):
             draw.line((56, y, 456, y), fill=dark, width=2)
     else:
-        # Studio object silhouette on white
         offset_x = (angle_index - 1) * 14
         if spec.category == "schalen":
             draw.ellipse((110 + offset_x, 220, 402 + offset_x, 340), fill=rgb, outline=dark, width=4)
