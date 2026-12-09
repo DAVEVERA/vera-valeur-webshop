@@ -112,7 +112,13 @@ class MasksJson(BaseModel):
     placement_mask_url: str
     placement_box: list[float] = Field(..., min_length=4, max_length=4, description="Normalized [x1, y1, x2, y2]")
     occluder_mask_urls: list[str] = Field(default_factory=list)
-    edit_region: list[float] = Field(..., min_length=4, max_length=4, description="Normalized [x1, y1, x2, y2] with 6% margin")
+    object_box: Optional[list[float]] = Field(
+        default=None,
+        min_length=4,
+        max_length=4,
+        description="Exact physical product target box [x1, y1, x2, y2] in normalized coords",
+    )
+    edit_region: list[float] = Field(..., min_length=4, max_length=4, description="Normalized [x1, y1, x2, y2] pixel-lock blend window")
     confidence: float = Field(ge=0.0, le=1.0)
     fallback_used: bool = False
 

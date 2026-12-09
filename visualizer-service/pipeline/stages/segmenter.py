@@ -38,6 +38,37 @@ class SegmenterPort(Protocol):
         ...
 
 
+def compute_object_box(
+    image_size: tuple[int, int],
+    anchor: list[float],
+    skus: list[str],
+    px_per_cm: float,
+) -> list[float]:
+    """Compute exact physical target box [x1, y1, x2, y2] in normalized coords (NO artificial inflation)."""
+    width, height = image_size
+    specs = [resolve_product(s) for s in skus] or [resolve_product("facetvaas-roze")]
+    total_w_cm = sum(s.width_cm for s in specs) * (0.92 if len(specs) > 1 else 1.0)
+    max_h_cm = max(s.height_cm for s in specs)
+
+    obj_w_px = max(16.0, total_w_cm * px_per_cm)
+    obj_h_px = max(20.0, max_h_cm * px_per_cm)
+
+    ax = anchor[0] * width
+    ay = anchor[1] * height
+
+    nx1 = max(0.0, min(1.0, (ax - obj_w_px / 2.0) / width))
+    nx2 = max(0.0, min(1.0, (ax + obj_w_px / 2.0) / width))
+    ny1 = max(0.0, min(1.0, (ay - obj_h_px) / height))
+    ny2 = max(0.0, min(1.0, ay / height))
+
+    if nx2 <= nx1:
+        nx1, nx2 = max(0.0, anchor[0] - 0.02), min(1.0, anchor[0] + 0.02)
+    if ny2 <= ny1:
+        ny1, ny2 = max(0.0, anchor[1] - 0.03), min(1.0, anchor[1])
+
+    return [round(nx1, 4), round(ny1, 4), round(nx2, 4), round(ny2, 4)]
+
+
 def compute_edit_region(
     image_size: tuple[int, int],
     anchor: list[float],
@@ -45,51 +76,24 @@ def compute_edit_region(
     px_per_cm: float,
     margin: float = 0.06,
 ) -> list[float]:
-    """Compute generous normalized [x1, y1, x2, y2] edit region around product + cast shadows.
+    """Compute pixel-lock blend window [x1, y1, x2, y2] around exact object_box for cast shadow & feathering.
 
-    Covers:
-    - Horizontally: width * 1.8 (±0.90 * prod_w_px) for bouquet spread & directional shadows
-    - Upward: height * 1.45 above anchor so tall stems/blossoms are never clipped
-    - Downward: height * 0.12 below anchor for grounded contact shadows
-    - Plus 6% image margin, clamped to [0, 1], with >= 18% min width and >= 25% min height.
+    Pads object_box modestly: +30% left/right, +15% top, +18% bottom (+ optional margin),
+    clamped to [0, 1]. Does NOT artificially inflate small vases to 25% of image height.
     """
     width, height = image_size
-    specs = [resolve_product(s) for s in skus] or [resolve_product("facetvaas-roze")]
-    total_w_cm = sum(s.width_cm for s in specs) * (0.9 if len(specs) > 1 else 1.0)
-    max_h_cm = max(s.height_cm for s in specs)
+    ox1, oy1, ox2, oy2 = compute_object_box(image_size, anchor, skus, px_per_cm)
+    ow = max(0.01, ox2 - ox1)
+    oh = max(0.01, oy2 - oy1)
 
-    prod_w_px = max(64.0, total_w_cm * px_per_cm)
-    prod_h_px = max(84.0, max_h_cm * px_per_cm)
+    pad_x = max(ow * 0.75, 0.055, 24.0 / max(1, width)) + (margin * 0.5)
+    pad_top = max(oh * 0.38, 0.05, 24.0 / max(1, height)) + (margin * 0.25)
+    pad_bottom = max(oh * 0.22, 0.03, 20.0 / max(1, height)) + (margin * 0.25)
 
-    ax = anchor[0] * width
-    ay = anchor[1] * height
-
-    # Generous framing around anchor for natural lighting, stems, and cast shadow integration
-    x1 = ax - prod_w_px * 0.90
-    x2 = ax + prod_w_px * 0.90
-    y1 = ay - prod_h_px * 1.45
-    y2 = ay + max(16.0, prod_h_px * 0.12)
-
-    # Apply margin relative to image dimensions
-    mx = width * margin
-    my = height * margin
-    nx1 = max(0.0, min(1.0, (x1 - mx) / width))
-    ny1 = max(0.0, min(1.0, (y1 - my) / height))
-    nx2 = max(0.0, min(1.0, (x2 + mx) / width))
-    ny2 = max(0.0, min(1.0, (y2 + my) / height))
-
-    # Enforce generous minimum dimensions (18% width, 25% height) so shadows & stems never clip
-    min_w = 0.18
-    min_h = 0.25
-    if nx2 - nx1 < min_w:
-        cx = (nx1 + nx2) / 2.0
-        nx1 = max(0.0, cx - min_w / 2.0)
-        nx2 = min(1.0, nx1 + min_w)
-        nx1 = max(0.0, nx2 - min_w)
-    if ny2 - ny1 < min_h:
-        # Grow mostly upward from anchor so tabletop base stays grounded
-        ny1 = max(0.0, ny2 - min_h)
-        ny2 = min(1.0, ny1 + min_h)
+    nx1 = max(0.0, min(1.0, ox1 - pad_x))
+    ny1 = max(0.0, min(1.0, oy1 - pad_top))
+    nx2 = max(0.0, min(1.0, ox2 + pad_x))
+    ny2 = max(0.0, min(1.0, oy2 + pad_bottom))
 
     return [round(nx1, 4), round(ny1, 4), round(nx2, 4), round(ny2, 4)]
 
@@ -259,6 +263,7 @@ class FalSam3Segmenter:
             self.storage.put_bytes(occ_key, _mask_to_png_bytes(m_img), "image/png")
             occluder_urls.append(self.storage.create_signed_url(occ_key))
 
+        object_box = compute_object_box(image.size, anchor, skus, px_per_cm)
         edit_region = compute_edit_region(
             image.size, anchor, skus, px_per_cm, margin=self.edit_margin
         )
@@ -271,6 +276,7 @@ class FalSam3Segmenter:
             placement_mask_url=placement_signed_url,
             placement_box=surface_box,
             occluder_mask_urls=occluder_urls,
+            object_box=object_box,
             edit_region=edit_region,
             confidence=max(0.0, min(1.0, round(best_score, 4))),
             fallback_used=fallback_used,
@@ -318,6 +324,7 @@ class StubSam3Segmenter:
         self.storage.put_bytes(placement_key, _mask_to_png_bytes(placement_mask), "image/png")
         placement_signed_url = self.storage.create_signed_url(placement_key)
 
+        object_box = compute_object_box(image.size, anchor, skus, px_per_cm)
         edit_region = compute_edit_region(
             image.size, anchor, skus, px_per_cm, margin=self.edit_margin
         )
@@ -347,6 +354,7 @@ class StubSam3Segmenter:
             placement_mask_url=placement_signed_url,
             placement_box=surface_box,
             occluder_mask_urls=occluder_urls,
+            object_box=object_box,
             edit_region=edit_region,
             confidence=confidence,
             fallback_used=fallback_used,

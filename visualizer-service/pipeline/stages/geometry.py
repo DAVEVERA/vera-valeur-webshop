@@ -95,8 +95,25 @@ def local_px_per_cm(H: np.ndarray, x_cm: float, y_cm: float) -> float:
     return max(0.5, scale)
 
 
+SURFACE_TYPE_SANE_WIDTH_CM: list[tuple[tuple[str, ...], float]] = [
+    (("salontafel", "coffee_table", "coffee table", "lounge_table"), 105.0),
+    (("bijzettafel", "side_table", "side table", "end_table", "nightstand"), 48.0),
+    (("eettafel", "dining_table", "dining table"), 180.0),
+    (("dressoir", "sideboard", "console", "balie", "counter", "reception", "credence", "credenza", "mantel"), 160.0),
+    (("vensterbank", "windowsill", "window_sill"), 120.0),
+]
+
+
+def _sane_width_cm_for_surface(surface: SceneSurface) -> float:
+    blob = f"{surface.type} {surface.label}".lower()
+    for keywords, width_cm in SURFACE_TYPE_SANE_WIDTH_CM:
+        if any(k in blob for k in keywords):
+            return width_cm
+    return 140.0
+
+
 class SurfaceGeometryEstimator:
-    """Computes homography and accurate px_per_cm from Phase-1 surface polygons."""
+    """Computes homography and physically calibrated px_per_cm from Phase-1 surface polygons."""
 
     name = "homography-surface-geometry"
 
@@ -122,9 +139,19 @@ class SurfaceGeometryEstimator:
             and min(left_h, right_h) >= 4.0
         )
 
-        w_cm = max(10.0, float(surface.estimated_width_cm))
+        # Cross-check estimated_width_cm against sane architectural width for this surface type
+        sane_w_cm = _sane_width_cm_for_surface(surface)
+        raw_w_cm = max(10.0, float(surface.estimated_width_cm))
+        # Prevent severe underestimation of table width (which inflates px_per_cm)
+        w_cm = max(raw_w_cm, sane_w_cm * 0.72)
         d_cm = max(10.0, float(surface.estimated_depth_cm))
         world_corners = [(0.0, 0.0), (w_cm, 0.0), (w_cm, d_cm), (0.0, d_cm)]
+
+        avg_w_px = max(1.0, (top_w + bottom_w) / 2.0)
+        ref_px_per_cm = avg_w_px / sane_w_cm
+        # Sanity ceiling: a full interior room photo typically spans at least ~155 cm vertically
+        max_sane_px_per_cm = min(ref_px_per_cm * 1.35, max(1.5, height / 155.0))
+        min_sane_px_per_cm = max(0.5, ref_px_per_cm * 0.45)
 
         if valid:
             H = solve_homography(world_corners, quad_px)
@@ -147,9 +174,12 @@ class SurfaceGeometryEstimator:
         else:
             # Fallback to bilinear width estimate
             H = np.eye(3, dtype=np.float64)
-            avg_w = max(1.0, (top_w + bottom_w) / 2.0)
-            center_scale = max(0.5, avg_w / w_cm)
+            center_scale = max(0.5, avg_w_px / w_cm)
             anchor_scale = center_scale
+
+        # Clamp px_per_cm to physically plausible bounds so objects can never be 2-3x oversized
+        center_scale = max(min_sane_px_per_cm, min(max_sane_px_per_cm, center_scale))
+        anchor_scale = max(min_sane_px_per_cm, min(max_sane_px_per_cm, anchor_scale))
 
         foreshortening = top_w / max(1.0, bottom_w)
         return SurfaceGeometry(

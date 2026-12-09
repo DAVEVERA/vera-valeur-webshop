@@ -39,6 +39,8 @@ class RendererPort(Protocol):
         skus: list[str],
         px_per_cm: float,
         quality: QualityOption = "1K",
+        object_box: Optional[list[float]] = None,
+        retry_smaller: bool = False,
     ) -> RenderOutput:
         ...
 
@@ -63,28 +65,48 @@ def build_gemini_prompt(
     skus: list[str],
     px_per_cm: float,
     quality: QualityOption,
+    object_box: Optional[list[float]] = None,
+    retry_smaller: bool = False,
 ) -> str:
     """Build a strict photorealistic placement prompt directly from scene.json."""
     specs = [resolve_product(s) for s in skus] or [resolve_product("facetvaas-roze")]
+    target_box = object_box or edit_region
+    box_h_pct = max(1.0, (target_box[3] - target_box[1]) * 100.0)
+    surf_w_norm = max(0.05, max(p[0] for p in surface.polygon) - min(p[0] for p in surface.polygon))
+    obj_vs_surface_pct = min(95.0, max(3.0, ((target_box[2] - target_box[0]) / surf_w_norm) * 100.0))
+
     product_lines = "\n".join(
-        f"- {p.name} ({p.variant}), material: {p.material}, exact height: {p.height_cm:.1f} cm "
+        f"- {p.name} ({p.variant}), category: {p.category}, material: {p.material}, exact height: {p.height_cm:.1f} cm "
         f"(~{round(p.height_cm * px_per_cm)} px), width: {p.width_cm:.1f} cm (~{round(p.width_cm * px_per_cm)} px), "
         f"depth: {p.depth_cm:.1f} cm, color reference: {p.primary_color_hex}"
         for p in specs
     )
+    all_vases = all(p.category == "vazen" for p in specs)
+    empty_vase_rule = (
+        "\n- EMPTY VASE ONLY (MANDATORY): Render ONLY the empty vase itself — do NOT add any flowers, stems, branches, or foliage. If any reference image hints at stems, completely omit them and show a clean, empty vase rim."
+        if all_vases
+        else ""
+    )
     multi_note = (
-        f"- STYLED ENSEMBLE ({len(specs)} PIECES): Arrange ALL {len(specs)} listed pieces together naturally as a cohesive luxury grouping on the {surface.label} around [{anchor[0]:.3f}, {anchor[1]:.3f}] with realistic spacing, slight depth staggering, and shared contact shadows."
+        f"- STYLED ENSEMBLE ({len(specs)} PIECES): Arrange ALL {len(specs)} listed pieces together naturally as a cohesive luxury grouping on the {surface.label} inside the magenta rectangle with realistic spacing, slight depth staggering, and shared contact shadows."
         if len(specs) > 1
-        else "- Reproduce the exact vase shape, glaze/texture, floral species, petal colors, stem density, and proportions from Images 2–6. Never substitute a generic vase or generic flowers."
+        else "- Reproduce the exact vase shape, glaze/texture, proportions, and details from Images 2–6. Never substitute a generic vase or invent extra elements."
+    )
+    retry_banner = (
+        "CRITICAL SCALE CORRECTION — PREVIOUS ATTEMPT WAS TOO LARGE:\n"
+        "Render the product STRICTLY inside the exact height and width of the small magenta rectangle. "
+        "It MUST NOT exceed the top edge of the magenta rectangle.\n\n"
+        if retry_smaller
+        else ""
     )
     lighting = scene.lighting
     camera = scene.camera
     return f"""
-TASK: Ultra-Photorealistic Luxury Interior Product Placement for Vera & Valeur.
-You are editing Image 1 (an existing real interior photograph) to physically place the exact luxury floral/ceramic piece(s) shown in Images 2–6 onto the {surface.label}.
+{retry_banner}TASK: Ultra-Photorealistic Luxury Interior Product Placement for Vera & Valeur.
+You are editing Image 1 (an existing real interior photograph) to physically place the exact luxury ceramic/floral piece(s) shown in Images 2–6 onto the {surface.label}.
 
 REFERENCE IMAGES (6 total, in strict order):
-1. Full uncropped target room photograph with a thin 1px magenta (#FF00FF) rectangle marking the edit_region.
+1. Full uncropped target room photograph with a thin 1px magenta (#FF00FF) target rectangle marking the EXACT physical height and width of the product.
 2. Real product photo (reference 1).
 3. Real product photo (reference 2).
 4. Real product photo (reference 3).
@@ -93,29 +115,30 @@ REFERENCE IMAGES (6 total, in strict order):
 
 PRODUCT SPECIFICATION (MATCH IMAGES 2–6 FAITHFULLY):
 {product_lines}
-{multi_note}
+{multi_note}{empty_vase_rule}
 
-PLACEMENT, PERSPECTIVE & SCALE (STRICT):
+STRICT PHYSICAL SCALE & BOUNDING BOX (NON-NEGOTIABLE):
 - Surface: {surface.label} ({surface.type}), estimated {surface.estimated_width_cm:.0f} x {surface.estimated_depth_cm:.0f} cm.
-- Contact anchor (normalized): [{anchor[0]:.3f}, {anchor[1]:.3f}] inside edit_region {edit_region}.
-- Scale factor at anchor: {px_per_cm:.2f} px/cm. The base MUST rest solidly ON the tabletop at [{anchor[0]:.3f}, {anchor[1]:.3f}] — never floating, never cropped by the rectangle edge.
-- Camera perspective: eye height {camera.eye_height_cm:.0f} cm, pitch {camera.pitch_deg:.1f} deg, FOV {camera.fov_deg:.0f} deg. Match the exact perspective plane of the {surface.label}.
+- Relative proportions: object width is ~{obj_vs_surface_pct:.1f}% of the {surface.label} width; object height is ~{box_h_pct:.1f}% of the full image height.
+- Contact anchor (normalized): [{anchor[0]:.3f}, {anchor[1]:.3f}]; exact target magenta box: {target_box}.
+- Scale factor at anchor: {px_per_cm:.2f} px/cm.
+- The product MUST fit STRICTLY inside the magenta target rectangle — its base sits on the bottom edge of the magenta box and its highest point MUST NOT exceed the top edge of the magenta box. NEVER enlarge the product.
+- Camera perspective: eye height {camera.eye_height_cm:.0f} cm, pitch {camera.pitch_deg:.1f} deg, FOV {camera.fov_deg:.0f} deg.
 
 PHOTOREALISTIC LIGHTING, SHADOWS & REFLECTIONS (FROM SCENE ANALYSIS):
 - Key light direction: {lighting.key_direction}
 - Color temperature: {lighting.key_kelvin}K (white balance cast: {lighting.white_balance_cast})
 - Shadow direction: {lighting.shadow_direction_deg:.1f} degrees
 - Light softness: {lighting.softness:.2f}, ambient ratio: {lighting.ambient_ratio:.2f}
-- Render a tight dark ambient-occlusion contact shadow directly under the vase/bowl base where it touches the {surface.label}.
-- Render a natural soft directional cast shadow extending at {lighting.shadow_direction_deg:.1f} degrees across the tabletop, fading smoothly with distance.
-- Match the room's {lighting.key_kelvin}K warm/cool light on the petals, foliage, and ceramic/glass highlights, including subtle reflections on polished surfaces.
+- Render a tight dark ambient-occlusion contact shadow directly under the base where it touches the {surface.label}, plus a subtle soft directional cast shadow at {lighting.shadow_direction_deg:.1f} degrees.
+- Match the room's {lighting.key_kelvin}K light on the ceramic/glass/petals and subtle reflections on polished surfaces.
 
 HARD PRESERVATION & FRAMING RULES:
 - PRESERVE THE EXACT ASPECT RATIO, FRAMING, ZOOM, CAMERA ANGLE, AND EXPOSURE OF IMAGE 1. Do NOT crop, zoom, pan, or re-frame the room.
-- ONLY place the product and its natural shadows/reflections inside the magenta rectangle. Keep the rest of the room 100% identical.
+- ONLY place the product inside the magenta rectangle (with its subtle contact shadow right beneath it). Keep the rest of the room 100% identical.
 - COMPLETELY REMOVE the thin magenta border (#FF00FF) in the output image — ZERO magenta outline pixels or pink border tint may remain.
 - Do NOT alter any people, faces, walls, floors, windows, or furniture outside the placement.
-- Match the lens focus, depth of field, and subtle camera grain of Image 1 so it looks 100% captured in-camera, never pasted or composited.
+- Match lens sharpness and camera grain of Image 1 so it looks 100% captured in-camera.
 - Output format: PNG ({quality} resolution), single seamless photograph.
 """.strip()
 
@@ -253,14 +276,27 @@ class GeminiFlashImageRenderer:
         skus: list[str],
         px_per_cm: float,
         quality: QualityOption = "1K",
+        object_box: Optional[list[float]] = None,
+        retry_smaller: bool = False,
     ) -> RenderOutput:
-        # Build exact 6 reference images: [room_with_magenta_border, 5 real product reference slots]
-        bordered_room = draw_magenta_edit_border(room_image, edit_region)
+        # Draw thin 1px magenta target rectangle strictly around exact physical object_box
+        target_box = object_box or edit_region
+        bordered_room = draw_magenta_edit_border(room_image, target_box)
         ref_pack = load_reference_pack_multi(skus, self.assets_dir)
         assert len(ref_pack) == 5, "Product reference pack must contain exactly 5 images."
         six_images = [bordered_room, *ref_pack]
 
-        prompt = build_gemini_prompt(scene, surface, anchor, edit_region, skus, px_per_cm, quality)
+        prompt = build_gemini_prompt(
+            scene,
+            surface,
+            anchor,
+            edit_region,
+            skus,
+            px_per_cm,
+            quality,
+            object_box=target_box,
+            retry_smaller=retry_smaller,
+        )
         contents = [self._pil_to_part(img, "image/png") for img in six_images] + [prompt]
 
         safety_retried = False
@@ -312,11 +348,23 @@ class StubGeminiRenderer:
         skus: list[str],
         px_per_cm: float,
         quality: QualityOption = "1K",
+        object_box: Optional[list[float]] = None,
+        retry_smaller: bool = False,
     ) -> RenderOutput:
-        # Exercise the exact 6-image preparation & prompt builder even in stub mode
-        _ = draw_magenta_edit_border(room_image, edit_region)
+        target_box = object_box or edit_region
+        _ = draw_magenta_edit_border(room_image, target_box)
         ref_pack = load_reference_pack_multi(skus, self.assets_dir)
-        prompt = build_gemini_prompt(scene, surface, anchor, edit_region, skus, px_per_cm, quality)
+        prompt = build_gemini_prompt(
+            scene,
+            surface,
+            anchor,
+            edit_region,
+            skus,
+            px_per_cm,
+            quality,
+            object_box=target_box,
+            retry_smaller=retry_smaller,
+        )
 
         out = room_image.convert("RGBA").copy()
         w, h = out.size

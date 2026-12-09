@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field
 from io import BytesIO
@@ -10,11 +11,12 @@ from PIL import Image
 from catalog import resolve_product
 from config import Settings
 from models import MasksJson, QualityOption, SceneBlocker, SceneJson, SceneSurface, StageTrace
-
-StageCallback = Callable[[str, int, str, dict[str, Any]], None]
 from pipeline.stages.analyzer import AnalyzerPort, ClaudeSceneAnalyzer, StubSceneAnalyzer
 from pipeline.stages.compositor import PixelLockCompositor
-from pipeline.stages.gates import QualityGate
+from pipeline.stages.gates import QualityGate, measure_rendered_scale_ratio
+
+StageCallback = Callable[[str, int, str, dict[str, Any]], None]
+logger = logging.getLogger("visualizer.orchestrator")
 from pipeline.stages.geometry import SurfaceGeometry, SurfaceGeometryEstimator
 from pipeline.stages.render_gemini import GeminiFlashImageRenderer, RendererPort, StubGeminiRenderer
 from pipeline.stages.segmenter import FalSam3Segmenter, SegmenterPort, StubSam3Segmenter
@@ -325,7 +327,7 @@ class VisualizerOrchestrator:
         )
         base_meta["confidence"] = seg.masks_json.confidence
 
-        # Phase 3: Gemini 3.1 Flash Image (6 reference images, magenta border, 1K/2K)
+        # Phase 3: Gemini 3.1 Flash Image (6 reference images, exact object_box magenta guide, 1K/2K)
         if on_stage:
             on_stage(
                 "rendering",
@@ -333,6 +335,7 @@ class VisualizerOrchestrator:
                 "Fotorealistische compositie renderen",
                 base_meta,
             )
+        target_object_box = seg.masks_json.object_box or seg.masks_json.edit_region
         rendered = self._timed_stage(
             traces,
             "phase3_gemini_render",
@@ -346,6 +349,8 @@ class VisualizerOrchestrator:
                 skus,
                 geo.px_per_cm_at_anchor,
                 quality=quality,
+                object_box=target_object_box,
+                retry_smaller=False,
             ),
             meta_fn=lambda r: {
                 "provider": r.provider,
@@ -353,6 +358,7 @@ class VisualizerOrchestrator:
                 "quality": r.quality,
                 "ref_images": r.reference_image_count,
                 "safety_retried": r.safety_retried,
+                "object_box": target_object_box,
             },
         )
 
@@ -383,6 +389,54 @@ class VisualizerOrchestrator:
             },
         )
 
+        # Scale sanity check: if live rendered object exceeds 1.35x expected object_box height, auto-retry once
+        scale_ratio = measure_rendered_scale_ratio(
+            room_image, comp.image, seg.edit_region_mask, target_object_box
+        )
+        if scale_ratio > 1.35 and rendered.provider != "stub":
+            logger.warning(
+                "Rendered object oversized (scale_ratio=%.2f > 1.35) for job_id=%s; retrying smaller",
+                scale_ratio,
+                job_id,
+            )
+            rendered = self._timed_stage(
+                traces,
+                "phase3_gemini_scale_retry",
+                self.renderer.name,
+                lambda: self.renderer.render(
+                    room_image,
+                    scene,
+                    surface,
+                    resolved_anchor,
+                    seg.masks_json.edit_region,
+                    skus,
+                    geo.px_per_cm_at_anchor,
+                    quality=quality,
+                    object_box=target_object_box,
+                    retry_smaller=True,
+                ),
+                meta_fn=lambda r: {
+                    "previous_scale_ratio": scale_ratio,
+                    "object_box": target_object_box,
+                },
+            )
+            comp = self._timed_stage(
+                traces,
+                "post_pixel_lock_composite_retry",
+                self.compositor.name,
+                lambda: self.compositor.composite(
+                    room_image,
+                    rendered.image,
+                    seg.edit_region_mask,
+                    occluder_mask=seg.occluder_mask,
+                    placement_mask=seg.placement_mask,
+                ),
+                meta_fn=lambda c: {"realigned": c.realigned},
+            )
+            scale_ratio = measure_rendered_scale_ratio(
+                room_image, comp.image, seg.edit_region_mask, target_object_box
+            )
+
         # Quality Gate before returning render
         if on_stage:
             on_stage(
@@ -402,8 +456,9 @@ class VisualizerOrchestrator:
                 geo,
                 comp.alignment,
             ),
-            meta_fn=lambda r: {"passed": r["passed"]},
+            meta_fn=lambda r: {"passed": r["passed"], "scale_ratio": scale_ratio},
         )
+        report["scale_ratio"] = scale_ratio
 
         buf = BytesIO()
         comp.image.save(buf, format="PNG", optimize=True)

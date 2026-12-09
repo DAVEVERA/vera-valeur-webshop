@@ -97,6 +97,13 @@ Return ONLY a JSON object with this exact structure:
 Rules:
 - All polygon and anchor coordinates are normalized [0.0, 1.0] from top-left.
 - Surface polygon corners MUST be ordered [top_left, top_right, bottom_right, bottom_left].
+- SCALE CALIBRATION (CRITICAL): Calibrate `estimated_width_cm` and `px_per_cm` strictly using real architectural references visible in the room:
+  * Coffee table (salontafel): height ~40 cm, width ~100–120 cm
+  * Side table (bijzettafel): height ~45–55 cm, width ~45–55 cm
+  * Dining table (eettafel): height ~75 cm, width ~160–220 cm
+  * Sideboard / console / reception counter (dressoir / balie): height ~80–105 cm, width ~150–240 cm
+  * Sofa seat height ~42–45 cm; standard doorway height ~210 cm
+  Never underestimate `estimated_width_cm` (which would inflate `px_per_cm` and make vases look giant!).
 - Detect up to 4 candidate horizontal placement surfaces (tables, sideboards, consoles, coffee tables, windowsills).
 - Allowed blocker codes: "not_a_room", "low_light", "blurry", "obstructed", "person", "other".
 - For "person", ALWAYS set "fatal": false.

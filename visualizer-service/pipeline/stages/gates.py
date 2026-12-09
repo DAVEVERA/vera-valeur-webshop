@@ -32,6 +32,29 @@ def _edge_map(array: np.ndarray) -> np.ndarray:
     return dx + dy
 
 
+def measure_rendered_scale_ratio(
+    source_room: Image.Image,
+    final_render: Image.Image,
+    edit_region_mask: Image.Image,
+    object_box: list[float] | None,
+) -> float:
+    """Measure actual changed-pixel bounding box height divided by expected object_box height."""
+    if not object_box or len(object_box) != 4:
+        return 1.0
+    h = source_room.height
+    expected_h_px = max(12.0, (object_box[3] - object_box[1]) * h)
+    src_arr = np.asarray(source_room.convert("RGB"), dtype=np.int16)
+    res_arr = np.asarray(final_render.convert("RGB"), dtype=np.int16)
+    mask_arr = np.asarray(edit_region_mask.convert("L"), dtype=np.uint8) > 0
+    delta = np.abs(res_arr - src_arr).mean(axis=2)
+    changed = np.logical_and(mask_arr, delta >= 14.0)
+    ys = np.where(changed)[0]
+    if len(ys) < 10:
+        return 1.0
+    actual_h_px = float(ys.max() - ys.min() + 1)
+    return round(actual_h_px / expected_h_px, 3)
+
+
 class QualityGate:
     """Fail-closed quality gate verified before returning any visualizer render."""
 
