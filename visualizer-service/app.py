@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import secrets
 import threading
 import uuid
@@ -35,6 +36,8 @@ from pipeline.orchestrator import VisualizerOrchestrator
 from rate_limit import UsageAndRateLimiter
 from storage import PrivateStorage, UploadValidationError, prepare_uploaded_image
 
+
+logger = logging.getLogger("visualizer")
 
 STATUS_LABELS: dict[JobState, str] = {
     "queued": "In wachtrij",
@@ -152,8 +155,13 @@ class VisualizerServiceState:
                         job.anchor = p1.scene.placements[0].anchor
 
             self.execute_phase2_and_3(job_id)
-        except Exception as exc:
-            self._fail_job(job_id, "pipeline_error", f"Visualisatie mislukt: {exc}")
+        except Exception:
+            logger.exception("Visualizer Phase 1 failed for job_id=%s", job_id)
+            self._fail_job(
+                job_id,
+                "pipeline_error",
+                "Het analyseren van de foto lukte tijdelijk niet. Probeer het opnieuw of laat je e-mailadres achter.",
+            )
 
     def execute_phase2_and_3(self, job_id: str) -> None:
         with self._lock:
@@ -220,8 +228,13 @@ class VisualizerServiceState:
                 job.state = "done"
                 job.progress = 100
                 job.status_label = STATUS_LABELS["done"]
-        except Exception as exc:
-            self._fail_job(job_id, "render_error", f"Renderen mislukt: {exc}")
+        except Exception:
+            logger.exception("Visualizer Phase 2/3 render failed for job_id=%s", job_id)
+            self._fail_job(
+                job_id,
+                "render_error",
+                "Het renderen lukte tijdelijk niet. Probeer het opnieuw of laat je e-mailadres achter.",
+            )
 
     def _fail_job(self, job_id: str, code: str, message: str) -> None:
         with self._lock:
