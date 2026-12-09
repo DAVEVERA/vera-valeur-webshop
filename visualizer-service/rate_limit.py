@@ -142,21 +142,33 @@ class UsageAndRateLimiter:
             hourly_limit = (
                 self.settings.hourly_email_limit if has_email else self.settings.hourly_anon_limit
             )
+            daily_limit = (
+                self.settings.daily_email_limit if has_email else self.settings.daily_visitor_limit
+            )
             if len(hour_events) >= hourly_limit:
                 return RateLimitCheck(
                     allowed=False,
                     status_code=429,
                     error_code="hourly_rate_limited",
                     message="Te veel aanvragen per uur. Probeer het later opnieuw.",
-                    remaining_today=max(0, self.settings.daily_visitor_limit - len(day_events)),
+                    remaining_today=max(0, daily_limit - len(day_events)),
                 )
 
-            if len(day_events) >= self.settings.daily_visitor_limit:
+            if len(day_events) >= daily_limit:
+                if not has_email:
+                    return RateLimitCheck(
+                        allowed=False,
+                        status_code=429,
+                        error_code="email_required",
+                        message="Vul uw e-mailadres in om extra visualisaties vandaag te ontgrendelen.",
+                        remaining_today=0,
+                        requires_email=True,
+                    )
                 return RateLimitCheck(
                     allowed=False,
                     status_code=429,
                     error_code="daily_limit_reached",
-                    message="Je hebt vandaag het maximum van 2 visualisaties bereikt.",
+                    message=f"Je hebt vandaag het maximum van {daily_limit} visualisaties bereikt.",
                     remaining_today=0,
                 )
 
@@ -166,9 +178,22 @@ class UsageAndRateLimiter:
             self._ip_hourly[ip_key].append(now)
 
             used_today = len(self._visitor_daily[visitor_key])
-            remaining = max(0, self.settings.daily_visitor_limit - used_today)
+            remaining = max(0, daily_limit - used_today)
             return RateLimitCheck(
                 allowed=True,
                 remaining_today=remaining,
                 requires_email=(remaining == 1 and not has_email),
             )
+
+    def refund(self, *, visitor_id: str, ip: str) -> None:
+        """Refund 1 consumed render quota (monthly + daily visitor + hourly IP) when a job fails or is blocked."""
+        ip_key = self.hash_ip(ip)
+        visitor_key = f"{visitor_id}:{ip_key}"
+        with self._lock:
+            month = self.current_month_key()
+            if self._monthly_counts[month] > 0:
+                self._monthly_counts[month] -= 1
+            if self._visitor_daily[visitor_key]:
+                self._visitor_daily[visitor_key].pop()
+            if self._ip_hourly[ip_key]:
+                self._ip_hourly[ip_key].pop()

@@ -191,14 +191,28 @@ def test_daily_visitor_limit_and_monthly_cap_160(tmp_path):
     assert r1.status_code == 200
     assert r2.status_code == 200
 
-    # 3rd render same day is blocked (2 renders/visitor/day)
+    # 3rd anonymous render same day triggers email_required gate (2 renders/anon/day)
     r3 = client.post(
         "/v1/jobs",
         json={"photo_id": up["photo_id"], "sku": ["facetvaas-terracotta"], "quality": "1K"},
         headers={"X-Visitor-Id": "v-limit"},
     )
     assert r3.status_code == 429
-    assert r3.json()["detail"]["error_code"] == "daily_limit_reached"
+    assert r3.json()["detail"]["error_code"] == "email_required"
+    assert r3.json()["detail"]["requires_email"] is True
+
+    # Providing email unlocks higher daily_email_limit (15/day)
+    r3_email = client.post(
+        "/v1/jobs",
+        json={
+            "photo_id": up["photo_id"],
+            "sku": ["facetvaas-terracotta"],
+            "quality": "1K",
+            "email": "atelier@veravaleur.com",
+        },
+        headers={"X-Visitor-Id": "v-limit"},
+    )
+    assert r3_email.status_code == 200
 
     # Simulate reaching monthly cap of 160
     client.app.state.service.limiter.set_monthly_count_for_test(160)
@@ -241,3 +255,68 @@ def test_share_30d_and_delete_token(tmp_path):
     parsed = urlparse(share_data["share_url"])
     gone = client.get(f"{parsed.path}?{parsed.query}")
     assert gone.status_code == 404
+
+
+def test_email_registered_visitor_gets_daily_email_limit(tmp_path):
+    settings = Settings(
+        local_storage_dir=tmp_path / "storage",
+        dry_run=True,
+        public_base_url="http://testserver",
+        daily_visitor_limit=2,
+        daily_email_limit=4,
+        hourly_email_limit=30,
+    )
+    storage = PrivateStorage(settings)
+    orchestrator = VisualizerOrchestrator(settings, storage, analyzer=StubSceneAnalyzer())
+    client = TestClient(create_app(settings=settings, orchestrator=orchestrator))
+
+    up = client.post("/v1/upload", files={"file": ("room.jpg", _make_jpeg_bytes(), "image/jpeg")}).json()
+    skus = ["facetvaas-roze", "facetvaas-saliegroen", "facetvaas-terracotta", "plateau-creme"]
+    for sku in skus:
+        resp = client.post(
+            "/v1/jobs",
+            json={"photo_id": up["photo_id"], "sku": [sku], "quality": "1K", "email": "test@veravaleur.com"},
+            headers={"X-Visitor-Id": "v-email-pro"},
+        )
+        assert resp.status_code == 200
+
+    # 5th render exceeds daily_email_limit=4 -> daily_limit_reached (429)
+    r5 = client.post(
+        "/v1/jobs",
+        json={"photo_id": up["photo_id"], "sku": ["orchidee-creme-vaas"], "quality": "1K", "email": "test@veravaleur.com"},
+        headers={"X-Visitor-Id": "v-email-pro"},
+    )
+    assert r5.status_code == 429
+    assert r5.json()["detail"]["error_code"] == "daily_limit_reached"
+
+
+def test_failed_or_blocked_job_refunds_quota(tmp_path):
+    from models import SceneBlocker
+
+    settings = Settings(
+        local_storage_dir=tmp_path / "storage",
+        dry_run=True,
+        public_base_url="http://testserver",
+    )
+    storage = PrivateStorage(settings)
+    blocker_analyzer = StubSceneAnalyzer(
+        inject_blockers=[SceneBlocker(code="not_a_room", message="Geen interieurfoto.", fatal=True)]
+    )
+    orchestrator = VisualizerOrchestrator(settings, storage, analyzer=blocker_analyzer)
+    client = TestClient(create_app(settings=settings, orchestrator=orchestrator))
+
+    up = client.post("/v1/upload", files={"file": ("room.jpg", _make_jpeg_bytes(), "image/jpeg")}).json()
+    res = client.post(
+        "/v1/jobs",
+        json={"photo_id": up["photo_id"], "sku": ["facetvaas-roze"], "quality": "1K"},
+        headers={"X-Visitor-Id": "v-refund"},
+    )
+    assert res.status_code == 200
+    job_id = res.json()["job_id"]
+
+    status = client.get(f"/v1/jobs/{job_id}").json()
+    assert status["state"] == "failed"
+    assert status["error_code"] == "not_a_room"
+
+    # Monthly count and visitor quota were refunded back to 0
+    assert client.get("/v1/status").json()["monthly_count"] == 0

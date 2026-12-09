@@ -93,6 +93,9 @@ class JobRecord:
     error_code: Optional[str] = None
     remaining_today: Optional[int] = None
     requires_email: Optional[bool] = None
+    visitor_id: Optional[str] = None
+    client_ip: Optional[str] = None
+    quota_refunded: bool = False
     traces: list[StageTrace] = field(default_factory=list)
     share_opt_in: bool = False
     share_expires_at: Optional[datetime] = None
@@ -285,6 +288,7 @@ class VisualizerServiceState:
             )
 
     def _fail_job(self, job_id: str, code: str, message: str) -> None:
+        refund_target: Optional[tuple[str, str]] = None
         with self._lock:
             job = self.jobs.get(job_id)
             if job is None:
@@ -294,6 +298,11 @@ class VisualizerServiceState:
             job.status_label = STATUS_LABELS["failed"]
             job.error_code = code
             job.error = message
+            if not job.quota_refunded and job.visitor_id and job.client_ip:
+                job.quota_refunded = True
+                refund_target = (job.visitor_id, job.client_ip)
+        if refund_target is not None:
+            self.limiter.refund(visitor_id=refund_target[0], ip=refund_target[1])
 
 
 def create_app(
@@ -441,9 +450,15 @@ def create_app(
             email=payload.email,
         )
         if not check.allowed:
+            detail_payload: dict[str, Any] = {
+                "error_code": check.error_code,
+                "message": check.message,
+            }
+            if check.requires_email:
+                detail_payload["requires_email"] = True
             raise HTTPException(
                 status_code=check.status_code,
-                detail={"error_code": check.error_code, "message": check.message},
+                detail=detail_payload,
             )
 
         job_id = str(uuid.uuid4())
@@ -458,6 +473,8 @@ def create_app(
             ignore_low_light=payload.ignore_low_light,
             remaining_today=check.remaining_today,
             requires_email=check.requires_email,
+            visitor_id=visitor,
+            client_ip=client_ip,
             created_at=now,
             expires_at=now + timedelta(hours=state.settings.default_ttl_hours),
         )

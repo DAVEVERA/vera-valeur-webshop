@@ -67,6 +67,7 @@ class Settings:
     # Rate limits & budget cap
     monthly_render_limit: int = 160
     daily_visitor_limit: int = 2
+    daily_email_limit: int = 15
     hourly_anon_limit: int = 5
     hourly_email_limit: int = 30
 
@@ -141,6 +142,7 @@ class Settings:
             share_ttl_days=_int("VISUALIZER_SHARE_TTL_DAYS", 30),
             monthly_render_limit=_int("VISUALIZER_MONTHLY_LIMIT", 160),
             daily_visitor_limit=_int("VISUALIZER_DAILY_VISITOR_LIMIT", 2),
+            daily_email_limit=_int("VISUALIZER_DAILY_EMAIL_LIMIT", 15),
             hourly_anon_limit=_int("VISUALIZER_HOURLY_ANON_LIMIT", 5),
             hourly_email_limit=_int("VISUALIZER_HOURLY_EMAIL_LIMIT", 30),
             internal_api_key=os.getenv("VISUALIZER_INTERNAL_API_KEY", "").strip(),
