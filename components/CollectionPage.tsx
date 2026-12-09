@@ -10,6 +10,7 @@ export const collectionMeta: Record<string, { title: string; heading: string; in
   botanicals: { title: 'Botanicals', heading: '*Botanicals*', intro: 'Geconserveerde en gedroogde takken, varens en mossen: de lucht en beweging in elke compositie.' },
   vazen: { title: 'Vazen', heading: '*Vazen*', intro: 'Mondgeblazen glas, rookglas en travertin, in kleine oplagen gemaakt door de makers met wie wij werken.' },
   'schalen-displays': { title: 'Schalen & displays', heading: 'Schalen &amp; *displays*', intro: 'Handgevormde keramiek, travertin en messing — om een compositie te dragen of als stuk op zichzelf.' },
+  seizoenscollectie: { title: 'Seizoenscollectie', heading: 'Seizoens*collectie*', intro: 'Tijdelijke composities voor lente, herfst en kerst. Kleurvast, vol warmte en met zorg samengesteld voor elk moment van het jaar.' },
   'herfst-mmxxvi': { title: 'Herfst MMXXVI', heading: 'Herfst *MMXXVI*', intro: 'Rozen, rook en travertin. Een gelimiteerde editie van 120 composities voor het seizoen.' },
 };
 
@@ -41,7 +42,10 @@ export async function CollectionPage({ slug }: { slug: string }) {
             <Link href="/collectie" className="hover:text-fg">Collecties</Link><span>/</span>
             <span className="text-fg">{meta.title}</span>
           </nav>
-          <h1 className="h1"><Heading text={meta.heading} /></h1>
+          <div className="flex flex-wrap items-baseline gap-4">
+            <h1 className="h1"><Heading text={meta.heading} /></h1>
+            <span className="tag tag-soft">{list.length} {list.length === 1 ? 'stuk' : 'stukken'}</span>
+          </div>
         </div>
         <p className="body-lg max-w-[520px] text-fg2 text-pretty md:justify-self-end">{meta.intro}</p>
       </section>

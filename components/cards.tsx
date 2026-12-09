@@ -18,7 +18,7 @@ export function ProductCard({ product, surface = false, interactive = true, prio
   const soldOut = product.stock <= 0;
   return (
     <article className={`group relative flex flex-col gap-4 ${soldOut ? 'opacity-60' : ''}`}>
-      <div className="relative aspect-[3/4] border border-frame p-[14px] transition-colors group-hover:border-outline group-hover:bg-surface flex flex-col">
+      <div className="relative aspect-[4/5] border border-frame p-[14px] transition-colors group-hover:border-outline group-hover:bg-surface flex flex-col">
         <Link href={`/product/${product.slug}`} className="relative flex-1" aria-label={product.name}>
           <ImageBox
             src={product.images[0]}
@@ -26,7 +26,7 @@ export function ProductCard({ product, surface = false, interactive = true, prio
             caption={product.image_caption}
             variant={surface ? 'surface' : 'default'}
             className="absolute inset-0 group-hover:items-center group-hover:justify-center"
-            sizes="(max-width: 899px) 50vw, 25vw"
+            sizes="(max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"
             priority={priority}
             placeholderIndex={placeholderIndexForKey(product.slug)}
           />
@@ -63,7 +63,7 @@ export function CategoryCard({ category, count }: { category: Category; count: n
           alt={category.name}
           caption={category.image_caption}
           className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.02]"
-          sizes="(max-width: 899px) 50vw, 25vw"
+          sizes="(max-width: 639px) 50vw, (max-width: 1199px) 33vw, 20vw"
           placeholderIndex={placeholderIndexForKey(category.slug)}
         />
       </div>

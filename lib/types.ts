@@ -1,4 +1,6 @@
-export type CategorySlug = 'zijden-bloemen' | 'botanicals' | 'vazen' | 'schalen-displays';
+export type CategorySlug = 'zijden-bloemen' | 'botanicals' | 'vazen' | 'schalen-displays' | 'seizoenscollectie';
+
+export type SeasonSlug = 'lente' | 'zomer' | 'herfst' | 'winter' | 'kerst';
 
 export type Category = {
   slug: CategorySlug;
@@ -38,6 +40,7 @@ export type Product = {
   /** Vazen/schalen die als "Compleet met vaas" gekozen kunnen worden */
   pairs_with: string[];
   collection: string | null;
+  season?: SeasonSlug | null;
   featured: number;
   image_caption: string;
   images: string[];

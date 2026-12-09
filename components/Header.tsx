@@ -10,11 +10,11 @@ import { ThemeToggle } from './ThemeToggle';
 import { VisualizerNavLink } from './visualizer/VisualizerCta';
 
 export const mainNav = [
-  { href: '/collectie/zijden-bloemen', label: 'Zijden bloemen', short: 'Zijden bloemen', match: ['/collectie/zijden-bloemen'] },
-  { href: '/collectie/botanicals', label: 'Botanicals', short: 'Botanicals', match: ['/collectie/botanicals'] },
+  { href: '/collectie/zijden-bloemen', label: 'Zijden bloemen', short: 'Bloemen', match: ['/collectie/zijden-bloemen'] },
   { href: '/collectie/vazen', label: 'Vazen & Schalen', short: 'Vazen', match: ['/collectie/vazen', '/collectie/schalen-displays'] },
+  { href: '/collectie/seizoenscollectie', label: 'Seizoen', short: 'Seizoen', match: ['/collectie/seizoenscollectie', '/collectie/herfst-mmxxvi'] },
+  { href: '/collectie/botanicals', label: 'Botanicals', short: 'Botanicals', match: ['/collectie/botanicals'] },
   { href: '/zakelijk', label: 'Zakelijk', short: 'Zakelijk', match: ['/zakelijk'] },
-  { href: '/journal', label: 'Journal', short: 'Journal', match: ['/journal'] },
 ];
 
 function SearchOverlay({ onClose }: { onClose: () => void }) {
@@ -91,7 +91,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'checkou
 
       {/* Header · standaard (5f-02/03) */}
       <header className="wrap hidden grid-cols-[1fr_auto_1fr] items-center gap-x-8 whitespace-nowrap border-b border-line py-7 lg:grid">
-        <nav aria-label="Hoofdmenu" className="flex gap-7">
+        <nav aria-label="Hoofdmenu" className="flex gap-6">
           {mainNav.map((n) => (
             <Link key={n.href} href={n.href} className={`nav-link pb-1 border-b ${active(n.match) ? 'border-fg' : 'border-transparent hover:border-line'}`}>
               {n.label}
@@ -151,7 +151,9 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'checkou
                 {n.label}<Icon name="continue" />
               </Link>
             ))}
+            <Link href="/collectie/schalen-displays" className="flex items-center justify-between border-b border-line py-5 font-display text-[30px]">Schalen &amp; displays<Icon name="continue" /></Link>
             <Link href="/collectie" className="flex items-center justify-between border-b border-line py-5 font-display text-[30px]">Alle stukken<Icon name="continue" /></Link>
+            <Link href="/journal" className="flex items-center justify-between border-b border-line py-5 font-display text-[30px]">Journal<Icon name="continue" /></Link>
             <VisualizerNavLink variant="mobile" />
           </nav>
           <div className="wrap mt-auto flex flex-col gap-4 pb-10 text-[15px]">

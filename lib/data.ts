@@ -2,7 +2,7 @@ import 'server-only';
 import { supabasePublic } from './supabase/public';
 import { normalizeImageList, normalizeImageUrl } from './placeholder-images';
 import * as seed from './seed';
-import type { Category, CategorySlug, JournalBlock, JournalPost, Product } from './types';
+import type { Category, CategorySlug, JournalBlock, JournalPost, Product, SeasonSlug } from './types';
 
 /**
  * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
@@ -18,9 +18,20 @@ function normalizeCategory(category: Category): Category {
   };
 }
 
+const VALID_SEASONS = new Set<SeasonSlug>(['lente', 'zomer', 'herfst', 'winter', 'kerst']);
+
+function resolveSeason(product: Product): SeasonSlug | null {
+  if (product.season && VALID_SEASONS.has(product.season)) return product.season;
+  if (product.collection && VALID_SEASONS.has(product.collection as SeasonSlug)) {
+    return product.collection as SeasonSlug;
+  }
+  return null;
+}
+
 function normalizeProduct(product: Product): Product {
   return {
     ...product,
+    season: resolveSeason(product),
     images: normalizeImageList(product.images, product.slug),
   };
 }

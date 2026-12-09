@@ -1,4 +1,5 @@
-import type { Category, JournalPost, Product } from './types';
+import bloominggoodCatalog from './bloominggood-catalog.json';
+import type { Category, CategorySlug, ColorOption, JournalPost, MaterialType, Product, SeasonSlug, StemOption } from './types';
 
 /**
  * Startcatalogus. Wordt gebruikt zolang Supabase niet is gekoppeld,
@@ -6,10 +7,11 @@ import type { Category, JournalPost, Product } from './types';
  */
 
 export const categories: Category[] = [
-  { slug: 'zijden-bloemen', name: 'Zijden bloemen', tile: 'stripe', image_caption: 'categorie — zijden bloemen', image_url: null, sort: 1 },
-  { slug: 'botanicals', name: 'Botanicals', tile: 'a', image_caption: 'categorie — botanicals', image_url: null, sort: 2 },
-  { slug: 'vazen', name: 'Vazen', tile: 'b', image_caption: 'categorie — vazen', image_url: null, sort: 3 },
-  { slug: 'schalen-displays', name: 'Schalen & displays', tile: 'stripe', image_caption: 'categorie — schalen & displays', image_url: null, sort: 4 },
+  { slug: 'zijden-bloemen', name: 'Zijden bloemen', tile: 'stripe', image_caption: 'categorie — zijden bloemen', image_url: '/images/bloominggood/kunstboeket-ss10-1.webp', sort: 1 },
+  { slug: 'vazen', name: 'Vazen', tile: 'b', image_caption: 'categorie — vazen', image_url: '/images/bloominggood/vase-12-1.webp', sort: 2 },
+  { slug: 'seizoenscollectie', name: 'Seizoenscollectie', tile: 'a', image_caption: 'categorie — seizoenscollectie', image_url: '/images/bloominggood/luxe-kunst-kerstkrans-67-cm-k09-1.webp', sort: 3 },
+  { slug: 'botanicals', name: 'Botanicals', tile: 'a', image_caption: 'categorie — botanicals', image_url: '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png', sort: 4 },
+  { slug: 'schalen-displays', name: 'Schalen & displays', tile: 'stripe', image_caption: 'categorie — schalen & displays', image_url: '/images/schalen/terracotta-voetschaal-met-messing-voet.png', sort: 5 },
 ];
 
 const roseColors = [
@@ -39,7 +41,7 @@ const p = (x: Partial<Product> & Pick<Product, 'slug' | 'name' | 'category' | 'm
   ...x,
 });
 
-export const products: Product[] = [
+export const curatedProducts: Product[] = [
   p({
     slug: 'pivoine-sauvage', name: 'Pivoine Sauvage', category: 'zijden-bloemen', material_label: 'Zijde · 7 stelen', material_type: 'Zijde',
     price: 124000, height_cm: 62, badge: 'nieuw', edition_size: 120, stock: 14, collection: 'herfst-mmxxvi', featured: 100,
@@ -183,6 +185,101 @@ export const products: Product[] = [
     description: 'Ondiepe schaal uit één stuk travertin, met de natuurlijke poriën zichtbaar gelaten.',
     details: { materiaal: 'Travertin, ongevuld. Doorsnede 40 cm.', verzorging: 'Afnemen met een vochtige doek.' },
     image_caption: 'productfoto — schaal travertin',
+  }),
+];
+
+type SupplierCatalogItem = {
+  slug: string;
+  name: string;
+  category: CategorySlug;
+  season: SeasonSlug | null;
+  price: number;
+  height_cm: number;
+  material_label: string;
+  material_type: MaterialType;
+  description: string;
+  images: string[];
+  variants?: { title: string; price: number; sku?: string; available: boolean }[];
+  colors?: ColorOption[];
+  tags?: string[];
+  bestseller?: boolean;
+};
+
+function cleanCustomerText(text: string): string {
+  return text
+    .replace(/blooming\s*good/gi, 'Vera & Valeur')
+    .replace(/\bGood\s+Vase\.?\s*/gi, 'Vaas ')
+    .replace(/\bGood\s+Bag\b/gi, 'Atelier Tas')
+    .replace(/^Good\s+/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function mapSupplierProducts(items: SupplierCatalogItem[]): Product[] {
+  const categoryCounters: Record<string, number> = {};
+
+  return items.map((item) => {
+    const idx = categoryCounters[item.category] ?? 0;
+    categoryCounters[item.category] = idx + 1;
+
+    const cleanName = cleanCustomerText(item.name);
+    const cleanDescription = cleanCustomerText(item.description);
+    const meaningfulVariants: StemOption[] | null =
+      item.variants && item.variants.length > 1
+        ? item.variants.map((v) => ({
+            label: cleanCustomerText(v.title),
+            price: v.price,
+            available: v.available,
+          }))
+        : null;
+
+    // Gebalanceerde featured-score zodat homepage boeketten, vazen en seizoensstukken toont
+    let featured = 0;
+    if (item.bestseller) {
+      featured = 95 - idx;
+    } else if (idx < 3) {
+      featured = item.category === 'vazen' ? 88 - idx * 2 : item.category === 'seizoenscollectie' ? 86 - idx * 2 : 84 - idx * 2;
+    } else {
+      featured = Math.max(1, 30 - idx);
+    }
+
+    const isGlassOrCeramic = item.material_type === 'Glas' || item.material_type === 'Keramiek';
+
+    return p({
+      slug: item.slug,
+      name: cleanName,
+      category: item.category,
+      material_label: item.material_label,
+      material_type: item.material_type,
+      price: item.price,
+      height_cm: item.height_cm,
+      badge: item.season === 'kerst' || item.season === 'lente' ? 'nieuw' : null,
+      stock: 12,
+      description: cleanDescription,
+      details: {
+        materiaal: `${item.material_label}. Hoogte circa ${item.height_cm} cm.`,
+        verzorging: isGlassOrCeramic ? careGlass : care,
+      },
+      colors: item.colors ?? [],
+      stem_options: meaningfulVariants,
+      collection: item.season ?? null,
+      season: item.season ?? null,
+      featured,
+      image_caption: `productfoto — ${cleanName}`,
+      images: item.images,
+    });
+  });
+}
+
+const supplierProducts = mapSupplierProducts(bloominggoodCatalog as SupplierCatalogItem[]);
+const seenSlugs = new Set(curatedProducts.map((item) => item.slug));
+
+export const products: Product[] = [
+  ...curatedProducts,
+  ...supplierProducts.filter((item) => {
+    if (seenSlugs.has(item.slug)) return false;
+    seenSlugs.add(item.slug);
+    return true;
   }),
 ];
 

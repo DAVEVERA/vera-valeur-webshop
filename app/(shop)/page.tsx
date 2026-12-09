@@ -9,7 +9,10 @@ export const revalidate = 60;
 
 export default async function Home() {
   const [categories, counts, products] = await Promise.all([getCategories(), getCategoryCounts(), getProducts()]);
-  const autumn = products.filter((p) => p.collection === 'herfst-mmxxvi').slice(0, 4);
+  const seasonal = products
+    .filter((p) => p.category === 'seizoenscollectie' || p.collection === 'herfst-mmxxvi')
+    .slice(0, 4);
+  const featured = products.slice(0, 8);
 
   return (
     <>
@@ -41,26 +44,43 @@ export default async function Home() {
 
       {/* Assortiment */}
       <section className="wrap flex flex-col gap-10 pb-24 md:pb-28">
-        <div className="flex flex-col gap-3">
-          <div className="label text-muted">Ontdek</div>
-          <h2 className="h3">Het <i>assortiment</i></h2>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-3">
+            <div className="label text-muted">Ontdek · {counts.all ?? products.length} stukken</div>
+            <h2 className="h3">Het <i>assortiment</i></h2>
+          </div>
+          <Link href="/collectie" className="text-link">Alle stukken →</Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:gap-6 lg:grid-cols-5">
           {categories.map((c) => <CategoryCard key={c.slug} category={c} count={counts[c.slug] ?? 0} />)}
         </div>
       </section>
 
-      {/* Herfstcollectie */}
+      {/* Seizoenscollectie */}
       <section className="wrap flex flex-col gap-10 bg-surface py-20 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-3">
-            <div className="label text-accent">Gelimiteerde editie · 120 stuks</div>
-            <h2 className="h3">De <i>herfst</i>collectie</h2>
+            <div className="label text-accent">Seizoen · Lente, Herfst &amp; Kerst</div>
+            <h2 className="h3">De <i>seizoens</i>collectie</h2>
           </div>
-          <Link href="/collectie/herfst-mmxxvi" className="text-link">Alle stukken →</Link>
+          <Link href="/collectie/seizoenscollectie" className="text-link">Alle seizoensstukken →</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
-          {autumn.map((p) => <ProductCard key={p.slug} product={p} surface />)}
+          {seasonal.map((p) => <ProductCard key={p.slug} product={p} surface />)}
+        </div>
+      </section>
+
+      {/* Uitgelicht uit de volledige collectie */}
+      <section className="wrap flex flex-col gap-10 pt-24 md:pt-28">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-3">
+            <div className="label text-muted">Boeketten, vazen &amp; schalen</div>
+            <h2 className="h3">Uitgelichte <i>composities</i></h2>
+          </div>
+          <Link href="/collectie" className="text-link">Bekijk alle {counts.all ?? products.length} stukken →</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
+          {featured.map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
       </section>
 

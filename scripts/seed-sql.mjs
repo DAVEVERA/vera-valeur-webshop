@@ -2,11 +2,20 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
 
-const src = readFileSync(new URL('../lib/seed.ts', import.meta.url), 'utf8');
+const catalogJson = readFileSync(new URL('../lib/bloominggood-catalog.json', import.meta.url), 'utf8');
+const rawSrc = readFileSync(new URL('../lib/seed.ts', import.meta.url), 'utf8');
+const src = rawSrc.replace(
+  /import\s+bloominggoodCatalog\s+from\s+['"]\.\/bloominggood-catalog\.json['"];?/,
+  `const bloominggoodCatalog = ${catalogJson};`,
+);
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
 const mod = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
 const TEXT_ARRAYS = ['pairs_with', 'images', 'shop_slugs'];
+const EXCLUDED_COLS = {
+  products: new Set(['season']),
+};
+
 const str = (v) => `'${String(v).replace(/'/g, "''")}'`;
 const q = (v, col) => v === null || v === undefined ? 'null'
   : TEXT_ARRAYS.includes(col) ? (v.length ? `array[${v.map(str).join(',')}]::text[]` : `'{}'::text[]`)
@@ -15,7 +24,8 @@ const q = (v, col) => v === null || v === undefined ? 'null'
   : str(v);
 
 const rows = (table, list, conflict) => {
-  const cols = Object.keys(list[0]);
+  const excluded = EXCLUDED_COLS[table] ?? new Set();
+  const cols = Object.keys(list[0]).filter((c) => !excluded.has(c));
   const values = list.map((r) => `  (${cols.map((c) => q(r[c], c)).join(', ')})`).join(',\n');
   const upd = cols.filter((c) => c !== conflict).map((c) => `${c} = excluded.${c}`).join(', ');
   return `insert into public.${table} (${cols.join(', ')}) values\n${values}\non conflict (${conflict}) do update set ${upd};\n`;
@@ -28,4 +38,4 @@ const out = [
   rows('journal_posts', mod.journal, 'slug'),
 ].join('\n');
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), out);
-console.log('supabase/seed.sql geschreven:', mod.products.length, 'producten,', mod.journal.length, 'verhalen');
+console.log('supabase/seed.sql geschreven:', mod.products.length, 'producten,', mod.categories.length, 'categorieën,', mod.journal.length, 'verhalen');
