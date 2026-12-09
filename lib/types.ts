@@ -44,6 +44,10 @@ export type Product = {
   featured: number;
   image_caption: string;
   images: string[];
+  hover_image?: string | null;
+  hover_label?: string | null;
+  hover_vase_slug?: string | null;
+  hover_vase_name?: string | null;
   craft_title: string | null;
   craft_body: string | null;
 };

@@ -1,8 +1,20 @@
 import 'server-only';
 import { supabasePublic } from './supabase/public';
 import { normalizeImageList, normalizeImageUrl } from './placeholder-images';
+import catalogHoverPairs from './catalog-hover-pairs.json';
 import * as seed from './seed';
 import type { Category, CategorySlug, JournalBlock, JournalPost, Product, SeasonSlug } from './types';
+
+type CatalogHoverPair = {
+  category: string;
+  primary: string;
+  hover: string;
+  hover_label?: string;
+  hover_vase_slug?: string;
+  hover_vase_name?: string;
+};
+
+const hoverPairsMap = catalogHoverPairs as Record<string, CatalogHoverPair>;
 
 /**
  * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
@@ -37,10 +49,26 @@ function resolveSeason(product: Product): SeasonSlug | null {
 }
 
 function normalizeProduct(product: Product): Product {
+  const normalizedImages = normalizeImageList(product.images, product.slug);
+  const pair = hoverPairsMap[product.slug];
+
+  if (!pair) {
+    return {
+      ...product,
+      season: resolveSeason(product),
+      images: normalizedImages,
+    };
+  }
+
+  const extras = normalizedImages.filter((img) => img !== pair.primary && img !== pair.hover);
   return {
     ...product,
     season: resolveSeason(product),
-    images: normalizeImageList(product.images, product.slug),
+    images: [pair.primary, pair.hover, ...extras],
+    hover_image: pair.hover,
+    hover_label: pair.hover_label ?? null,
+    hover_vase_slug: pair.hover_vase_slug ?? null,
+    hover_vase_name: pair.hover_vase_name ?? null,
   };
 }
 

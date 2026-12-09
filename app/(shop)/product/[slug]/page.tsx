@@ -78,6 +78,15 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <h1 className="font-display text-[clamp(44px,4.45vw,64px)] leading-none tracking-[-.01em]">
               {first} {rest.length > 0 && <i>{rest.join(' ')}</i>}
             </h1>
+            {product.category === 'zijden-bloemen' && product.hover_vase_slug && product.hover_vase_name && (
+              <Link
+                href={`/product/${product.hover_vase_slug}`}
+                className="mt-1 inline-flex min-h-[40px] w-fit items-center gap-2 border border-line bg-surface px-3.5 py-2 text-[13px] text-fg2 transition-colors hover:border-outline hover:text-fg"
+              >
+                <span className="text-muted">Getoond in catalogusvaas:</span>
+                <span className="font-medium text-fg">{product.hover_vase_name} →</span>
+              </Link>
+            )}
           </div>
           <ProductBuy product={product} vases={vases} />
           <VisualizerProductCta slug={product.slug} />

@@ -3,17 +3,23 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
 
 const catalogJson = readFileSync(new URL('../lib/bloominggood-catalog.json', import.meta.url), 'utf8');
+const hoverPairsJson = readFileSync(new URL('../lib/catalog-hover-pairs.json', import.meta.url), 'utf8');
 const rawSrc = readFileSync(new URL('../lib/seed.ts', import.meta.url), 'utf8');
-const src = rawSrc.replace(
-  /import\s+bloominggoodCatalog\s+from\s+['"]\.\/bloominggood-catalog\.json['"];?/,
-  `const bloominggoodCatalog = ${catalogJson};`,
-);
+const src = rawSrc
+  .replace(
+    /import\s+bloominggoodCatalog\s+from\s+['"]\.\/bloominggood-catalog\.json['"];?/,
+    `const bloominggoodCatalog = ${catalogJson};`,
+  )
+  .replace(
+    /import\s+catalogHoverPairs\s+from\s+['"]\.\/catalog-hover-pairs\.json['"];?/,
+    `const catalogHoverPairs = ${hoverPairsJson};`,
+  );
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
 const mod = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
 const TEXT_ARRAYS = ['pairs_with', 'images', 'shop_slugs'];
 const EXCLUDED_COLS = {
-  products: new Set(['season']),
+  products: new Set(['season', 'hover_image', 'hover_label', 'hover_vase_slug', 'hover_vase_name']),
 };
 
 const str = (v) => `'${String(v).replace(/'/g, "''")}'`;

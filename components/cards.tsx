@@ -1,7 +1,11 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
 import { euro } from '@/lib/format';
 import { placeholderIndexForKey } from '@/lib/placeholder-images';
 import type { Category, JournalPost, Product } from '@/lib/types';
+import { Icon } from './Icon';
 import { ImageBox } from './ImageBox';
 import { Rich } from './Rich';
 import { QuickAdd, WishButton } from './ProductCardActions';
@@ -13,15 +17,41 @@ export function ProductBadge({ product, className = '' }: { product: Product; cl
   return null;
 }
 
-/** Productkaart (5e-02): passe-partout, hover met CTA en verlanglijst. */
+function getHoverLabels(product: Product): { desktopPill: string; mobileToggle: string } {
+  if (product.category === 'vazen') {
+    const label = product.hover_label || 'Met boeket';
+    return { desktopPill: label, mobileToggle: label };
+  }
+  if (product.category === 'zijden-bloemen') {
+    const desktopPill = product.hover_vase_name
+      ? `In ${product.hover_vase_name}`
+      : product.hover_label || 'In catalogusvaas';
+    return { desktopPill, mobileToggle: product.hover_label || 'In vaas' };
+  }
+  if (product.category === 'schalen-displays') {
+    const label = product.hover_label || 'Gestyled';
+    return { desktopPill: label, mobileToggle: label };
+  }
+  const fallback = product.hover_label || 'Gestyled';
+  return { desktopPill: fallback, mobileToggle: fallback };
+}
+
+/** Productkaart (5e-02): passe-partout, 500ms hover cross-fade + mobiele toggle, CTA en verlanglijst. */
 export function ProductCard({ product, surface = false, interactive = true, priority = false }: { product: Product; surface?: boolean; interactive?: boolean; priority?: boolean }) {
   const soldOut = product.stock <= 0;
+  const [showStyled, setShowStyled] = useState(false);
+
+  const primarySrc = product.images[0] ?? null;
+  const candidateHover = product.hover_image || product.images[1] || null;
+  const hoverSrc = candidateHover && candidateHover !== primarySrc ? candidateHover : null;
+  const { desktopPill, mobileToggle } = getHoverLabels(product);
+
   return (
     <article className={`group relative flex flex-col gap-4 ${soldOut ? 'opacity-60' : ''}`}>
       <div className="relative aspect-[4/5] border border-frame p-[14px] transition-colors group-hover:border-outline group-hover:bg-surface flex flex-col">
-        <Link href={`/product/${product.slug}`} className="relative flex-1" aria-label={product.name}>
+        <Link href={`/product/${product.slug}`} className="relative flex-1 overflow-hidden" aria-label={product.name}>
           <ImageBox
-            src={product.images[0]}
+            src={primarySrc}
             alt={product.name}
             caption={product.image_caption}
             variant={surface ? 'surface' : 'default'}
@@ -30,10 +60,58 @@ export function ProductCard({ product, surface = false, interactive = true, prio
             priority={priority}
             placeholderIndex={placeholderIndexForKey(product.slug)}
           />
+          {hoverSrc && (
+            <>
+              <ImageBox
+                src={hoverSrc}
+                alt={`${product.name} — ${desktopPill.toLowerCase()}`}
+                caption={product.image_caption}
+                variant={surface ? 'surface' : 'default'}
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out ${
+                  showStyled
+                    ? 'opacity-100'
+                    : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
+                }`}
+                sizes="(max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"
+                placeholderIndex={placeholderIndexForKey(product.slug)}
+              />
+              <span
+                className={`pointer-events-none absolute bottom-3 left-3 z-10 max-w-[calc(100%-24px)] truncate border border-line/90 bg-surface/95 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[.12em] text-fg transition-opacity duration-300 ${
+                  showStyled
+                    ? 'opacity-100'
+                    : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
+                }`}
+              >
+                {desktopPill}
+              </span>
+            </>
+          )}
         </Link>
+
+        {hoverSrc && (
+          <button
+            type="button"
+            aria-pressed={showStyled}
+            aria-label={showStyled ? `Toon solo foto van ${product.name}` : `Toon ${mobileToggle.toLowerCase()} van ${product.name}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowStyled((prev) => !prev);
+            }}
+            className={`absolute bottom-5 right-5 z-20 inline-flex h-[38px] items-center gap-1.5 border px-2.5 text-[10px] font-medium uppercase tracking-[.11em] shadow-sm transition-colors lg:hidden ${
+              showStyled
+                ? 'border-outline bg-[var(--btn-bg)] text-[var(--btn-fg)]'
+                : 'border-outline/70 bg-surface/95 text-fg'
+            }`}
+          >
+            <Icon name="eye" size={14} />
+            <span>{showStyled ? 'Solo' : mobileToggle}</span>
+          </button>
+        )}
+
         {interactive && !soldOut && <QuickAdd product={product} />}
-        <ProductBadge product={product} className="absolute left-6 top-6" />
-        {interactive && <WishButton slug={product.slug} className="absolute right-6 top-[22px]" />}
+        <ProductBadge product={product} className="absolute left-6 top-6 z-10" />
+        {interactive && <WishButton slug={product.slug} className="absolute right-6 top-[22px] z-10" />}
       </div>
       <div className="flex flex-col gap-[6px]">
         <div className="label text-muted">{product.material_label}</div>

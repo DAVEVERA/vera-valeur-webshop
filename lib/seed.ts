@@ -1,4 +1,5 @@
 import bloominggoodCatalog from './bloominggood-catalog.json';
+import catalogHoverPairs from './catalog-hover-pairs.json';
 import type { Category, CategorySlug, ColorOption, JournalPost, MaterialType, Product, SeasonSlug, StemOption } from './types';
 
 /**
@@ -271,6 +272,31 @@ function mapSupplierProducts(items: SupplierCatalogItem[]): Product[] {
   });
 }
 
+type CatalogHoverPair = {
+  category: string;
+  primary: string;
+  hover: string;
+  hover_label?: string;
+  hover_vase_slug?: string;
+  hover_vase_name?: string;
+};
+
+const hoverPairsMap = catalogHoverPairs as Record<string, CatalogHoverPair>;
+
+function applyHoverPair(product: Product): Product {
+  const pair = hoverPairsMap[product.slug];
+  if (!pair) return product;
+  const extras = (product.images ?? []).filter((img) => img && img !== pair.primary && img !== pair.hover);
+  return {
+    ...product,
+    images: [pair.primary, pair.hover, ...extras],
+    hover_image: pair.hover,
+    hover_label: pair.hover_label ?? null,
+    hover_vase_slug: pair.hover_vase_slug ?? null,
+    hover_vase_name: pair.hover_vase_name ?? null,
+  };
+}
+
 const supplierProducts = mapSupplierProducts(bloominggoodCatalog as SupplierCatalogItem[]);
 const seenSlugs = new Set(curatedProducts.map((item) => item.slug));
 
@@ -281,7 +307,7 @@ export const products: Product[] = [
     seenSlugs.add(item.slug);
     return true;
   }),
-];
+].map(applyHoverPair);
 
 export const journal: JournalPost[] = [
   {
