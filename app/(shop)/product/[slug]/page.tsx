@@ -70,6 +70,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           images={product.images}
           caption={product.image_caption}
           name={product.name}
+          productSlug={product.slug}
           badge={edition ? <span className="tag tag-new">{edition}</span> : <ProductBadge product={product} />}
         />
         <div className="flex flex-col gap-8 md:sticky md:top-24">

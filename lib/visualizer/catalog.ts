@@ -1,3 +1,6 @@
+import { products as shopProducts } from '../seed';
+import { placeholderImageForKey } from '../placeholder-images';
+import type { Product } from '../types';
 import type {
   VisualizerCategory,
   VisualizerCategoryMeta,
@@ -431,21 +434,94 @@ export const VISUALIZER_PRODUCTS: VisualizerProduct[] = [
   },
 ];
 
+function mapShopCategory(category: Product['category']): VisualizerCategory {
+  if (category === 'vazen') return 'vazen';
+  if (category === 'schalen-displays') return 'schalen';
+  return 'boeketten';
+}
+
+function shopProductToVisualizerProduct(item: Product): VisualizerProduct {
+  const category = mapShopCategory(item.category);
+  const heightCm = item.height_cm || (category === 'vazen' ? 32 : category === 'schalen' ? 12 : 54);
+  const widthCm =
+    category === 'vazen'
+      ? Math.max(12, Math.round(heightCm * 0.45))
+      : category === 'schalen'
+        ? 28
+        : Math.max(24, Math.round(heightCm * 0.72));
+  const priceEur = Math.round(item.price / 100);
+  const imageUrl = item.images[0] || item.hover_image || placeholderImageForKey(item.slug);
+  const primaryColor = item.colors?.[0];
+
+  const variant: VisualizerVariant = {
+    sku: item.slug,
+    name: primaryColor?.name || item.material_label || 'Standaard',
+    colorHex: primaryColor?.hex || '#D8C8B4',
+    imageUrl,
+    webshopSlug: item.slug,
+    referenceImageStatus: 'ready',
+    referenceCount: Math.max(1, item.images.length),
+    priceEur,
+    height_cm: heightCm,
+    width_cm: widthCm,
+  };
+
+  return {
+    sku: item.slug,
+    name: item.name,
+    category,
+    description: item.description,
+    height_cm: heightCm,
+    width_cm: widthCm,
+    priceEur,
+    webshopSlug: item.slug,
+    imageUrl,
+    referenceImageStatus: 'ready',
+    variants: [variant],
+  };
+}
+
+export const SHOP_VISUALIZER_PRODUCTS: VisualizerProduct[] = shopProducts.map(
+  shopProductToVisualizerProduct,
+);
+
+export const ALL_VISUALIZER_PRODUCTS: VisualizerProduct[] = [
+  ...VISUALIZER_PRODUCTS,
+  ...SHOP_VISUALIZER_PRODUCTS,
+];
+
 export function getVisualizerProductsByCategory(category: VisualizerCategory): VisualizerProduct[] {
   return VISUALIZER_PRODUCTS.filter((p) => p.category === category);
 }
 
 export function getVisualizerProduct(sku: string): VisualizerProduct | undefined {
-  return VISUALIZER_PRODUCTS.find(
-    (p) => p.sku === sku || p.variants.some((v) => v.sku === sku),
+  const norm = sku.trim().toLowerCase();
+  return (
+    VISUALIZER_PRODUCTS.find(
+      (p) =>
+        p.sku.toLowerCase() === norm ||
+        p.variants.some((v) => v.sku.toLowerCase() === norm),
+    ) ??
+    SHOP_VISUALIZER_PRODUCTS.find(
+      (p) =>
+        p.sku.toLowerCase() === norm ||
+        p.webshopSlug.toLowerCase() === norm,
+    )
   );
 }
 
 export function getVisualizerVariant(
   variantSku: string,
 ): { product: VisualizerProduct; variant: VisualizerVariant } | undefined {
+  const norm = variantSku.trim().toLowerCase();
   for (const product of VISUALIZER_PRODUCTS) {
-    const variant = product.variants.find((v) => v.sku === variantSku);
+    const variant = product.variants.find((v) => v.sku.toLowerCase() === norm);
+    if (variant) {
+      return { product, variant };
+    }
+  }
+  for (const product of SHOP_VISUALIZER_PRODUCTS) {
+    const variant = product.variants.find((v) => v.sku.toLowerCase() === norm);
     if (variant) {
       return { product, variant };
     }
@@ -454,8 +530,21 @@ export function getVisualizerVariant(
 }
 
 export function findVisualizerProductByWebshopSlug(slug: string): VisualizerProduct | undefined {
-  return VISUALIZER_PRODUCTS.find(
-    (p) => p.webshopSlug === slug || p.variants.some((v) => v.webshopSlug === slug),
+  const norm = slug.trim().toLowerCase();
+  return (
+    VISUALIZER_PRODUCTS.find(
+      (p) =>
+        p.webshopSlug.toLowerCase() === norm ||
+        p.sku.toLowerCase() === norm ||
+        p.variants.some(
+          (v) => v.webshopSlug.toLowerCase() === norm || v.sku.toLowerCase() === norm,
+        ),
+    ) ??
+    SHOP_VISUALIZER_PRODUCTS.find(
+      (p) =>
+        p.webshopSlug.toLowerCase() === norm ||
+        p.sku.toLowerCase() === norm,
+    )
   );
 }
 

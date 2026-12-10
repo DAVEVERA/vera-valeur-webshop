@@ -10,25 +10,50 @@ type StatusSnapshot = {
   monthly_limit?: number;
 };
 
-let statusPromise: Promise<StatusSnapshot | null> | null = null;
+let cachedExplicitStatus: StatusSnapshot | null = null;
+let inflightPromise: Promise<StatusSnapshot | null> | null = null;
 
 export function fetchVisualizerStatus(): Promise<StatusSnapshot | null> {
-  if (!statusPromise) {
-    statusPromise = fetch('/api/visualizer/status', { cache: 'no-store' })
-      .then((res) => (res.ok ? (res.json() as Promise<StatusSnapshot>) : null))
-      .catch(() => null);
+  if (cachedExplicitStatus) {
+    return Promise.resolve(cachedExplicitStatus);
   }
-  return statusPromise;
+  if (!inflightPromise) {
+    inflightPromise = fetch('/api/visualizer/status', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data = (await res.json()) as StatusSnapshot;
+        if (typeof data?.enabled === 'boolean') {
+          cachedExplicitStatus = data;
+          return data;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        inflightPromise = null;
+      });
+  }
+  return inflightPromise;
 }
 
-export function useVisualizerEnabled(): boolean | null {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
+/**
+ * Optimistisch `true` op eerste render zodat navigatie en banners altijd direct zichtbaar zijn.
+ * Verbergt uitsluitend wanneer /api/visualizer/status expliciet HTTP 200 + { enabled: false } geeft.
+ */
+export function useVisualizerEnabled(): boolean {
+  const [enabled, setEnabled] = useState<boolean>(() =>
+    cachedExplicitStatus ? cachedExplicitStatus.enabled : true,
+  );
 
   useEffect(() => {
     let active = true;
     fetchVisualizerStatus().then((data) => {
-      if (!active) return;
-      setEnabled(Boolean(data?.enabled));
+      if (!active || !data) return;
+      if (data.enabled === false) {
+        setEnabled(false);
+      } else if (data.enabled === true) {
+        setEnabled(true);
+      }
     });
     return () => {
       active = false;
@@ -39,12 +64,45 @@ export function useVisualizerEnabled(): boolean | null {
 }
 
 /**
+ * Compacte luxe banner in de rechterbovenhoek van elke productafbeelding ("Bekijk in jouw ruimte").
+ */
+export function VisualizerImageBanner({
+  slug,
+  size = 'card',
+  className = '',
+}: {
+  slug: string;
+  size?: 'card' | 'gallery';
+  className?: string;
+}) {
+  const enabled = useVisualizerEnabled();
+  if (!enabled) return null;
+
+  const sizeClasses =
+    size === 'gallery'
+      ? 'gap-2 px-3 py-1.5 text-[11px] tracking-[.14em]'
+      : 'gap-1 px-2 py-1 text-[9px] tracking-[.09em] sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-[10px] sm:tracking-[.12em]';
+
+  return (
+    <Link
+      href={`/visualizer?product=${encodeURIComponent(slug)}`}
+      onClick={(e) => e.stopPropagation()}
+      className={`inline-flex items-center whitespace-nowrap border border-line/80 bg-surface/95 font-medium uppercase text-fg shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--btn-bg)] hover:bg-[var(--btn-bg)] hover:text-[var(--btn-fg)] ${sizeClasses} ${className}`}
+      aria-label="Bekijk in jouw ruimte"
+    >
+      <Icon name="eye" size={size === 'gallery' ? 14 : 12} />
+      <span>Bekijk in jouw ruimte</span>
+    </Link>
+  );
+}
+
+/**
  * Product-pagina CTA ("Bekijk in jouw interieur").
  * Verbergt zichzelf automatisch wanneer de maandlimiet (160 renders) is bereikt.
  */
 export function VisualizerProductCta({ slug }: { slug: string }) {
   const enabled = useVisualizerEnabled();
-  if (enabled !== true) return null;
+  if (!enabled) return null;
 
   return (
     <div className="border border-line bg-surface p-5">
@@ -60,7 +118,7 @@ export function VisualizerProductCta({ slug }: { slug: string }) {
           className="btn btn-secondary btn-md shrink-0"
         >
           <Icon name="eye" size={18} />
-          <span>Bekijk in jouw interieur</span>
+          <span>Bekijk in jouw ruimte</span>
         </Link>
       </div>
     </div>
@@ -81,7 +139,7 @@ export function VisualizerNavLink({
   tabIndex?: number;
 }) {
   const enabled = useVisualizerEnabled();
-  if (enabled !== true) return null;
+  if (!enabled) return null;
 
   if (variant === 'mobile') {
     return (

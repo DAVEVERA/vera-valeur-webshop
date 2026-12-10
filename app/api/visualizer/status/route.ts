@@ -33,37 +33,52 @@ export async function GET(req: Request) {
     });
 
     if (!upstream.ok) {
+      // Transient Cloud Run error/cold-start: do NOT falsely report enabled: false
       const fallback: VisualizerStatusResponse = {
-        enabled: false,
+        enabled: true,
         monthly_count: 0,
         monthly_limit: VISUALIZER_LIMITS.MONTHLY_CAP,
       };
-      return attachVisitorCookie(NextResponse.json(fallback, { status: 503 }), visitorId, isNew);
+      return attachVisitorCookie(
+        NextResponse.json(fallback, {
+          status: 503,
+          headers: { 'Cache-Control': 'no-store, max-age=0' },
+        }),
+        visitorId,
+        isNew,
+      );
     }
 
     const data = (await upstream.json()) as VisualizerStatusResponse;
     return attachVisitorCookie(
-      NextResponse.json({
-        enabled: Boolean(data.enabled),
-        monthly_count: Number(data.monthly_count ?? 0),
-        monthly_limit: Number(data.monthly_limit ?? VISUALIZER_LIMITS.MONTHLY_CAP),
-        remaining_today: data.remaining_today,
-        requires_email_next: data.requires_email_next,
-        demo_mode: false,
-      }),
+      NextResponse.json(
+        {
+          enabled: data.enabled !== false,
+          monthly_count: Number(data.monthly_count ?? 0),
+          monthly_limit: Number(data.monthly_limit ?? VISUALIZER_LIMITS.MONTHLY_CAP),
+          remaining_today: data.remaining_today,
+          requires_email_next: data.requires_email_next,
+          demo_mode: false,
+        },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } },
+      ),
       visitorId,
       isNew,
     );
   } catch (err) {
     console.error('[visualizer/status] upstream error:', err);
+    // Transient timeout/network error: never falsely disable the visualizer widget
     return attachVisitorCookie(
       NextResponse.json(
         {
-          enabled: false,
+          enabled: true,
           monthly_count: 0,
           monthly_limit: VISUALIZER_LIMITS.MONTHLY_CAP,
         } satisfies VisualizerStatusResponse,
-        { status: 503 },
+        {
+          status: 503,
+          headers: { 'Cache-Control': 'no-store, max-age=0' },
+        },
       ),
       visitorId,
       isNew,

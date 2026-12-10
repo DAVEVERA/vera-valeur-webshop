@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import { placeholderSequence } from '@/lib/placeholder-images';
 import { Icon } from './Icon';
 import { ImageBox } from './ImageBox';
+import { VisualizerImageBanner } from './visualizer/VisualizerCta';
 
-export function Gallery({ images, caption, name, badge }: { images: string[]; caption: string; name: string; badge?: React.ReactNode }) {
+export function Gallery({ images, caption, name, badge, productSlug }: { images: string[]; caption: string; name: string; badge?: React.ReactNode; productSlug?: string }) {
   const validImages = images.map((src) => src.trim()).filter((src) => Boolean(src) && !src.startsWith('/src/'));
   const slides = (validImages.length ? validImages : placeholderSequence(name, 4)).map((src) => ({ src, label: '' }));
   const [i, setI] = useState(0);
@@ -37,7 +38,12 @@ export function Gallery({ images, caption, name, badge }: { images: string[]; ca
       </div>
       <div className="frame-lg relative order-1 aspect-[4/5] md:order-2">
         <ImageBox src={cur.src} alt={name} caption={caption} className="flex-1 !p-[18px] !pr-20 !text-[12px]" priority sizes="(max-width: 899px) 100vw, 50vw" />
-        {badge && <div className="absolute left-9 top-9">{badge}</div>}
+        {badge && <div className="absolute left-9 top-9 z-10">{badge}</div>}
+        {productSlug && (
+          <div className="absolute right-9 top-9 z-10">
+            <VisualizerImageBanner slug={productSlug} size="gallery" />
+          </div>
+        )}
         <button type="button" onClick={() => setZoom(true)} aria-label="Inzoomen" className="absolute bottom-9 right-9 flex h-11 w-11 items-center justify-center bg-bg hover:text-accent">
           <Icon name="zoom" />
         </button>

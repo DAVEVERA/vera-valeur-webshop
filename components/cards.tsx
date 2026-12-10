@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { ImageBox } from './ImageBox';
 import { Rich } from './Rich';
 import { QuickAdd, WishButton } from './ProductCardActions';
+import { VisualizerImageBanner } from './visualizer/VisualizerCta';
 
 export function ProductBadge({ product, className = '' }: { product: Product; className?: string }) {
   if (product.stock <= 0) return <span className={`tag tag-soldout ${className}`}>Uitverkocht</span>;
@@ -110,11 +111,16 @@ export function ProductCard({ product, surface = false, interactive = true, prio
         )}
 
         {interactive && !soldOut && <QuickAdd product={product} />}
-        <ProductBadge product={product} className="absolute left-6 top-6 z-10" />
-        {interactive && <WishButton slug={product.slug} className="absolute right-6 top-[22px] z-10" />}
+        <ProductBadge product={product} className="absolute left-5 top-5 z-10 sm:left-6 sm:top-6" />
+        <div className="absolute right-5 top-5 z-20 sm:right-6 sm:top-6">
+          <VisualizerImageBanner slug={product.slug} size="card" />
+        </div>
       </div>
       <div className="flex flex-col gap-[6px]">
-        <div className="label text-muted">{product.material_label}</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="label truncate text-muted">{product.material_label}</div>
+          {interactive && <WishButton slug={product.slug} className="shrink-0" />}
+        </div>
         <h3 className="product-name"><Link href={`/product/${product.slug}`} className="hover:text-accent">{product.name}</Link></h3>
         <div className="flex items-center justify-between">
           <span className="text-[15px] price">{soldOut ? 'Binnenkort weer' : euro(product.price)}</span>
