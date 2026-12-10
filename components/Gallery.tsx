@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { mediaUrlOrEmpty } from '@/lib/media';
 import { placeholderSequence } from '@/lib/placeholder-images';
 import { Icon } from './Icon';
 import { ImageBox } from './ImageBox';
@@ -9,7 +10,7 @@ import { VisualizerImageBanner } from './visualizer/VisualizerCta';
 
 export function Gallery({ images, caption, name, badge, productSlug }: { images: string[]; caption: string; name: string; badge?: React.ReactNode; productSlug?: string }) {
   const validImages = images.map((src) => src.trim()).filter((src) => Boolean(src) && !src.startsWith('/src/'));
-  const slides = (validImages.length ? validImages : placeholderSequence(name, 4)).map((src) => ({ src, label: '' }));
+  const slides = (validImages.length ? validImages : placeholderSequence(name, 4)).map((src) => ({ src: mediaUrlOrEmpty(src), label: '' }));
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
 

@@ -1,4 +1,5 @@
 import imagePathAliases from './image-path-aliases.json';
+import { mediaUrl } from './media';
 
 /**
  * Gecureerde beeldset uit public/images/bloemstukken (exacte bestandsnamen,
@@ -66,7 +67,7 @@ const curatedIndexes: Record<string, number> = {
 
 export function placeholderImage(index: number) {
   const normalized = ((index % placeholderImages.length) + placeholderImages.length) % placeholderImages.length;
-  return placeholderImages[normalized];
+  return mediaUrl(placeholderImages[normalized]) as string;
 }
 
 export function placeholderIndexForKey(key: string) {
@@ -103,16 +104,17 @@ export function normalizeImageUrl(url: string | null | undefined, fallbackKey?: 
 
   if (trimmed.toLowerCase().startsWith('/src/')) {
     const filename = trimmed.slice(5).toLowerCase();
-    return legacySrcMap[filename] ?? (fallbackKey ? placeholderImageForKey(fallbackKey) : placeholderImages[0]);
+    const mapped = legacySrcMap[filename] ?? (fallbackKey ? placeholderImageForKey(fallbackKey) : placeholderImages[0]);
+    return mediaUrl(mapped);
   }
 
   const match = trimmed.match(/^([^?#]+)(.*)$/);
   const pathname = match?.[1] ?? trimmed;
   const suffix = match?.[2] ?? '';
   const aliasedPath = imagePathAliasMap[pathname];
-  if (aliasedPath) return `${aliasedPath}${suffix}`;
+  if (aliasedPath) return `${mediaUrl(aliasedPath)}${suffix}`;
 
-  return trimmed;
+  return mediaUrl(trimmed);
 }
 
 export function normalizeImageList(urls: readonly string[] | null | undefined, fallbackKey?: string): string[] {

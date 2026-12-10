@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { mediaUrlOrEmpty } from '@/lib/media';
 import { euro } from '@/lib/format';
 import {
   VISUALIZER_CATEGORIES,
@@ -85,7 +86,7 @@ export function ProductCatalogPicker({
                   aria-label={`Selecteer ${product.name}`}
                 >
                   <Image
-                    src={activeVar.imageUrl || product.imageUrl}
+                    src={mediaUrlOrEmpty(activeVar.imageUrl || product.imageUrl)}
                     alt={`${product.name} — ${activeVar.name}`}
                     fill
                     sizes="(max-width: 639px) 96px, 112px"

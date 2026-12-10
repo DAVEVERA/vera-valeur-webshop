@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { mediaUrlOrEmpty } from '@/lib/media';
 import { useEffect, useRef, useState } from 'react';
 import { LOADER_SLIDES, type LoaderSlide } from '@/lib/visualizer/loader-slides';
 
@@ -95,7 +96,7 @@ export function SlidingLoader({
               aria-hidden={idx !== active}
             >
               <Image
-                src={slide.imageUrl}
+                src={mediaUrlOrEmpty(slide.imageUrl)}
                 alt={slide.title}
                 fill
                 sizes="(max-width: 899px) 100vw, 720px"

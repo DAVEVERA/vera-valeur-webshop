@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabasePublic } from './supabase/public';
+import { isMediaUrl, mediaUrlList, mediaUrlOrEmpty } from './media';
 import { normalizeImageList, normalizeImageUrl, placeholderImageForKey, placeholderImages } from './placeholder-images';
 import catalogHoverPairs from './catalog-hover-pairs.json';
 import * as seed from './seed';
@@ -31,11 +32,11 @@ const seedProductBySlug = new Map(seed.products.map((p) => [p.slug, p]));
 const seedJournalBySlug = new Map(seed.journal.map((j) => [j.slug, j]));
 
 /**
- * Alle geverifieerde lokale afbeeldingspaden die gegarandeerd in `public/` staan.
- * Voorkomt dat verouderde lokale paden uit een bestaande Supabase-database 400/404 geven
- * op `/_next/image` (werkt ook in Vercel serverless zonder filesystem-toegang tot `public/`).
+ * Alle geverifieerde beeldpaden die daadwerkelijk in de media-bucket staan.
+ * Voorkomt dat verouderde paden uit een bestaande Supabase-database een 404
+ * opleveren: die vallen terug op een placeholder.
  */
-const VALID_LOCAL_IMAGES = new Set<string>([
+const VALID_IMAGE_SOURCES = new Set<string>([
   ...placeholderImages,
   ...seed.categories.map((c) => c.image_url).filter((u): u is string => Boolean(u)),
   ...seed.products.flatMap((p) => p.images),
@@ -43,10 +44,16 @@ const VALID_LOCAL_IMAGES = new Set<string>([
   ...seed.journal.map((j) => j.cover_url).filter((u): u is string => Boolean(u)),
 ]);
 
+/** Dezelfde set, omgezet naar de publieke bucket-URL's. */
+const VALID_MEDIA_URLS = new Set<string>(
+  [...VALID_IMAGE_SOURCES].map((src) => mediaUrlOrEmpty(src)).filter(Boolean),
+);
+
 function isUsableImageUrl(url: string | null | undefined): url is string {
   if (!url) return false;
+  if (isMediaUrl(url)) return VALID_MEDIA_URLS.has(url);
   if (/^https?:\/\//i.test(url) || url.startsWith('data:')) return true;
-  return VALID_LOCAL_IMAGES.has(url);
+  return VALID_IMAGE_SOURCES.has(url);
 }
 
 function normalizeCategory(category: Category): Category {
@@ -75,7 +82,7 @@ function resolveSeason(product: Product): SeasonSlug | null {
 
 function normalizeProduct(product: Product): Product {
   const normalizedImages = normalizeImageList(product.images, product.slug).filter(isUsableImageUrl);
-  const seedFallbackImages = (seedProductBySlug.get(product.slug)?.images ?? []).filter(isUsableImageUrl);
+  const seedFallbackImages = mediaUrlList(seedProductBySlug.get(product.slug)?.images ?? []).filter(isUsableImageUrl);
   const baseImages = normalizedImages.length > 0 ? normalizedImages : seedFallbackImages;
   const pair = hoverPairsMap[product.slug];
 
@@ -87,12 +94,14 @@ function normalizeProduct(product: Product): Product {
     };
   }
 
-  const extras = baseImages.filter((img) => img !== pair.primary && img !== pair.hover);
+  const pairPrimary = mediaUrlOrEmpty(pair.primary);
+  const pairHover = mediaUrlOrEmpty(pair.hover);
+  const extras = baseImages.filter((img) => img !== pairPrimary && img !== pairHover);
   return {
     ...product,
     season: resolveSeason(product),
-    images: [pair.primary, pair.hover, ...extras],
-    hover_image: pair.hover,
+    images: [pairPrimary, pairHover, ...extras],
+    hover_image: pairHover,
     hover_label: pair.hover_label ?? null,
     hover_vase_slug: pair.hover_vase_slug ?? null,
     hover_vase_name: pair.hover_vase_name ?? null,

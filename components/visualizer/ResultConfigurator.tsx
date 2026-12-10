@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { mediaUrlOrEmpty } from '@/lib/media';
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { euro } from '@/lib/format';
@@ -457,7 +458,7 @@ export function ResultConfigurator({
                   <div className="flex items-start gap-3">
                     <div className="ph relative aspect-[4/5] w-20 shrink-0 overflow-hidden">
                       <Image
-                        src={selectedVar.imageUrl || product.imageUrl}
+                        src={mediaUrlOrEmpty(selectedVar.imageUrl || product.imageUrl)}
                         alt={`${product.name} — ${selectedVar.name}`}
                         fill
                         sizes="80px"

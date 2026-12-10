@@ -1,8 +1,7 @@
 import 'server-only';
 
 import crypto from 'crypto';
-import fs from 'fs/promises';
-import path from 'path';
+import { mediaUrl } from '../media';
 import { getVisualizerProduct, getVisualizerVariant } from './catalog';
 import {
   JOB_STATUS_LABELS,
@@ -668,14 +667,18 @@ export async function demoRenderResultSvg(jobId: string): Promise<string | null>
   const productMatch = primarySku ? getVisualizerProduct(primarySku) : undefined;
   const imageRelPath = variantMatch?.variant.imageUrl ?? productMatch?.imageUrl ?? null;
 
+  // Productbeelden staan in de media-bucket (zie lib/media.ts), niet meer in
+  // public/. We halen het beeld daar op en zetten het als data-URI in de SVG.
   let productDataUri = '';
-  if (imageRelPath) {
+  const productImageUrl = mediaUrl(imageRelPath);
+  if (productImageUrl) {
     try {
-      const diskPath = path.join(process.cwd(), 'public', imageRelPath.replace(/^\/+/, ''));
-      const productBuf = await fs.readFile(diskPath);
-      const ext = path.extname(diskPath).toLowerCase();
-      const prodMime = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : ext === '.webp' ? 'image/webp' : 'image/png';
-      productDataUri = `data:${prodMime};base64,${productBuf.toString('base64')}`;
+      const res = await fetch(productImageUrl, { cache: 'force-cache' });
+      if (res.ok) {
+        const productBuf = Buffer.from(await res.arrayBuffer());
+        const prodMime = res.headers.get('content-type')?.split(';')[0]?.trim() || 'image/png';
+        productDataUri = `data:${prodMime};base64,${productBuf.toString('base64')}`;
+      }
     } catch {
       productDataUri = '';
     }

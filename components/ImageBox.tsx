@@ -1,11 +1,12 @@
 import Image from 'next/image';
+import { mediaUrlOrEmpty } from '@/lib/media';
 import { placeholderImage, placeholderIndexForKey } from '@/lib/placeholder-images';
 
 function sanitizeImageSrc(src?: string | null): string | null {
   if (!src) return null;
   const trimmed = src.trim();
   if (!trimmed || trimmed.startsWith('/src/')) return null;
-  return trimmed;
+  return mediaUrlOrEmpty(trimmed) || null;
 }
 
 /** Beeldvlak met een projectspecifieke placeholder zolang `src` ontbreekt of ongeldig is. */
@@ -34,7 +35,7 @@ export function ImageBox({
 }) {
   const ph = variant === 'surface' ? 'ph ph-surface' : variant === 'feature' ? 'ph ph-feature' : variant === 'band' ? 'ph ph-band' : 'ph';
   const safeSrc = sanitizeImageSrc(src);
-  const imageSrc = safeSrc ?? placeholderImage(placeholderIndex ?? placeholderIndexForKey(alt || caption || 'vera-valeur'));
+  const imageSrc = safeSrc ?? mediaUrlOrEmpty(placeholderImage(placeholderIndex ?? placeholderIndexForKey(alt || caption || 'vera-valeur')));
   const imageAlt = alt.trim() || 'Botanische compositie van Vera & Valeur';
   return (
     <div className={`${ph} ${center ? 'items-center justify-center text-center' : ''} ${className}`}>
