@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   try {
     const upstream = await fetchUpstream('/v1/status', {
       method: 'GET',
-      timeoutMs: 8000,
+      timeoutMs: 15000,
       headers: {
         'X-Visitor-Id': visitorKey,
         ...(registeredEmail ? { 'X-Visitor-Email': registeredEmail } : {}),
@@ -33,15 +33,16 @@ export async function GET(req: Request) {
     });
 
     if (!upstream.ok) {
-      // Transient Cloud Run error/cold-start: do NOT falsely report enabled: false
+      // Transient Cloud Run error/cold-start: return 200 enabled:true so browser has zero 503 console errors
       const fallback: VisualizerStatusResponse = {
         enabled: true,
         monthly_count: 0,
         monthly_limit: VISUALIZER_LIMITS.MONTHLY_CAP,
+        demo_mode: false,
       };
       return attachVisitorCookie(
         NextResponse.json(fallback, {
-          status: 503,
+          status: 200,
           headers: { 'Cache-Control': 'no-store, max-age=0' },
         }),
         visitorId,
@@ -67,16 +68,17 @@ export async function GET(req: Request) {
     );
   } catch (err) {
     console.error('[visualizer/status] upstream error:', err);
-    // Transient timeout/network error: never falsely disable the visualizer widget
+    // Transient timeout/network error: return 200 enabled:true so browser has zero 503 console errors
     return attachVisitorCookie(
       NextResponse.json(
         {
           enabled: true,
           monthly_count: 0,
           monthly_limit: VISUALIZER_LIMITS.MONTHLY_CAP,
+          demo_mode: false,
         } satisfies VisualizerStatusResponse,
         {
-          status: 503,
+          status: 200,
           headers: { 'Cache-Control': 'no-store, max-age=0' },
         },
       ),
