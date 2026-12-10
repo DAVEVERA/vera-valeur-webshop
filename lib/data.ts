@@ -1,9 +1,15 @@
 import 'server-only';
 import { supabasePublic } from './supabase/public';
-import { normalizeImageList, normalizeImageUrl } from './placeholder-images';
+import { normalizeImageList, normalizeImageUrl, placeholderImageForKey, placeholderImages } from './placeholder-images';
 import catalogHoverPairs from './catalog-hover-pairs.json';
 import * as seed from './seed';
 import type { Category, CategorySlug, JournalBlock, JournalPost, Product, SeasonSlug } from './types';
+
+/**
+ * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
+ * en vult ontbrekende categorieën/producten of verouderde lokale beeldpaden
+ * naadloos aan vanuit lib/seed.ts (Supabase blijft leidend voor teksten/prijzen/voorraad).
+ */
 
 type CatalogHoverPair = {
   category: string;
@@ -16,23 +22,42 @@ type CatalogHoverPair = {
 
 const hoverPairsMap = catalogHoverPairs as Record<string, CatalogHoverPair>;
 
-/**
- * Catalogus- en journaldata. Leest uit Supabase wanneer gekoppeld,
- * en vult ontbrekende categorieën/producten naadloos aan vanuit lib/seed.ts
- * (Supabase blijft leidend voor bestaande slugs).
- */
-
 const byFeatured = (a: Product, b: Product) => b.featured - a.featured || a.name.localeCompare(b.name);
 const bySort = (a: Category, b: Category) => a.sort - b.sort || a.name.localeCompare(b.name);
 
 const VALID_SEASONS = new Set<SeasonSlug>(['lente', 'zomer', 'herfst', 'winter', 'kerst']);
 const seedCategoryBySlug = new Map(seed.categories.map((c) => [c.slug, c]));
+const seedProductBySlug = new Map(seed.products.map((p) => [p.slug, p]));
+const seedJournalBySlug = new Map(seed.journal.map((j) => [j.slug, j]));
+
+/**
+ * Alle geverifieerde lokale afbeeldingspaden die gegarandeerd in `public/` staan.
+ * Voorkomt dat verouderde lokale paden uit een bestaande Supabase-database 400/404 geven
+ * op `/_next/image` (werkt ook in Vercel serverless zonder filesystem-toegang tot `public/`).
+ */
+const VALID_LOCAL_IMAGES = new Set<string>([
+  ...placeholderImages,
+  ...seed.categories.map((c) => c.image_url).filter((u): u is string => Boolean(u)),
+  ...seed.products.flatMap((p) => p.images),
+  ...Object.values(hoverPairsMap).flatMap((pair) => [pair.primary, pair.hover]),
+  ...seed.journal.map((j) => j.cover_url).filter((u): u is string => Boolean(u)),
+]);
+
+function isUsableImageUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:')) return true;
+  return VALID_LOCAL_IMAGES.has(url);
+}
 
 function normalizeCategory(category: Category): Category {
   const seedFallback = seedCategoryBySlug.get(category.slug);
-  const resolvedUrl =
-    normalizeImageUrl(category.image_url, category.slug) ??
-    normalizeImageUrl(seedFallback?.image_url, category.slug);
+  const candidate = normalizeImageUrl(category.image_url, category.slug);
+  const fallbackCandidate = normalizeImageUrl(seedFallback?.image_url, category.slug);
+  const resolvedUrl = isUsableImageUrl(candidate)
+    ? candidate
+    : isUsableImageUrl(fallbackCandidate)
+      ? fallbackCandidate
+      : placeholderImageForKey(category.slug);
 
   return {
     ...category,
@@ -49,18 +74,20 @@ function resolveSeason(product: Product): SeasonSlug | null {
 }
 
 function normalizeProduct(product: Product): Product {
-  const normalizedImages = normalizeImageList(product.images, product.slug);
+  const normalizedImages = normalizeImageList(product.images, product.slug).filter(isUsableImageUrl);
+  const seedFallbackImages = (seedProductBySlug.get(product.slug)?.images ?? []).filter(isUsableImageUrl);
+  const baseImages = normalizedImages.length > 0 ? normalizedImages : seedFallbackImages;
   const pair = hoverPairsMap[product.slug];
 
   if (!pair) {
     return {
       ...product,
       season: resolveSeason(product),
-      images: normalizedImages,
+      images: baseImages.length > 0 ? baseImages : [placeholderImageForKey(product.slug)],
     };
   }
 
-  const extras = normalizedImages.filter((img) => img !== pair.primary && img !== pair.hover);
+  const extras = baseImages.filter((img) => img !== pair.primary && img !== pair.hover);
   return {
     ...product,
     season: resolveSeason(product),
@@ -76,17 +103,29 @@ function normalizeJournalBlock(block: JournalBlock, slug: string): JournalBlock 
   if (block.type !== 'images') return block;
   return {
     ...block,
-    images: block.images.map((img) => ({
-      ...img,
-      url: normalizeImageUrl(img.url, slug),
-    })),
+    images: block.images.map((img) => {
+      const candidate = normalizeImageUrl(img.url, slug);
+      return {
+        ...img,
+        url: isUsableImageUrl(candidate) ? candidate : null,
+      };
+    }),
   };
 }
 
 function normalizeJournalPost(post: JournalPost): JournalPost {
+  const seedFallback = seedJournalBySlug.get(post.slug);
+  const candidate = normalizeImageUrl(post.cover_url, post.slug);
+  const fallbackCandidate = normalizeImageUrl(seedFallback?.cover_url, post.slug);
+  const coverUrl = isUsableImageUrl(candidate)
+    ? candidate
+    : isUsableImageUrl(fallbackCandidate)
+      ? fallbackCandidate
+      : null;
+
   return {
     ...post,
-    cover_url: normalizeImageUrl(post.cover_url, post.slug),
+    cover_url: coverUrl,
     body: Array.isArray(post.body)
       ? post.body.map((block) => normalizeJournalBlock(block, post.slug))
       : [],

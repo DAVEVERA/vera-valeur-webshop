@@ -35,7 +35,7 @@ export function QuickAdd({ product }: { product: Product }) {
         });
         notify('Toegevoegd aan uw collectie', '/winkelmand');
       }}
-      className="btn btn-primary mt-3 hidden h-12 w-full group-hover:flex group-focus-within:flex"
+      className="btn btn-secondary btn-sm mt-2 min-h-[44px] w-full"
     >
       {CTA}
     </button>

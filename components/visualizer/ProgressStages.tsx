@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { SlidingLoader } from './SlidingLoader';
 
 export type StepMetaLike = {
   surfaces_count?: number;
@@ -273,67 +274,54 @@ export function ProgressStages({
 
   return (
     <section
-      className="border border-line bg-surface p-5 sm:p-6"
+      className="flex flex-col gap-4 border border-line bg-surface p-4 sm:p-6"
       role="status"
       aria-live="polite"
       aria-label={statusLabel || activeStep.title}
     >
-      {/* Header met live status & timer */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="label text-accent">
-              {isDone
-                ? 'Voltooid · Stap 6 van 6'
-                : `Proces · Stap ${Math.max(1, activeIdx + 1)} van ${JOURNEY_STEPS.length}`}
-            </span>
-            {isActivelyWorking && (
-              <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-bg px-2 py-0.5 text-[11px] font-medium uppercase tracking-[.12em] text-accent">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                Nu bezig
+      {/* 5-slides schuivende loader tijdens actieve verwerking */}
+      {isActivelyWorking ? (
+        <SlidingLoader
+          stepBadge={`Nu bezig · Stap ${Math.max(1, activeIdx + 1)} van ${JOURNEY_STEPS.length}`}
+          stepLabel={statusLabel || activeStep.title}
+          elapsedSec={elapsedSec}
+          progressPercent={barPercent}
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="label text-accent">
+                {isDone
+                  ? 'Voltooid · Stap 6 van 6'
+                  : `Proces · Stap ${Math.max(1, activeIdx + 1)} van ${JOURNEY_STEPS.length}`}
               </span>
+              <h3 className="font-display text-[24px] leading-tight text-fg">
+                {statusLabel || activeStep.title}
+              </h3>
+            </div>
+            {isDone && (
+              <button
+                type="button"
+                onClick={() => setExpandedWhenDone(false)}
+                className="text-link text-muted"
+              >
+                Inklappen
+              </button>
             )}
           </div>
-          <h3 className="font-display text-[24px] leading-tight text-fg">
-            {statusLabel || activeStep.title}
-          </h3>
-        </div>
 
-        <div className="flex items-center gap-3">
-          {isActivelyWorking && (
-            <span className="price border border-line bg-bg px-3 py-1.5 text-[12px] text-fg2">
-              {elapsedSec}s bezig…
-            </span>
-          )}
-          {isDone && (
-            <button
-              type="button"
-              onClick={() => setExpandedWhenDone(false)}
-              className="text-link text-muted"
-            >
-              Inklappen
-            </button>
-          )}
-        </div>
-      </div>
+          <div className="relative h-[3px] w-full overflow-hidden bg-line">
+            <div
+              className="h-full bg-[var(--btn-bg)] transition-all duration-700 ease-out"
+              style={{ width: `${barPercent}%` }}
+            />
+          </div>
+        </>
+      )}
 
-      {/* Vloeiende voortgangsbalk */}
-      <div className="relative mt-4 h-[3px] w-full overflow-hidden bg-line">
-        <div
-          className="h-full bg-[var(--btn-bg)] transition-all duration-700 ease-out"
-          style={{ width: `${barPercent}%` }}
-        />
-        {isActivelyWorking && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[var(--frame)] to-transparent animate-pulse"
-            style={{ left: `${Math.max(0, barPercent - 20)}%` }}
-          />
-        )}
-      </div>
-
-      {/* 6-stappen A-tot-Z tijdlijn */}
-      <ol className="mt-5 flex flex-col gap-2">
+      {/* Compacte 6-stappen A-tot-Z tijdlijn */}
+      <ol className="flex flex-col gap-2">
         {JOURNEY_STEPS.map((step, idx) => {
           const completed =
             isDone ||

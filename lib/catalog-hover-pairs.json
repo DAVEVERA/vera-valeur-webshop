@@ -1,436 +1,436 @@
 {
   "bol-ombre": {
     "category": "vazen",
-    "primary": "/images/vazen/lege-geometrische-facetvaas-pastel-2.png",
-    "hover": "/images/catalog-pairs/bol-ombre-hover.webp",
+    "primary": "/images/vazen/vase-facette-sauge-vrijstaand.png",
+    "hover": "/images/catalog-pairs/vase-facette-sauge-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "branche-de-cerisier": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/branche-de-cerisier-primary.webp",
-    "hover": "/images/catalog-pairs/branche-de-cerisier-hover.webp",
+    "primary": "/images/catalog-pairs/calla-ivoire-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/calla-ivoire-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-colonne",
-    "hover_vase_name": "Vase Colonne"
+    "hover_vase_name": "Coupe Colonne"
   },
   "coupe-lune": {
     "category": "schalen-displays",
-    "primary": "/images/schalen/lila-geometrische-keramiek-schaal.png",
-    "hover": "/images/catalog-pairs/coupe-lune-hover.webp",
+    "primary": "/images/schalen/coupe-lune-vrijstaand.png",
+    "hover": "/images/catalog-pairs/coupe-lune-gestyled.webp",
     "hover_label": "Gestyled"
   },
   "coupe-travertin": {
     "category": "schalen-displays",
-    "primary": "/images/schalen/beige-travertijn-ronde-schaal-met-facetrand.png",
-    "hover": "/images/catalog-pairs/coupe-travertin-hover.webp",
+    "primary": "/images/schalen/coupe-travertin-vrijstaand.png",
+    "hover": "/images/catalog-pairs/coupe-travertin-gestyled.webp",
     "hover_label": "Gestyled"
   },
   "hortensia-poudre": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/hortensia-poudre-primary.webp",
-    "hover": "/images/catalog-pairs/hortensia-poudre-hover.webp",
+    "primary": "/images/catalog-pairs/aube-bleue-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/aube-bleue-in-vaas.webp",
     "hover_label": "In vaas",
-    "hover_vase_slug": "vase-ondine",
-    "hover_vase_name": "Vase Ondine"
+    "hover_vase_slug": "vase-fumee",
+    "hover_vase_name": "Vase Facette Terracotta"
   },
   "kunstboeket-gift-02": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-gift-02-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-gift-02-hover.webp",
+    "primary": "/images/catalog-pairs/bleu-des-champs-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/bleu-des-champs-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-43",
-    "hover_vase_name": "Vaas 43"
+    "hover_vase_name": "Vase Sauge"
   },
   "kunstboeket-mc01": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-mc01-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc01-hover.webp",
+    "primary": "/images/catalog-pairs/sakura-rose-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/sakura-rose-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-44",
-    "hover_vase_name": "Vaas 44"
+    "hover_vase_name": "Vase Poudre"
   },
   "kunstboeket-mc02": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-mc02-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc02-hover.webp",
+    "primary": "/images/bloominggood/sakura-blanc-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/sakura-blanc-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-48",
-    "hover_vase_name": "Vaas 48"
+    "hover_vase_name": "Vase Fumé Haut"
   },
   "kunstboeket-mc03": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-mc03-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc03-hover.webp",
+    "primary": "/images/catalog-pairs/magnolia-neige-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/magnolia-neige-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-17",
-    "hover_vase_name": "Vaas 17"
+    "hover_vase_name": "Vase Arcature"
   },
   "kunstboeket-mc07": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-mc07-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc07-hover.webp",
+    "primary": "/images/catalog-pairs/papaver-poudre-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/papaver-poudre-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-49",
-    "hover_vase_name": "Vaas 49"
+    "hover_vase_name": "Vase Fumé Bas"
   },
   "kunstboeket-mc16": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-mc16-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc16-hover.webp",
+    "primary": "/images/bloominggood/renoncule-poudree-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/renoncule-poudree-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-50",
-    "hover_vase_name": "Vaas 50"
+    "hover_vase_name": "Vase Dune"
   },
   "kunstboeket-mc30": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-mc30-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-mc30-hover.webp",
+    "primary": "/images/bloominggood/pivoine-rosee-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/pivoine-rosee-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-51",
-    "hover_vase_name": "Vaas 51"
+    "hover_vase_name": "Vase Minuit"
   },
   "kunstboeket-ss02": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss02-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss02-hover.webp",
+    "primary": "/images/catalog-pairs/chromatique-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/chromatique-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-56",
-    "hover_vase_name": "Vaas 56"
+    "hover_vase_name": "Vase Galet"
   },
   "kunstboeket-ss06": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss06-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss06-hover.webp",
+    "primary": "/images/catalog-pairs/jardin-corail-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/jardin-corail-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-57",
-    "hover_vase_name": "Vaas 57"
+    "hover_vase_name": "Vase Émeraude"
   },
   "kunstboeket-ss08": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss08-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss08-hover.webp",
+    "primary": "/images/catalog-pairs/prairie-joyeuse-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/prairie-joyeuse-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-23",
-    "hover_vase_name": "Vaas 23"
+    "hover_vase_name": "Vase Encre"
   },
   "kunstboeket-ss09": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss09-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss09-hover.webp",
+    "primary": "/images/catalog-pairs/pourpre-botanique-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/pourpre-botanique-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-58",
-    "hover_vase_name": "Vaas 58"
+    "hover_vase_name": "Vase Brume"
   },
   "kunstboeket-ss10": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-ss10-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss10-hover.webp",
+    "primary": "/images/bloominggood/jardin-exotique-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/jardin-exotique-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-17",
-    "hover_vase_name": "Vaas 17"
+    "hover_vase_name": "Vase Arcature"
   },
   "kunstboeket-ss12": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss12-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss12-hover.webp",
+    "primary": "/images/catalog-pairs/flamme-rosee-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/flamme-rosee-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-59",
-    "hover_vase_name": "Vaas 59"
+    "hover_vase_name": "Vase Ruban"
   },
   "kunstboeket-ss22": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-ss22-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss22-hover.webp",
+    "primary": "/images/catalog-pairs/ete-opulent-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/ete-opulent-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-18",
-    "hover_vase_name": "Vaas 18"
+    "hover_vase_name": "Vase Ambre"
   },
   "kunstboeket-ss28": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-ss28-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss28-hover.webp",
+    "primary": "/images/bloominggood/verdure-sculpturale-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/verdure-sculpturale-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-23",
-    "hover_vase_name": "Vaas 23"
+    "hover_vase_name": "Vase Encre"
   },
   "kunstboeket-ss36": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-ss36-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss36-hover.webp",
+    "primary": "/images/bloominggood/azur-solaire-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/azur-solaire-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-24",
-    "hover_vase_name": "Vaas 24"
+    "hover_vase_name": "Vase Albâtre"
   },
   "kunstboeket-ss37": {
     "category": "zijden-bloemen",
-    "primary": "/images/bloominggood/kunstboeket-ss37-4.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-ss37-hover.webp",
+    "primary": "/images/bloominggood/ete-flamboyant-studio-compositie.webp",
+    "hover": "/images/catalog-pairs/ete-flamboyant-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-ondine",
-    "hover_vase_name": "Vase Ondine"
+    "hover_vase_name": "Vase Facette Poudre"
   },
   "kunstboeket-vg01": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/kunstboeket-vg01-primary.webp",
-    "hover": "/images/catalog-pairs/kunstboeket-vg01-hover.webp",
+    "primary": "/images/catalog-pairs/tournesol-or-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/tournesol-or-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-16",
-    "hover_vase_name": "Vaas 16"
+    "hover_vase_name": "Vase Arcade"
   },
   "lys-martagon": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/lys-martagon-primary.webp",
-    "hover": "/images/catalog-pairs/lys-martagon-hover.webp",
+    "primary": "/images/catalog-pairs/lys-martagon-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/lys-martagon-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-fumee",
-    "hover_vase_name": "Vase Fumée"
+    "hover_vase_name": "Vase Facette Terracotta"
   },
   "orchidee-blanche": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/orchidee-blanche-primary.webp",
-    "hover": "/images/catalog-pairs/orchidee-blanche-hover.webp",
+    "primary": "/images/catalog-pairs/orchidee-poudree-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/orchidee-poudree-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-colonne",
-    "hover_vase_name": "Vase Colonne"
+    "hover_vase_name": "Coupe Colonne"
   },
   "pivoine-sauvage": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/pivoine-sauvage-primary.webp",
-    "hover": "/images/catalog-pairs/pivoine-sauvage-hover.webp",
+    "primary": "/images/catalog-pairs/pivoine-sauvage-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/pivoine-sauvage-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-ondine",
-    "hover_vase_name": "Vase Ondine"
+    "hover_vase_name": "Vase Facette Poudre"
   },
   "plateau-laiton": {
     "category": "schalen-displays",
-    "primary": "/images/catalog-pairs/plateau-laiton-primary.webp",
-    "hover": "/images/vazen/terracotta-plateau-kaarsen-droogbloemen.jpg",
+    "primary": "/images/catalog-pairs/plateau-terracotta-vrijstaand.webp",
+    "hover": "/images/vazen/plateau-terracotta-gestyled.jpg",
     "hover_label": "Gestyled"
   },
   "renoncule-pale": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/renoncule-pale-primary.webp",
-    "hover": "/images/catalog-pairs/renoncule-pale-hover.webp",
+    "primary": "/images/catalog-pairs/renoncule-peche-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/renoncule-peche-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-ondine",
-    "hover_vase_name": "Vase Ondine"
+    "hover_vase_name": "Vase Facette Poudre"
   },
   "rose-de-mai": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/rose-de-mai-primary.webp",
-    "hover": "/images/catalog-pairs/rose-de-mai-hover.webp",
+    "primary": "/images/catalog-pairs/rose-de-mai-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/rose-de-mai-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "bol-ombre",
-    "hover_vase_name": "Bol Ombre"
+    "hover_vase_name": "Vase Facette Sauge"
   },
   "vase-12": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-12-1.webp",
-    "hover": "/images/bloominggood/vase-12-2.webp",
+    "primary": "/images/bloominggood/vase-plisse-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-plisse-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-13": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-13-1.webp",
-    "hover": "/images/bloominggood/vase-13-2.webp",
+    "primary": "/images/bloominggood/vase-plisse-bas-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-plisse-bas-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-16": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-16-1.webp",
-    "hover": "/images/bloominggood/vase-16-2.webp",
+    "primary": "/images/bloominggood/vase-arcade-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-arcade-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-17": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-17-1.webp",
-    "hover": "/images/bloominggood/vase-17-2.webp",
+    "primary": "/images/bloominggood/vase-arcature-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-arcature-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-18": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-18-1.webp",
-    "hover": "/images/bloominggood/vase-18-4.webp",
+    "primary": "/images/bloominggood/vase-ambre-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-ambre-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-23": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-23-1.webp",
-    "hover": "/images/catalog-pairs/vase-23-hover.webp",
+    "primary": "/images/bloominggood/vase-encre-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/vase-encre-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-24": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-24-1.webp",
-    "hover": "/images/bloominggood/vase-24-2.webp",
+    "primary": "/images/bloominggood/vase-albatre-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-albatre-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-29": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-29-1.webp",
-    "hover": "/images/bloominggood/vase-29-2.webp",
+    "primary": "/images/bloominggood/vase-craie-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-craie-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-43": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-43-1.webp",
-    "hover": "/images/bloominggood/vase-43-2.webp",
+    "primary": "/images/bloominggood/vase-sauge-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-sauge-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-44": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-44-1.webp",
-    "hover": "/images/bloominggood/vase-44-2.webp",
+    "primary": "/images/bloominggood/vase-poudre-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-poudre-in-interieur.webp",
     "hover_label": "Met boeket"
   },
   "vase-48": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-48-1.webp",
-    "hover": "/images/bloominggood/vase-48-2.webp",
+    "primary": "/images/bloominggood/vase-fume-haut-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-fume-haut-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-49": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-49-1.webp",
-    "hover": "/images/bloominggood/vase-49-2.webp",
+    "primary": "/images/bloominggood/vase-fume-bas-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-fume-bas-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-50": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-50-1.webp",
-    "hover": "/images/bloominggood/vase-50-2.webp",
+    "primary": "/images/bloominggood/vase-dune-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-dune-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-51": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-51-1.webp",
-    "hover": "/images/bloominggood/vase-51-2.webp",
+    "primary": "/images/bloominggood/vase-minuit-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-minuit-in-interieur-1.webp",
     "hover_label": "Met boeket"
   },
   "vase-54": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-54-1.webp",
-    "hover": "/images/bloominggood/vase-54-4.webp",
+    "primary": "/images/bloominggood/vase-onyx-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-onyx-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-55": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-55-1.webp",
-    "hover": "/images/bloominggood/vase-55-4.webp",
+    "primary": "/images/bloominggood/vase-colonnade-vrijstaand.webp",
+    "hover": "/images/bloominggood/vase-colonnade-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-56": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-56-1.webp",
-    "hover": "/images/catalog-pairs/vase-56-hover.webp",
+    "primary": "/images/bloominggood/vase-galet-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/vase-galet-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-57": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-57-1.webp",
-    "hover": "/images/catalog-pairs/vase-57-hover.webp",
+    "primary": "/images/bloominggood/vase-emeraude-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/vase-emeraude-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-58": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-58-1.webp",
-    "hover": "/images/catalog-pairs/vase-58-hover.webp",
+    "primary": "/images/bloominggood/vase-brume-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/vase-brume-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-59": {
     "category": "vazen",
-    "primary": "/images/bloominggood/vase-59-1.webp",
-    "hover": "/images/catalog-pairs/vase-59-hover.webp",
+    "primary": "/images/bloominggood/vase-ruban-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/vase-ruban-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-colonne": {
     "category": "vazen",
-    "primary": "/images/catalog-pairs/vase-colonne-primary.webp",
-    "hover": "/images/bloemstukken/travertijnvaas-met-luchtig-boeket-2.png",
+    "primary": "/images/catalog-pairs/coupe-colonne-vrijstaand.webp",
+    "hover": "/images/bloemstukken/coupe-nocturne-landschap.png",
     "hover_label": "Met boeket"
   },
   "vase-fumee": {
     "category": "vazen",
-    "primary": "/images/vazen/lege-geometrische-facetvaas-pastel-4.png",
-    "hover": "/images/catalog-pairs/vase-fumee-hover.webp",
+    "primary": "/images/vazen/vase-facette-terracotta-vrijstaand.png",
+    "hover": "/images/catalog-pairs/vase-facette-terracotta-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "vase-ondine": {
     "category": "vazen",
-    "primary": "/images/vazen/lege-geometrische-facetvaas-pastel-1.png",
-    "hover": "/images/catalog-pairs/vase-ondine-hover.webp",
+    "primary": "/images/vazen/vase-facette-poudre-vrijstaand.png",
+    "hover": "/images/catalog-pairs/vase-facette-poudre-met-boeket.webp",
     "hover_label": "Met boeket"
   },
   "zijden-boeket-mc-36": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-mc-36-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-mc-36-hover.webp",
+    "primary": "/images/catalog-pairs/lys-opalin-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/lys-opalin-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-54",
-    "hover_vase_name": "Vaas 54"
+    "hover_vase_name": "Vase Onyx"
   },
   "zijden-boeket-mc-37": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-mc-37-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-mc-37-hover.webp",
+    "primary": "/images/catalog-pairs/magnolia-ivoire-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/magnolia-ivoire-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-18",
-    "hover_vase_name": "Vaas 18"
+    "hover_vase_name": "Vase Ambre"
   },
   "zijden-boeket-pb02": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-pb02-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-pb02-hover.webp",
+    "primary": "/images/catalog-pairs/pivoine-ivoire-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/pivoine-ivoire-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-55",
-    "hover_vase_name": "Vaas 55"
+    "hover_vase_name": "Vase Colonnade"
   },
   "zijden-boeket-ss-43": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-ss-43-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-ss-43-hover.webp",
+    "primary": "/images/catalog-pairs/prairie-pastel-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/prairie-pastel-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-colonne",
-    "hover_vase_name": "Vase Colonne"
+    "hover_vase_name": "Coupe Colonne"
   },
   "zijden-boeket-ss-45": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-ss-45-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-ss-45-hover.webp",
+    "primary": "/images/catalog-pairs/jardin-solaire-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/jardin-solaire-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "bol-ombre",
-    "hover_vase_name": "Bol Ombre"
+    "hover_vase_name": "Vase Facette Sauge"
   },
   "zijden-boeket-ss-46": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-ss-46-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-ss-46-hover.webp",
+    "primary": "/images/catalog-pairs/rosee-du-matin-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/rosee-du-matin-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-fumee",
-    "hover_vase_name": "Vase Fumée"
+    "hover_vase_name": "Vase Facette Terracotta"
   },
   "zijden-boeket-ss-47": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-ss-47-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-ss-47-hover.webp",
+    "primary": "/images/catalog-pairs/floraison-royale-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/floraison-royale-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-12",
-    "hover_vase_name": "Vaas 12"
+    "hover_vase_name": "Vase Plissé"
   },
   "zijden-boeket-xl-ss-51": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-boeket-xl-ss-51-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-boeket-xl-ss-51-hover.webp",
+    "primary": "/images/catalog-pairs/fuchsia-majeste-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/fuchsia-majeste-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-29",
-    "hover_vase_name": "Vaas 29"
+    "hover_vase_name": "Vase Craie"
   },
   "zijden-tulpen-boeket-tt-25": {
     "category": "zijden-bloemen",
-    "primary": "/images/catalog-pairs/zijden-tulpen-boeket-tt-25-primary.webp",
-    "hover": "/images/catalog-pairs/zijden-tulpen-boeket-tt-25-hover.webp",
+    "primary": "/images/catalog-pairs/tulipe-soleil-vrijstaand.webp",
+    "hover": "/images/catalog-pairs/tulipe-soleil-in-vaas.webp",
     "hover_label": "In vaas",
     "hover_vase_slug": "vase-13",
-    "hover_vase_name": "Vaas 13"
+    "hover_vase_name": "Vase Plissé Bas"
   }
 }

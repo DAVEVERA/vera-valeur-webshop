@@ -65,8 +65,8 @@ export default async function Home() {
           </div>
           <Link href="/collectie/seizoenscollectie" className="text-link">Alle seizoensstukken →</Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
-          {seasonal.map((p) => <ProductCard key={p.slug} product={p} surface />)}
+        <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
+          {seasonal.slice(0, 3).map((p) => <ProductCard key={p.slug} product={p} surface />)}
         </div>
       </section>
 
@@ -79,8 +79,8 @@ export default async function Home() {
           </div>
           <Link href="/collectie" className="text-link">Bekijk alle {counts.all ?? products.length} stukken →</Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
-          {featured.map((p) => <ProductCard key={p.slug} product={p} />)}
+        <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
+          {featured.slice(0, 6).map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
       </section>
 

@@ -1,31 +1,35 @@
+import imagePathAliases from './image-path-aliases.json';
+
 /**
  * Gecureerde beeldset uit public/images/bloemstukken (exacte bestandsnamen,
  * hoofdlettergevoelig voor Linux/Vercel).
  */
 export const placeholderImages = [
-  '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
-  '/images/bloemstukken/minimalcalla.png',
-  '/images/bloemstukken/minimalkera.png',
-  '/images/bloemstukken/minimallila.png',
-  '/images/bloemstukken/orchideekera.png',
-  '/images/bloemstukken/rozenautumn.png',
-  '/images/bloemstukken/rozenautumn2.png',
-  '/images/bloemstukken/smalltensia.png',
+  '/images/bloemstukken/eucalyptus-sepia-portret.png',
+  '/images/bloemstukken/calla-ivoire-portret-2.png',
+  '/images/bloemstukken/tulipe-peche-portret-2.png',
+  '/images/bloemstukken/anemone-lilas-portret-2.png',
+  '/images/bloemstukken/orchidee-serein-portret-2.png',
+  '/images/bloemstukken/roseraie-sepia-portret.png',
+  '/images/bloemstukken/roseraie-sepia-portret-2.png',
+  '/images/bloemstukken/aube-bleue-portret-2.png',
 ] as const;
 
+const imagePathAliasMap = imagePathAliases as Record<string, string>;
+
 const legacySrcMap: Record<string, string> = {
-  'eucalyptusboeke.png': '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
-  'eucalyptus-hortensia-boeket-geribbelde-vaas.png': '/images/bloemstukken/eucalyptus-hortensia-boeket-geribbelde-vaas.png',
-  'minimalcalla.png': '/images/bloemstukken/minimalcalla.png',
-  'minimalkera.png': '/images/bloemstukken/minimalkera.png',
-  'minimallila.png': '/images/bloemstukken/minimallila.png',
-  'orchideekera.png': '/images/bloemstukken/orchideekera.png',
-  'rozenautumn.png': '/images/bloemstukken/rozenautumn.png',
-  'rozenautumn2.png': '/images/bloemstukken/rozenautumn2.png',
-  'rozenautumnchristmas.png': '/images/bloemstukken/rozenautumnchristmas.png',
-  'rozenautumnontable.png': '/images/bloemstukken/rozenautumnontable.png',
-  'smalltensia.png': '/images/bloemstukken/smalltensia.png',
-  'lenteboeke.png': '/images/bloemstukken/lenteboeke.png',
+  'eucalyptusboeke.png': '/images/bloemstukken/eucalyptus-sepia-portret.png',
+  'eucalyptus-hortensia-boeket-geribbelde-vaas.png': '/images/bloemstukken/eucalyptus-sepia-portret.png',
+  'minimalcalla.png': '/images/bloemstukken/calla-ivoire-portret-2.png',
+  'minimalkera.png': '/images/bloemstukken/tulipe-peche-portret-2.png',
+  'minimallila.png': '/images/bloemstukken/anemone-lilas-portret-2.png',
+  'orchideekera.png': '/images/bloemstukken/orchidee-serein-portret-2.png',
+  'rozenautumn.png': '/images/bloemstukken/roseraie-sepia-portret.png',
+  'rozenautumn2.png': '/images/bloemstukken/roseraie-sepia-portret-2.png',
+  'rozenautumnchristmas.png': '/images/bloemstukken/roseraie-sepia-landschap.png',
+  'rozenautumnontable.png': '/images/bloemstukken/roseraie-sepia-landschap-2.png',
+  'smalltensia.png': '/images/bloemstukken/aube-bleue-portret-2.png',
+  'lenteboeke.png': '/images/bloemstukken/prairie-celeste-portret.png',
 };
 
 const curatedIndexes: Record<string, number> = {
@@ -101,6 +105,12 @@ export function normalizeImageUrl(url: string | null | undefined, fallbackKey?: 
     const filename = trimmed.slice(5).toLowerCase();
     return legacySrcMap[filename] ?? (fallbackKey ? placeholderImageForKey(fallbackKey) : placeholderImages[0]);
   }
+
+  const match = trimmed.match(/^([^?#]+)(.*)$/);
+  const pathname = match?.[1] ?? trimmed;
+  const suffix = match?.[2] ?? '';
+  const aliasedPath = imagePathAliasMap[pathname];
+  if (aliasedPath) return `${aliasedPath}${suffix}`;
 
   return trimmed;
 }

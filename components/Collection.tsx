@@ -324,11 +324,11 @@ export function Collection({ products, total }: { products: Product[]; total: nu
           </button>
         </div>
       ) : (
-        <div className="wrap grid grid-cols-2 gap-x-4 gap-y-12 pb-20 pt-4 md:grid-cols-3 md:gap-x-6 md:gap-y-14 lg:grid-cols-4">
+        <div className="wrap grid grid-cols-1 gap-y-10 pb-20 pt-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
           {visible.map((p, i) => (
             <Fragment key={p.slug}>
-              <ProductCard product={p} priority={i < 4} />
-              {i === 3 && filtered.length > 6 && <CampaignTile className="col-span-2" />}
+              <ProductCard product={p} priority={i < 3} />
+              {i === 2 && filtered.length > 5 && <CampaignTile className="col-span-1 sm:col-span-2" />}
             </Fragment>
           ))}
         </div>

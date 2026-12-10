@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: { q?: strin
         {q && <p className="text-[13px] text-muted">{hits.length} {hits.length === 1 ? 'stuk' : 'stukken'} · {stories.length} {stories.length === 1 ? 'verhaal' : 'verhalen'}</p>}
       </section>
       {hits.length > 0 && (
-        <section className="wrap grid grid-cols-2 gap-x-4 gap-y-12 pb-20 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+        <section className="wrap grid grid-cols-1 gap-y-10 pb-20 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
           {hits.map((p) => <ProductCard key={p.slug} product={p} />)}
         </section>
       )}

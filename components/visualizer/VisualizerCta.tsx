@@ -64,7 +64,8 @@ export function useVisualizerEnabled(): boolean {
 }
 
 /**
- * Compacte luxe banner in de rechterbovenhoek van elke productafbeelding ("Bekijk in jouw ruimte").
+ * Compacte luxe banner in de rechterbovenhoek van elke productafbeelding.
+ * Kort op kaarten ("In je kamer") en verfijnd op de productpagina ("Bekijk in je kamer").
  */
 export function VisualizerImageBanner({
   slug,
@@ -78,20 +79,21 @@ export function VisualizerImageBanner({
   const enabled = useVisualizerEnabled();
   if (!enabled) return null;
 
-  const sizeClasses =
-    size === 'gallery'
-      ? 'gap-2 px-3 py-1.5 text-[11px] tracking-[.14em]'
-      : 'gap-1 px-2 py-1 text-[9px] tracking-[.09em] sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-[10px] sm:tracking-[.12em]';
+  const isGallery = size === 'gallery';
+  const label = isGallery ? 'Bekijk in je kamer' : 'In je kamer';
+  const sizeClasses = isGallery
+    ? 'gap-1.5 px-2.5 py-1.5 text-[11px] tracking-[.12em]'
+    : 'gap-1 px-2 py-1 text-[10px] tracking-[.1em]';
 
   return (
     <Link
       href={`/visualizer?product=${encodeURIComponent(slug)}`}
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex items-center whitespace-nowrap border border-line/80 bg-surface/95 font-medium uppercase text-fg shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--btn-bg)] hover:bg-[var(--btn-bg)] hover:text-[var(--btn-fg)] ${sizeClasses} ${className}`}
-      aria-label="Bekijk in jouw ruimte"
+      className={`inline-flex items-center whitespace-nowrap border border-line/85 bg-surface/95 font-medium uppercase text-fg shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--btn-bg)] hover:bg-[var(--btn-bg)] hover:text-[var(--btn-fg)] ${sizeClasses} ${className}`}
+      aria-label="Bekijk in je kamer"
     >
-      <Icon name="eye" size={size === 'gallery' ? 14 : 12} />
-      <span>Bekijk in jouw ruimte</span>
+      <Icon name="eye" size={isGallery ? 13 : 12} />
+      <span>{label}</span>
     </Link>
   );
 }

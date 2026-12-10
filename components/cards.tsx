@@ -48,8 +48,8 @@ export function ProductCard({ product, surface = false, interactive = true, prio
   const { desktopPill, mobileToggle } = getHoverLabels(product);
 
   return (
-    <article className={`group relative flex flex-col gap-4 ${soldOut ? 'opacity-60' : ''}`}>
-      <div className="relative aspect-[4/5] border border-frame p-[14px] transition-colors group-hover:border-outline group-hover:bg-surface flex flex-col">
+    <article className={`group relative flex flex-col ${soldOut ? 'opacity-60' : ''}`}>
+      <div className="relative flex aspect-[4/5] flex-col border border-frame p-3 transition-colors group-hover:border-outline group-hover:bg-surface sm:p-[14px]">
         <Link href={`/product/${product.slug}`} className="relative flex-1 overflow-hidden" aria-label={product.name}>
           <ImageBox
             src={primarySrc}
@@ -57,7 +57,7 @@ export function ProductCard({ product, surface = false, interactive = true, prio
             caption={product.image_caption}
             variant={surface ? 'surface' : 'default'}
             className="absolute inset-0 group-hover:items-center group-hover:justify-center"
-            sizes="(max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"
+            sizes="(max-width: 639px) 100vw, (max-width: 1199px) 50vw, 33vw"
             priority={priority}
             placeholderIndex={placeholderIndexForKey(product.slug)}
           />
@@ -73,11 +73,11 @@ export function ProductCard({ product, surface = false, interactive = true, prio
                     ? 'opacity-100'
                     : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
                 }`}
-                sizes="(max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"
+                sizes="(max-width: 639px) 100vw, (max-width: 1199px) 50vw, 33vw"
                 placeholderIndex={placeholderIndexForKey(product.slug)}
               />
               <span
-                className={`pointer-events-none absolute bottom-3 left-3 z-10 max-w-[calc(100%-24px)] truncate border border-line/90 bg-surface/95 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[.12em] text-fg transition-opacity duration-300 ${
+                className={`pointer-events-none absolute bottom-3 left-3 z-10 hidden max-w-[calc(100%-24px)] truncate border border-line/90 bg-surface/95 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[.12em] text-fg transition-opacity duration-300 lg:inline-block ${
                   showStyled
                     ? 'opacity-100'
                     : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
@@ -110,28 +110,37 @@ export function ProductCard({ product, surface = false, interactive = true, prio
           </button>
         )}
 
-        {interactive && !soldOut && <QuickAdd product={product} />}
-        <ProductBadge product={product} className="absolute left-5 top-5 z-10 sm:left-6 sm:top-6" />
-        <div className="absolute right-5 top-5 z-20 sm:right-6 sm:top-6">
+        <ProductBadge product={product} className="absolute left-4 top-4 z-10 sm:left-5 sm:top-5" />
+        <div className="absolute right-4 top-4 z-20 sm:right-5 sm:top-5">
           <VisualizerImageBanner slug={product.slug} size="card" />
         </div>
       </div>
-      <div className="flex flex-col gap-[6px]">
+
+      <div className="flex flex-1 flex-col gap-1.5 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="label truncate text-muted">{product.material_label}</div>
+          <div className="label min-w-0 truncate text-muted">{product.material_label}</div>
           {interactive && <WishButton slug={product.slug} className="shrink-0" />}
         </div>
-        <h3 className="product-name"><Link href={`/product/${product.slug}`} className="hover:text-accent">{product.name}</Link></h3>
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] price">{soldOut ? 'Binnenkort weer' : euro(product.price)}</span>
+        <h3 className="line-clamp-2 font-display text-[18px] leading-snug text-fg sm:text-[19px]">
+          <Link href={`/product/${product.slug}`} className="hover:text-accent">
+            {product.name}
+          </Link>
+        </h3>
+        <div className="mt-0.5 flex items-center justify-between gap-2">
+          <span className="price text-[15px] text-fg">{soldOut ? 'Binnenkort weer' : euro(product.price)}</span>
           {product.colors.length > 1 && (
-            <span className="flex gap-[6px]">
+            <span className="flex shrink-0 gap-[6px]">
               {product.colors.map((c) => (
                 <span key={c.name} title={c.name} className="swatch-sm" style={{ background: c.hex, boxShadow: 'inset 0 0 0 1px var(--line)' }} />
               ))}
             </span>
           )}
         </div>
+        {interactive && !soldOut && (
+          <div className="mt-auto pt-1">
+            <QuickAdd product={product} />
+          </div>
+        )}
       </div>
     </article>
   );

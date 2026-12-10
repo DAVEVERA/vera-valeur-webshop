@@ -119,8 +119,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <h2 className="h3">Compleet de <i>compositie</i></h2>
             <Link href="/collectie/vazen" className="text-link">Alle vazen →</Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
-            {complete.map((p) => <ProductCard key={p.slug} product={p} />)}
+          <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
+            {complete.slice(0, 3).map((p) => <ProductCard key={p.slug} product={p} />)}
           </div>
         </section>
       )}
