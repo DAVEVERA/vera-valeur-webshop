@@ -24,6 +24,7 @@ from PIL import Image, ImageOps
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_IMG_DIR = REPO_ROOT / "public" / "images" / "bloominggood"
 OUT_JSON_PATH = REPO_ROOT / "lib" / "bloominggood-catalog.json"
+PREMIUM_COPY_PATH = REPO_ROOT / "lib" / "premium-catalog-copy.json"
 LOCAL_CACHE_DIR = Path(r"C:\BloomingGood")
 
 BASE_URL = "https://bloominggood.nl"
@@ -34,6 +35,37 @@ WEBP_QUALITY = 78
 HEADERS = {
     "Accept": "application/json,text/plain,*/*",
 }
+
+
+def premium_image_roles(slug: str, category: str, count: int) -> list[str]:
+    """Return stable, content-led image roles for known premium products."""
+    if slug == "kunstkerstboom":
+        return ["vrijstaand", "in-interieur", "met-decoratie", "zonder-decoratie"][:count]
+    if "kerstkrans" in slug or slug == "kunst-kerstkrans-klein":
+        return ["vrijstaand", "aan-voordeur"][:count]
+    if category == "vazen":
+        special = {
+            "vase-18": ["vrijstaand", "detail-glas", "detail-opening", "met-boeket"],
+            "vase-23": ["vrijstaand"],
+            "vase-44": ["vrijstaand", "in-interieur", "met-boeket"],
+            "vase-54": ["vrijstaand", "detail-opening", "detail-ribben", "met-boeket"],
+            "vase-55": ["vrijstaand", "detail-opening", "detail-textuur", "met-boeket"],
+            "vase-56": ["vrijstaand", "detail-opening"],
+            "vase-57": ["vrijstaand", "detail-relief", "bodemdetail"],
+            "vase-58": ["vrijstaand", "bodemdetail"],
+            "vase-59": ["vrijstaand", "detail-glazuur"],
+        }
+        return special.get(slug, ["vrijstaand", "in-interieur-1", "in-interieur-2", "met-boeket"])[:count]
+    detail_fourth = {
+        "kunstboeket-fw04", "kunstboeket-ss10", "kunstboeket-ss28",
+        "kunstboeket-ss36", "kunstboeket-mc02", "kunstboeket-mc16",
+        "kunstboeket-mc30", "zijden-boeket-mc-36", "kunstboeket-ss37",
+        "kunstboeket-mc03",
+    }
+    roles = ["studio-compositie", "in-interieur", "studio-variant"]
+    if count >= 4:
+        roles.append("bloemdetail" if slug in detail_fourth else "alternatieve-presentatie")
+    return roles[:count]
 
 # Key collections used for accurate category & season tagging
 TARGET_COLLECTIONS = [
@@ -343,6 +375,11 @@ def download_and_convert_webp(
 
 def main() -> int:
     OUT_IMG_DIR.mkdir(parents=True, exist_ok=True)
+    premium_copy: dict[str, dict[str, Any]] = (
+        json.loads(PREMIUM_COPY_PATH.read_text(encoding="utf-8"))
+        if PREMIUM_COPY_PATH.is_file()
+        else {}
+    )
     cache_entries, local_files = load_local_cache_index()
     print(f"[info] Local cache: {len(cache_entries)} images.json entries, {len(local_files)} downloaded files", flush=True)
 
@@ -466,6 +503,12 @@ def main() -> int:
             else:
                 desc = f"{name} — met de hand samengesteld zijden bloemstuk uit het Vera & Valeur atelier."
 
+        premium = premium_copy.get(slug, {})
+        name = str(premium.get("name") or name)
+        desc = str(premium.get("description") or desc)
+        height_cm = float(premium.get("height_cm", height_cm))
+        material_label = material_label.replace(" & ", " en ")
+
         # Parse variants & price in euro cents
         variants_out: list[dict[str, Any]] = []
         prices: list[int] = []
@@ -501,8 +544,10 @@ def main() -> int:
             continue
 
         img_jobs: list[tuple[str, Path, str]] = []
-        for idx, url in enumerate(selected_urls, start=1):
-            fname = f"{slug}-{idx}.webp"
+        image_roles = premium_image_roles(slug, category, len(selected_urls))
+        asset_stem = str(premium.get("asset_stem") or slug)
+        for idx, (url, role) in enumerate(zip(selected_urls, image_roles, strict=True), start=1):
+            fname = f"{asset_stem}-{role}.webp" if premium else f"{slug}-{idx}.webp"
             dest = OUT_IMG_DIR / fname
             public_url = f"/images/bloominggood/{fname}"
             img_jobs.append((url, dest, public_url))

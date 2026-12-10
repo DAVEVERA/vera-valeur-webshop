@@ -69,28 +69,28 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Vase Ondine",
         "category": "vazen",
         "material": "Mondgeblazen glas, licht getint, golvend silhouet, 38 cm hoog",
-        "images": ["/images/vazen/lege-geometrische-facetvaas-pastel-1.png"],
+        "images": ["/images/vazen/vase-facette-poudre-vrijstaand.png"],
     },
     {
         "slug": "vase-colonne",
         "name": "Vase Colonne",
         "category": "vazen",
         "material": "Sculpturale zuilvaas uit gezoet Romeins travertin, 52 cm hoog",
-        "images": ["/images/bloemstukken/travertijnvaas-met-luchtig-boeket-2.png"],
+        "images": ["/images/bloemstukken/coupe-nocturne-landschap.png"],
     },
     {
         "slug": "bol-ombre",
         "name": "Bol Ombre",
         "category": "vazen",
         "material": "Bolvormige vaas in mondgeblazen rookglas met zacht kleurverloop, 24 cm hoog",
-        "images": ["/images/vazen/lege-geometrische-facetvaas-pastel-2.png"],
+        "images": ["/images/vazen/vase-facette-sauge-vrijstaand.png"],
     },
     {
         "slug": "vase-fumee",
         "name": "Vase Fumée",
         "category": "vazen",
         "material": "Slanke vaas in mondgeblazen rookglas met heldere glazen kraag, 44 cm hoog",
-        "images": ["/images/vazen/lege-geometrische-facetvaas-pastel-4.png"],
+        "images": ["/images/vazen/vase-facette-terracotta-vrijstaand.png"],
     },
     # 7 curated zijden-bloemen
     {
@@ -98,7 +98,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Pivoine Sauvage",
         "category": "zijden-bloemen",
         "material": "Zeven zijden pioenrozen in oud-roze en poeder, 62 cm hoog",
-        "images": ["/images/bloemstukken/roze-geometrische-facetvaas-met-pioenrozen-en-anemonen.png"],
+        "images": ["/images/bloemstukken/pivoine-rosee-portret.png"],
         "preferred_vase": "vase-ondine",
     },
     {
@@ -106,7 +106,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Rose de Mai",
         "category": "zijden-bloemen",
         "material": "Twaalf zijden tuinrozen in warme oud-roze en poedertinten, 48 cm hoog",
-        "images": ["/images/bloemstukken/rozenautumn.png"],
+        "images": ["/images/bloemstukken/roseraie-sepia-portret.png"],
         "preferred_vase": "bol-ombre",
     },
     {
@@ -114,7 +114,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Orchidée Blanche",
         "category": "zijden-bloemen",
         "material": "Twee takken witte zijden phalaenopsis orchidee, 58 cm hoog",
-        "images": ["/images/bloemstukken/boeket-orchidee-lisianthus-hazenstaartgras-creme-vaas.png"],
+        "images": ["/images/bloemstukken/orchidee-poudre-landschap.png"],
         "preferred_vase": "vase-colonne",
     },
     {
@@ -122,7 +122,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Hortensia Poudré",
         "category": "zijden-bloemen",
         "material": "Drie volle zijden hortensiakoppen in poederroze met zachtgroen hart, 50 cm hoog",
-        "images": ["/images/bloemstukken/smalltensia.png"],
+        "images": ["/images/bloemstukken/aube-bleue-portret-2.png"],
         "preferred_vase": "vase-ondine",
     },
     {
@@ -130,7 +130,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Lys Martagon",
         "category": "zijden-bloemen",
         "material": "Vijf stelen zijden Turkse lelies in oud-roze en crème, 74 cm hoog",
-        "images": ["/images/bloemstukken/minimalcalla.png"],
+        "images": ["/images/bloemstukken/calla-ivoire-portret-2.png"],
         "preferred_vase": "vase-fumee",
     },
     {
@@ -138,7 +138,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Branche de Cerisier",
         "category": "zijden-bloemen",
         "material": "Drie hoge takken zijden kersenbloesem in zacht blush-roze, 90 cm hoog",
-        "images": ["/images/bloemstukken/creme-bolvaas-met-witte-callas-en-bloesemtak.png"],
+        "images": ["/images/bloemstukken/calla-ivoire-portret.png"],
         "preferred_vase": "vase-colonne",
     },
     {
@@ -146,7 +146,7 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Renoncule Pâle",
         "category": "zijden-bloemen",
         "material": "Negen zijden ranonkels in crème tot zacht abrikoos, 42 cm hoog",
-        "images": ["/images/bloemstukken/terracotta-geometrische-facetvaas-met-klaprozen-en-ranonkels.png"],
+        "images": ["/images/bloemstukken/papaver-terracotta-portret.png"],
         "preferred_vase": "vase-ondine",
     },
     # 3 curated schalen-displays
@@ -155,21 +155,21 @@ CURATED_TARGET_PRODUCTS: list[dict[str, Any]] = [
         "name": "Coupe Lune",
         "category": "schalen-displays",
         "material": "Lage handgevormde keramieken schaal op voet met mat glazuur, 34 cm doorsnede",
-        "images": ["/images/schalen/lila-geometrische-keramiek-schaal.png"],
+        "images": ["/images/schalen/coupe-lune-vrijstaand.png"],
     },
     {
         "slug": "plateau-laiton",
         "name": "Plateau Laiton",
         "category": "schalen-displays",
         "material": "Rond plateau van geborsteld massief messing op drie lage voeten, 48 cm doorsnede",
-        "images": ["/images/vazen/terracotta-plateau-kaarsen-droogbloemen.jpg"],
+        "images": ["/images/vazen/plateau-terracotta-gestyled.jpg"],
     },
     {
         "slug": "coupe-travertin",
         "name": "Coupe Travertin",
         "category": "schalen-displays",
         "material": "Ondiepe ronde schaal uit één stuk natuurlijk travertin, 40 cm doorsnede",
-        "images": ["/images/schalen/beige-travertijn-ronde-schaal-met-facetrand.png"],
+        "images": ["/images/schalen/coupe-travertin-vrijstaand.png"],
     },
 ]
 

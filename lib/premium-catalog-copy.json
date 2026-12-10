@@ -1,0 +1,357 @@
+{
+  "luxe-kunst-kerstkrans-klein-30-cm-blauwe-bes": {
+    "name": "Couronne Baie Bleue",
+    "asset_stem": "couronne-baie-bleue",
+    "description": "Compacte winterkrans met cederachtig groen, dennenappels en blauwe bessen. Het donkergroene lint maakt de compositie geschikt voor een deur, wand of kastfront."
+  },
+  "kunst-kerstkrans-klein": {
+    "name": "Couronne Rubis",
+    "asset_stem": "couronne-rubis",
+    "description": "Compacte winterkrans met gelaagd naaldgroen, dennenappels en rode bessen. Afgewerkt met een lang donkergroen lint."
+  },
+  "kunst-kerstkrans-groot-61-cm": {
+    "name": "Couronne Jardin d’Hiver",
+    "asset_stem": "couronne-jardin-hiver",
+    "description": "Luchtige winterkrans met lange dennentakken, eucalyptus, rode bessen en dennenappels. De open opbouw geeft het stuk een natuurlijke, ruimtelijke lijn."
+  },
+  "luxe-kunst-kerstkrans-67-cm-k09": {
+    "name": "Couronne Pinède",
+    "asset_stem": "couronne-pinede",
+    "description": "Volle krans van diep- en frisgroen naaldwerk met verspreide dennenappels. Het satijnen lint en de royale diameter geven de compositie een statige presentatie."
+  },
+  "luxe-kunst-kerstkrans-70-cm-k08": {
+    "name": "Couronne Sauge",
+    "asset_stem": "couronne-sauge",
+    "description": "Royale krans van grijsgroen naaldwerk met een losse, bijna botanische vorm. Het koele kleurbeeld past bij steen, hout en rustige winterinterieurs."
+  },
+  "luxe-kunst-kerstkrans-lampjes-60-cm-k07": {
+    "name": "Couronne Lumière",
+    "asset_stem": "couronne-lumiere",
+    "description": "Volle donkergroene krans met gelijkmatig verdeelde warmwitte lichtpunten. Het lange satijnen lint houdt de presentatie rustig en grafisch."
+  },
+  "kunstkerstboom": {
+    "name": "Sapin Atelier",
+    "asset_stem": "sapin-atelier",
+    "description": "Slanke kunstkerstboom met open takverdeling en genuanceerd naaldgroen. Mooi ongedecoreerd of met een kleine selectie glazen ornamenten."
+  },
+  "kunstboeket-fw31": {
+    "name": "Jardin Grenat",
+    "asset_stem": "jardin-grenat",
+    "description": "Hoog zijden boeket met fuchsia ridderspoor, roze rozen, bordeaux accenten en bleke siergrassen. De asymmetrische opbouw geeft de compositie een uitgesproken verticale lijn."
+  },
+  "zijden-boeket-fw-38": {
+    "name": "Améthyste Sauvage",
+    "asset_stem": "amethyste-sauvage",
+    "description": "Weelderige compositie met lila ridderspoor, oudroze hortensia, paarse allium en koraalkleurige bloemen. Het rijke kleurverloop loopt van zacht lila naar diep wijnrood."
+  },
+  "zijden-boeket-fw-40": {
+    "name": "Feu d’Automne",
+    "asset_stem": "feu-automne",
+    "description": "Vol boeket in oranje, fuchsia en bordeaux met hortensia, dahlia, chrysant en luchtige bloemtakken. De compacte basis en hoge accenten zorgen voor een monumentaal silhouet."
+  },
+  "kunstboeket-fw04": {
+    "name": "Rouge Atelier",
+    "asset_stem": "rouge-atelier",
+    "description": "Expressief zijden boeket met roestkleurige chrysant, ranonkels, roze lelies en donkere besachtige takken. Warme rood- en oranjetonen worden in balans gebracht door zachtroze bloemen."
+  },
+  "kunstboeket-fw25": {
+    "name": "Rose Sépia",
+    "asset_stem": "rose-sepia",
+    "description": "Luchtig boeket met bordeaux pioen, perzikkleurige ranonkels en fijne roze bloemtakken. Eucalyptus en gedempt groen geven de compositie een rustige basis."
+  },
+  "kunstboeket-fw27": {
+    "name": "Ambre Ardent",
+    "asset_stem": "ambre-ardent",
+    "description": "Warm boeket met oranje en rode bloemen, zalmroze papavers en donkere bladaccenten. De verticale takken versterken het vurige kleurverloop."
+  },
+  "kunstboeket-fw30": {
+    "name": "Velours Pourpre",
+    "asset_stem": "velours-pourpre",
+    "description": "Gelaagde compositie van bordeaux pioen, lila ridderspoor, roze rozen en zachtgroene accenten. De diepe paarstinten geven het boeket een fluweelachtig karakter."
+  },
+  "zijden-boeket-fw-34": {
+    "name": "Herbier Doré",
+    "asset_stem": "herbier-dore",
+    "description": "Botanisch boeket in crème, olijfgroen en zacht oker, opgebouwd met siergrassen, zaaddozen en fijne bloemtakken. De lage kleurcontrasten leggen de nadruk op vorm en textuur."
+  },
+  "zijden-boeket-fw-35": {
+    "name": "Corail d’Automne",
+    "asset_stem": "corail-automne",
+    "description": "Open compositie met koraalrode papavers, ranonkels, donkere chrysant en roze allium. De ruime plaatsing van de stelen maakt het boeket licht en grafisch."
+  },
+  "zijden-boeket-fw-36": {
+    "name": "Terre Brûlée",
+    "asset_stem": "terre-brulee",
+    "description": "Rijk herfstboeket met oranje papavers, oudroze hortensia, okergeel duizendblad en decoratieve zaaddozen. De aardse tinten vormen een warm, gelaagd geheel."
+  },
+  "zijden-boeket-fw-37": {
+    "name": "Éclat Grenat",
+    "asset_stem": "eclat-grenat",
+    "description": "Compact boeket met zalmroze papaver, diepe bordeaux bloem en lange pluimgrassen. De sobere bezetting geeft iedere steel zichtbaar ruimte."
+  },
+  "zijden-boeket-fw-39": {
+    "name": "Lin Sauvage",
+    "asset_stem": "lin-sauvage",
+    "description": "Veldachtige compositie in crème, poederroze en gedempt groen met hortensia, ranonkels en siergrassen. De matte tinten en losse lijn geven het boeket een verfijnde rust."
+  },
+  "zijden-boeket-fw-41": {
+    "name": "Velours Fuchsia",
+    "asset_stem": "velours-fuchsia",
+    "description": "Krachtige compositie met fuchsia vingerhoedskruid, bordeaux hortensia, rode ranonkels en roze allium. De hoge bloemtakken geven het boeket een uitgesproken verticale beweging."
+  },
+  "vase-12": {
+    "name": "Vase Plissé",
+    "asset_stem": "vase-plisse",
+    "height_cm": 26,
+    "description": "Witte keramieken vaas met geplooide bolvoet en slanke, geribbelde hals. De smalle opening ondersteunt kleine en middelgrote boeketten."
+  },
+  "vase-13": {
+    "name": "Vase Plissé Bas",
+    "asset_stem": "vase-plisse-bas",
+    "height_cm": 21,
+    "description": "Compacte witte keramieken vaas met een ronde geplooide voet en korte geribbelde hals. Ontworpen voor een klein boeket of enkele markante stelen."
+  },
+  "vase-16": {
+    "name": "Vase Arcade",
+    "asset_stem": "vase-arcade",
+    "height_cm": 27.5,
+    "description": "Crèmekleurige keramieken vaas met verdiept boogreliëf en een cilindrische vorm. Het matte oppervlak geeft het geometrische patroon extra diepte."
+  },
+  "vase-17": {
+    "name": "Vase Arcature",
+    "asset_stem": "vase-arcature",
+    "height_cm": 33.5,
+    "description": "Hoge crèmekleurige keramieken vaas met ritmisch boogreliëf. De smalle opening houdt lange, volle boeketten compact bij elkaar."
+  },
+  "vase-18": {
+    "name": "Vase Ambre",
+    "asset_stem": "vase-ambre",
+    "height_cm": 28,
+    "description": "Mondgeblazen amberkleurige vaas met verticale glasribben en een organisch gevormde rand. Het dikke glas vangt licht in goud- en honingtinten."
+  },
+  "vase-23": {
+    "name": "Vase Encre",
+    "asset_stem": "vase-encre",
+    "height_cm": 40,
+    "description": "Hoge vaas van rookgrijs glas met een donkere, schuin gesneden hals. De brede schouders en smalle opening geven lange takken een heldere lijn."
+  },
+  "vase-24": {
+    "name": "Vase Albâtre",
+    "asset_stem": "vase-albatre",
+    "height_cm": 34,
+    "description": "Royale keramieken vaas in gebroken wit met een licht korrelige, steenachtige huid. De rustige cilindervorm biedt ruimte aan middelgrote en volle boeketten."
+  },
+  "vase-29": {
+    "name": "Vase Craie",
+    "asset_stem": "vase-craie",
+    "height_cm": 20.5,
+    "description": "Compacte keramieken vaas in krijtwit met een zachte schouder en kleine uitlopende hals. Geschikt voor een klein veldboeket of enkele tulpen."
+  },
+  "vase-43": {
+    "name": "Vase Sauge",
+    "asset_stem": "vase-sauge",
+    "height_cm": 30,
+    "description": "Glanzend saliegroene keramieken vaas met brede schouders en een korte cilindrische hals. De gesloten vorm vormt een rustig tegengewicht voor luchtige boeketten."
+  },
+  "vase-44": {
+    "name": "Vase Poudre",
+    "asset_stem": "vase-poudre",
+    "height_cm": 30,
+    "description": "Glanzend poederroze keramieken vaas met een volle, afgeronde vorm. De zachte kleur combineert met zowel pasteltinten als diepe bordeaux accenten."
+  },
+  "vase-48": {
+    "name": "Vase Fumé Haut",
+    "asset_stem": "vase-fume-haut",
+    "height_cm": 30,
+    "description": "Hoge mondgeblazen vaas van taupekleurig rookglas met subtiele facetten. De transparante vorm laat stelen zichtbaar onderdeel van de compositie zijn."
+  },
+  "vase-49": {
+    "name": "Vase Fumé Bas",
+    "asset_stem": "vase-fume-bas",
+    "height_cm": 20,
+    "description": "Lage bolvaas van taupekleurig rookglas met zachte facetten. De brede buik en kleine opening zijn geschikt voor compacte boeketten."
+  },
+  "vase-50": {
+    "name": "Vase Dune",
+    "asset_stem": "vase-dune",
+    "height_cm": 28,
+    "description": "Beige keramieken vaas met een golvend verticaal reliëf en matte afwerking. Het sculpturale oppervlak geeft ook zonder bloemen een duidelijke aanwezigheid."
+  },
+  "vase-51": {
+    "name": "Vase Minuit",
+    "asset_stem": "vase-minuit",
+    "height_cm": 28,
+    "description": "Donkerblauwe keramieken vaas met diep golvend reliëf en glanzend glazuur. Lichtaccenten benadrukken de verticale lijnen van de vorm."
+  },
+  "vase-54": {
+    "name": "Vase Onyx",
+    "asset_stem": "vase-onyx",
+    "height_cm": 27,
+    "description": "Zwarte keramieken vaas met glanzende, organische ribben en een asymmetrische opening. De diepe glans geeft de compacte vorm een grafisch silhouet."
+  },
+  "vase-55": {
+    "name": "Vase Colonnade",
+    "asset_stem": "vase-colonnade",
+    "height_cm": 27.5,
+    "description": "Cilindrische crèmekleurige vaas met fijne verticale cannelures en een afgeronde bovenzijde. De matte textuur houdt de vorm ingetogen."
+  },
+  "vase-56": {
+    "name": "Vase Galet",
+    "asset_stem": "vase-galet",
+    "height_cm": 25,
+    "description": "Ronde crèmekleurige keramieken vaas met een brede buik en omgeslagen halsrand. De eenvoudige vorm is geschikt voor zachte, compacte boeketten."
+  },
+  "vase-57": {
+    "name": "Vase Émeraude",
+    "asset_stem": "vase-emeraude",
+    "height_cm": 31,
+    "description": "Donkergroene keramieken vaas met een hoog diamantreliëf en glanzend glazuur. Het patroon geeft de vaas een uitgesproken ambachtelijke textuur."
+  },
+  "vase-58": {
+    "name": "Vase Brume",
+    "asset_stem": "vase-brume",
+    "height_cm": 22.5,
+    "description": "Compacte keramieken vaas met horizontale banen in wit, grijs en nevelblauw. De zachte overgangen geven het handgeschilderde oppervlak een rustig ritme."
+  },
+  "vase-59": {
+    "name": "Vase Ruban",
+    "asset_stem": "vase-ruban",
+    "height_cm": 26,
+    "description": "Ovale keramieken vaas met verticale banen in nachtblauw, oudroze, ivoor en oker. De handgeschilderde strepen maken ieder aanzicht anders."
+  },
+  "kunstboeket-ss10": {
+    "name": "Jardin Exotique",
+    "asset_stem": "jardin-exotique",
+    "description": "Hoog boeket met paradijsvogelbloem, paarse ridderspoor, zonnebloemen en fuchsia accenten. De uitgesproken kleuren en verticale lijn geven de compositie een exotisch karakter."
+  },
+  "kunstboeket-ss22": {
+    "name": "Été Opulent",
+    "asset_stem": "ete-opulent",
+    "description": "Royale zomerse compositie met roze dahlia, oranje gladiolen, groene hortensia en lila bloemtakken. Siergrassen verlengen het silhouet en houden het geheel luchtig."
+  },
+  "kunstboeket-ss28": {
+    "name": "Verdure Sculpturale",
+    "asset_stem": "verdure-sculpturale",
+    "description": "Monumentale groene compositie van hortensia, eucalyptus, hangend blad en zachte siergrassen. De verschillende bladstructuren zorgen voor diepte zonder sterke kleurcontrasten."
+  },
+  "kunstboeket-ss36": {
+    "name": "Azur Solaire",
+    "asset_stem": "azur-solaire",
+    "description": "Stralend boeket met gele rozen, blauwe korenbloemen, witte hortensia en oranje paradijsvogelbloem. Het contrast tussen azuur en geel bepaalt het frisse kleurbeeld."
+  },
+  "zijden-boeket-xl-ss-51": {
+    "name": "Fuchsia Majesté",
+    "asset_stem": "fuchsia-majeste",
+    "description": "Hoog zijden boeket met fuchsia gloriosa, paarse ridderspoor, roze lelie en donkere allium. De verticale opbouw en verzadigde kleuren geven de compositie een statige uitstraling."
+  },
+  "kunstboeket-gift-02": {
+    "name": "Bleu des Champs",
+    "asset_stem": "bleu-des-champs",
+    "description": "Klein veldboeket met blauwe korenbloemen, lila agapanthus, clematis en fijne lavendelstelen. De open plaatsing houdt de compositie licht."
+  },
+  "kunstboeket-mc01": {
+    "name": "Sakura Rose",
+    "asset_stem": "sakura-rose",
+    "description": "Sculpturale compositie van donkere takken met zachtroze kersenbloesem. De brede kroon en zichtbare takstructuur geven het boeket een architectonische vorm."
+  },
+  "kunstboeket-mc02": {
+    "name": "Sakura Blanc",
+    "asset_stem": "sakura-blanc",
+    "description": "Sculpturale compositie van donkere takken met witte kersenbloesem en jonge knoppen. De lichte bloesem contrasteert helder met het grafische takwerk."
+  },
+  "kunstboeket-mc07": {
+    "name": "Papaver Poudré",
+    "asset_stem": "papaver-poudre",
+    "description": "Luchtig boeket van papavers in zachtroze, perzik, geel en koraal. De gebogen stelen en verschillende bloeistadia geven de compositie een natuurlijke beweging."
+  },
+  "kunstboeket-mc16": {
+    "name": "Renoncule Poudrée",
+    "asset_stem": "renoncule-poudree",
+    "description": "Romantische compositie van roze en perzikkleurige ranonkels met eucalyptus. Volle bloemhoofden worden afgewisseld met luchtig grijsgroen blad."
+  },
+  "kunstboeket-mc30": {
+    "name": "Pivoine Rosée",
+    "asset_stem": "pivoine-rosee",
+    "description": "Compact boeket van roze pioenrozen in verschillende bloeistadia. De gelaagde bloembladen en het beperkte kleurpalet geven het stuk een rustige weelde."
+  },
+  "zijden-boeket-mc-36": {
+    "name": "Lys Opalin",
+    "asset_stem": "lys-opalin",
+    "description": "Boeket van witte lelies met een zachtroze hart en frisgroen blad. De lange stelen en open kelken vormen een helder, klassiek silhouet."
+  },
+  "zijden-boeket-pb02": {
+    "name": "Pivoine Ivoire",
+    "asset_stem": "pivoine-ivoire",
+    "description": "Compact boeket van ivoorwitte pioenrozen met knoppen en donker blad. De stevige bloemvormen geven de kleine compositie een sculpturaal karakter."
+  },
+  "kunstboeket-ss02": {
+    "name": "Chromatique",
+    "asset_stem": "chromatique",
+    "description": "Grafisch boeket met oranje gloriosa, blauwe clematis, gele orchideeën en felroze accenten. De contrasterende kleuren blijven in balans door de open stelenstructuur."
+  },
+  "kunstboeket-ss06": {
+    "name": "Jardin Corail",
+    "asset_stem": "jardin-corail",
+    "description": "Veldachtige compositie met oranje ranonkels, roze bloemtakken, lila accenten en fijn groen. De warme kleuren worden luchtig over verschillende hoogtes verdeeld."
+  },
+  "kunstboeket-ss09": {
+    "name": "Pourpre Botanique",
+    "asset_stem": "pourpre-botanique",
+    "description": "Weelderig boeket met paarse allium, lila ridderspoor, bordeaux hortensia en zachte roze bloemen. De hoge aren en donkere basis geven het stuk diepte."
+  },
+  "kunstboeket-ss12": {
+    "name": "Flamme Rosée",
+    "asset_stem": "flamme-rosee",
+    "description": "Expressief boeket met oranje gloriosa, roze dahlia, rozen en fijne schermbloemen. De vurige bloemblaadjes vormen een sterk contrast met de poederroze basis."
+  },
+  "kunstboeket-ss37": {
+    "name": "Été Flamboyant",
+    "asset_stem": "ete-flamboyant",
+    "description": "Royale compositie met gloriosa, tulpen, roze dahlia en zalmkleurige ranonkels. De warme bloemen waaieren breed uit boven een compacte groene basis."
+  },
+  "zijden-boeket-ss-43": {
+    "name": "Prairie Pastel",
+    "asset_stem": "prairie-pastel",
+    "description": "Luchtig veldboeket met ranonkels, korenbloemen, ridderspoor en kleine schermbloemen. Rood, blauw, geel en roze zijn in fijne accenten over de compositie verdeeld."
+  },
+  "zijden-boeket-ss-45": {
+    "name": "Jardin Solaire",
+    "asset_stem": "jardin-solaire",
+    "description": "Kleurrijk veldboeket met gele bloemen, oranje papavers, lila ridderspoor en fuchsia accenten. De open vorm geeft iedere kleur een eigen plaats."
+  },
+  "zijden-boeket-ss-46": {
+    "name": "Rosée du Matin",
+    "asset_stem": "rosee-du-matin",
+    "description": "Zachte compositie van zalmroze dahlia, ranonkels, kleine roosjes en frisgroen blad. De lichte tinten en fijne vertakkingen geven het boeket een ochtendfris karakter."
+  },
+  "zijden-boeket-ss-47": {
+    "name": "Floraison Royale",
+    "asset_stem": "floraison-royale",
+    "description": "Royaal boeket met zalmroze dahlia, witte lelies, paarse ridderspoor en bordeaux allium. De diepe accenten geven structuur aan het zachte pastelpalet."
+  },
+  "zijden-tulpen-boeket-tt-25": {
+    "name": "Tulipe Soleil",
+    "asset_stem": "tulipe-soleil",
+    "description": "Helder boeket van gele tulpen met natuurlijk gebogen stelen en frisgroen blad. De eenvoudige monocompositie legt alle nadruk op lijn en kleur."
+  },
+  "kunstboeket-vg01": {
+    "name": "Tournesol d’Or",
+    "asset_stem": "tournesol-or",
+    "description": "Klein boeket van zonnebloemen in verschillende bloeistadia. De gele bloemblaadjes en donkere harten vormen een direct, grafisch kleurcontrast."
+  },
+  "kunstboeket-mc03": {
+    "name": "Magnolia Neige",
+    "asset_stem": "magnolia-neige",
+    "description": "Royale magnoliacompositie met witte bloemen, zachte knoppen en grillige donkere takken. De brede vertakking maakt het boeket geschikt voor een ruime, rustige plek."
+  },
+  "zijden-boeket-mc-37": {
+    "name": "Magnolia Ivoire",
+    "asset_stem": "magnolia-ivoire",
+    "description": "Luchtige compositie van magnoliatakken met ivoorwitte bloemen en gesloten knoppen. De open takstructuur geeft het stuk een ingetogen, sculpturale lijn."
+  },
+  "kunstboeket-ss08": {
+    "name": "Prairie Joyeuse",
+    "asset_stem": "prairie-joyeuse",
+    "description": "Vrolijk veldboeket met papavers, gele schermbloemen, blauwe korenbloemen en lila accenten. De speelse stelenverdeling houdt de compositie licht en natuurlijk."
+  }
+}
