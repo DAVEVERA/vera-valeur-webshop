@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { Icon } from './Icon';
 import { Newsletter } from './Newsletter';
 import { ThemeToggle } from './ThemeToggle';
-import { Wordmark } from './Wordmark';
+import { Medallion } from './Medallion';
 
 const cols = [
   { title: 'Winkel', links: [['Zijden bloemen', '/collectie/zijden-bloemen'], ['Botanicals', '/collectie/botanicals'], ['Vazen & Schalen', '/collectie/vazen'], ['Alle stukken', '/collectie']] },
   { title: 'Zakelijk', links: [['Botanische wanden', '/zakelijk#maken'], ['Hospitality', '/zakelijk#maken'], ['Seizoensabonnement', '/zakelijk#maken'], ['Offerte', '/zakelijk#offerte']] },
   { title: 'Huis', links: [['Het atelier', '/over-ons'], ['Journal', '/journal'], ['Interieurprojecten', '/zakelijk']] },
-  { title: 'Service', links: [['Bezorging & retour', '/service/bezorging-retour'], ['Verzorging', '/service/verzorging'], ['Afspraak', '/atelier'], ['Contact', '/atelier#contact']] },
+  { title: 'Service', links: [['Bezorging & retour', '/service/bezorging-retour'], ['Verzorging', '/service/verzorging'], ['Contact', 'mailto:atelier@veraetvaleur.nl']] },
 ];
 
 /** Footer · volledig (5f-11) */
@@ -29,7 +29,7 @@ export function FooterFull() {
         ))}
       </div>
       <div className="flex flex-col justify-between gap-8 pt-8 md:flex-row md:items-end" style={{ borderTop: '1px solid var(--band-line)' }}>
-        <Wordmark size={56} tracking=".06em" ampClass="text-band-accent" className="!text-[36px] sm:!text-[56px]" />
+        <Medallion min={56} vw={6} max={72} />
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] text-band-muted">
           <span className="flex gap-4">
             <a href="https://instagram.com" aria-label="Instagram" className="hover:text-band-fg"><Icon name="instagram" /></a>
@@ -48,12 +48,12 @@ export function FooterFull() {
 export function FooterCompact() {
   return (
     <footer className="band wrap flex flex-col justify-between gap-6 py-12 md:flex-row md:items-center" style={{ borderTop: '1px solid var(--band-line)' }}>
-      <Link href="/" aria-label="Home"><Wordmark size={32} ampClass="text-band-accent" /></Link>
+      <Link href="/" aria-label="Vera &amp; Valeur — home"><Medallion min={48} vw={5} max={56} /></Link>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[13px] text-band-muted">
         <Link href="/service/bezorging-retour" className="hover:text-band-fg">Bezorging &amp; retour</Link>
         <Link href="/service/verzorging" className="hover:text-band-fg">Verzorging</Link>
         <Link href="/zakelijk" className="hover:text-band-fg">Zakelijk</Link>
-        <Link href="/atelier#contact" className="hover:text-band-fg">Contact</Link>
+        <a href="mailto:atelier@veraetvaleur.nl" className="hover:text-band-fg">Contact</a>
         <span>© MMXXVI Vera &amp; Valeur</span>
         <ThemeToggle />
       </div>

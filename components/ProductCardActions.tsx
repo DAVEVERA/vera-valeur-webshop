@@ -56,7 +56,9 @@ export function WishButton({ slug, className = '', boxed = false }: { slug: stri
       }}
       className={`${boxed ? 'flex h-14 w-14 items-center justify-center border border-outline text-outline hover:bg-[var(--outline)] hover:text-[var(--btn-fg)] transition-colors' : 'hover:text-accent'} ${className}`}
     >
-      <Icon name="heart" size={20} fill={on ? 'currentColor' : 'none'} />
+      {/* Het botanische hart is een lijntekening zonder vlak; de bewaarde staat
+          tonen we daarom in de accentkleur in plaats van met een vulling. */}
+      <Icon name="heart" size={20} className={on ? 'text-accent' : undefined} />
     </button>
   );
 }

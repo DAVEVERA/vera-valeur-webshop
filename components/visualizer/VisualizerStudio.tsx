@@ -635,7 +635,14 @@ export function VisualizerStudio({
 
   return (
     <div className="wrap pb-24 pt-6 md:pb-28">
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14">
+      {/* Stap 1 staat schermbreed en gecentreerd (Figma 4:2). Zodra er een foto
+          in het spel is klapt de tweekolomsindeling open, zodat de collectie
+          nog steeds parallel aan de upload bladerbaar is. */}
+      <div
+        className={`grid items-start gap-10 ${
+          showJourney ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14' : 'justify-items-center'
+        }`}
+      >
         {/* Linkerkolom: Upload, A-tot-Z voortgang, live analyse, resultaat & configurator */}
         <div className="flex flex-col gap-6">
           <PhotoUploadZone
@@ -670,9 +677,9 @@ export function VisualizerStudio({
                 advies voor uw ruimte? Ons atelier helpt u graag verder.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link href="/atelier" className="btn btn-primary btn-md">
-                  Atelier op afspraak
-                </Link>
+                <a href="mailto:atelier@veraetvaleur.nl" className="btn btn-primary btn-md">
+                  Vraag advies aan
+                </a>
                 <Link href="/collectie" className="btn btn-secondary btn-md">
                   Bekijk collectie
                 </Link>
@@ -833,7 +840,7 @@ export function VisualizerStudio({
                   <span className="label text-accent">Gekozen stuk</span>
                   <p className="product-name mt-0.5 text-fg">
                     {selectedProduct.name} ·{' '}
-                    <span className="font-sans text-[15px] text-fg2">{selectedVariant.name}</span>
+                    <span className="font-text text-[15px] text-fg2">{selectedVariant.name}</span>
                   </p>
                   <p className="caption">
                     Werkelijke hoogte: {selectedVariant.height_cm ?? selectedProduct.height_cm} cm ·
@@ -873,7 +880,8 @@ export function VisualizerStudio({
           )}
         </div>
 
-        {/* Rechterkolom: Altijd direct bladerbaar (parallel aan upload!) */}
+        {/* Rechterkolom: bladerbaar zodra er een foto is gekozen */}
+        {showJourney && (
         <div className="lg:sticky lg:top-24">
           <ProductCatalogPicker
             activeCategory={activeCategory}
@@ -894,6 +902,7 @@ export function VisualizerStudio({
             }}
           />
         </div>
+        )}
       </div>
     </div>
   );

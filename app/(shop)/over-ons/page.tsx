@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FooterCompact } from '@/components/Footer';
 import { ImageBox } from '@/components/ImageBox';
-import { Wordmark } from '@/components/Wordmark';
+import { Medallion } from '@/components/Medallion';
 
 export const metadata: Metadata = {
   title: 'Over ons',
@@ -26,7 +26,10 @@ export default function Page() {
     <>
       <section className="wrap flex flex-col items-center gap-7 pb-20 pt-24 text-center md:pt-28">
         <div className="brandline">Over ons · Sinds MMXXVI</div>
-        <h1><Wordmark size={128} tracking=".02em" className="!text-[clamp(44px,8.9vw,128px)] !leading-[.9]" /></h1>
+        {/* Het medaillon draagt hier het merk; de kop blijft als tekst bestaan
+            voor schermlezers en zoekmachines. */}
+        <h1 className="sr-only">Vera &amp; Valeur</h1>
+        <Medallion min={120} vw={18} max={220} />
         <p className="font-display text-[clamp(28px,2.5vw,36px)] italic leading-[1.2]">Ruimte voor wat leeft. Bloei die blijft.</p>
       </section>
       <section className="wrap pb-24 md:pb-28">
@@ -89,7 +92,7 @@ export default function Page() {
             <h2 className="font-display text-[clamp(38px,3.6vw,52px)] leading-[1.05]">Botanische sfeer, <i>op maat</i></h2>
             <p className="max-w-[420px] text-[16px] leading-[1.65]" style={{ color: 'var(--feature-muted)' }}>Voor kantoor of thuis: een compositie die past bij de ruimte en met de seizoenen kan meebewegen.</p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/atelier" className="btn btn-feature">Maak een afspraak</Link>
+              <a href="mailto:atelier@veraetvaleur.nl" className="btn btn-feature">Neem contact op</a>
               <Link href="/zakelijk" className="btn btn-feature-ghost">Interieurprojecten</Link>
             </div>
           </div>

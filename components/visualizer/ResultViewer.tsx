@@ -355,7 +355,7 @@ export function ResultViewer({
           <span className="label text-accent">{variant.name}</span>
           <h3 className="product-name mt-0.5 text-fg">
             {product.name}{' '}
-            <span className="price font-sans text-[17px] font-normal text-fg2">
+            <span className="price font-text text-[17px] font-normal text-fg2">
               · {euro(variant.priceEur * 100)}
             </span>
           </h3>

@@ -42,7 +42,6 @@ export default async function Page({ searchParams }: { searchParams: { session_i
       ) : null}
       <div className="flex flex-wrap justify-center gap-3 pt-4">
         <Link href="/collectie" className="btn btn-primary">Verder winkelen</Link>
-        <Link href="/atelier" className="btn btn-secondary">Atelier op afspraak</Link>
       </div>
     </div>
   );

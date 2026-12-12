@@ -135,10 +135,13 @@ export function VisualizerNavLink({
   active = false,
   variant = 'desktop',
   tabIndex,
+  className,
 }: {
   active?: boolean;
   variant?: 'desktop' | 'compact' | 'mobile';
   tabIndex?: number;
+  /** Vervangt de standaardklassen van de desktopvariant (bv. voor de navigatiebalk). */
+  className?: string;
 }) {
   const enabled = useVisualizerEnabled();
   if (!enabled) return null;
@@ -166,9 +169,11 @@ export function VisualizerNavLink({
   return (
     <Link
       href="/visualizer"
-      className={`nav-link pb-1 border-b ${
-        active ? 'border-fg' : 'border-transparent hover:border-line'
-      }`}
+      aria-current={active ? 'page' : undefined}
+      className={
+        className ??
+        `nav-link pb-1 border-b ${active ? 'border-fg' : 'border-transparent hover:border-line'}`
+      }
     >
       In jouw interieur
     </Link>

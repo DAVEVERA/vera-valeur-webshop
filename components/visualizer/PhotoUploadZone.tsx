@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/Icon';
 
 const MAX_BYTES = 12 * 1024 * 1024; // 12 MB
@@ -93,38 +94,51 @@ export function PhotoUploadZone({
             setDragging(false);
             validateAndEmit(e.dataTransfer.files?.[0]);
           }}
-          className={`flex flex-col items-center justify-center border border-dashed px-6 py-12 text-center transition-colors sm:py-16 ${
-            dragging ? 'border-outline bg-surface' : 'border-frame bg-surface/70'
-          }`}
+          className="flex flex-col items-center gap-10 py-4 text-center md:gap-12"
         >
-          <span className="label text-accent">Stap 1 · Uw ruimte</span>
-          <h2 className="h5 mt-3 text-fg">
-            Upload een foto van uw <i>interieur</i>
-          </h2>
-          <p className="body-sm mt-3 max-w-[440px] text-fg2 text-pretty">
-            Fotografeer uw eettafel, dressoir of vensterbank op ooghoogte bij daglicht. Terwijl de
-            foto laadt, kunt u alvast een stuk uit de collectie kiezen.
-          </p>
-
-          <div className="mt-7 flex w-full max-w-[420px] flex-col gap-3 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="btn btn-primary btn-md w-full sm:w-auto"
-            >
-              Foto kiezen
-            </button>
+          {/* Twee keuzekaarten (Figma 4:6 "Photo options"). Op mobiel onder elkaar,
+              vanaf md naast elkaar zoals in het desktopontwerp. */}
+          <div className="grid w-full max-w-[560px] gap-5 md:max-w-[1104px] md:grid-cols-2 md:gap-[46px]">
             <button
               type="button"
               onClick={() => cameraRef.current?.click()}
-              className="btn btn-secondary btn-md w-full sm:hidden"
+              className="vv-choice-card group"
             >
-              Foto maken
+              <span className="vv-choice-art" style={{ '--vv-art': 'url(/visualizer/upload-camera.svg)' } as CSSProperties} />
+              <span className="vv-choice-title">Maak een foto</span>
+              <span className="vv-choice-body">
+                Maak direct een foto met de camera
+                <br />
+                van uw telefoon of tablet
+              </span>
+              <span className="vv-choice-note">(opent camera van telefoon)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className={`vv-choice-card group ${dragging ? 'is-dragging' : ''}`}
+            >
+              <span className="vv-choice-art" style={{ '--vv-art': 'url(/visualizer/upload-image.svg)' } as CSSProperties} />
+              <span className="vv-choice-title">Upload een foto</span>
+              <span className="vv-choice-body">
+                Sleep een foto van uw ruimte
+                <br />
+                of klik om te selecteren
+              </span>
+              {/* Formaten en limiet komen uit validateAndEmit hierboven, niet uit het
+                  ontwerp — zie de toelichting bij ACCEPTED_TYPES en MAX_BYTES. */}
+              <span className="vv-choice-note tracking-[.09em]">JPG, PNG OF HEIC (MAX. 12 MB)</span>
             </button>
           </div>
 
-          <p className="caption mt-5">
-            Sleep een foto hierheen · JPG, PNG of HEIC · maximaal 12 MB
+          <p className="mx-auto max-w-[640px] text-[13px] leading-[1.65] text-fg2 text-pretty">
+            Deze visualisatie biedt een indicatieve weergave van onze composities in uw eigen
+            interieur. Raadpleeg onze{' '}
+            <Link href="/service/voorwaarden" className="u-link text-accent">
+              algemene voorwaarden
+            </Link>{' '}
+            voor meer informatie.
           </p>
         </div>
       ) : (

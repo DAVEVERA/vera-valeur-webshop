@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vera &amp; Valeur">
-  <rect width="64" height="64" rx="10" fill="#2C2220"/>
-  <rect x="6.5" y="6.5" width="51" height="51" rx="6" fill="none" stroke="#FAF7F2" stroke-opacity="0.72" stroke-width="1"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Bodoni Moda, Didot, Georgia, serif" font-size="23" letter-spacing="0.5" fill="#FAF7F2">V<tspan font-style="italic" font-size="16" fill="#C99A9E">&amp;</tspan>V</text>
-</svg>

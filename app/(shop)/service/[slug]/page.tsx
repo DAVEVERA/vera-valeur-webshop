@@ -69,7 +69,7 @@ export default function Service({ params }: { params: { slug: string } }) {
           {Object.entries(pages).map(([slug, p]) => (
             <Link key={slug} href={`/service/${slug}`} className={slug === params.slug ? 'text-fg' : 'text-muted hover:text-fg'}>{p.title}</Link>
           ))}
-          <Link href="/atelier#contact" className="text-muted hover:text-fg">Contact</Link>
+          <a href="mailto:atelier@veraetvaleur.nl" className="text-muted hover:text-fg">Contact</a>
         </aside>
         <div className="flex flex-col border-t border-outline">
           {page.draft && <p className="border-b border-line py-4 text-[13px] text-accent">Concepttekst — laat deze pagina juridisch controleren vóór livegang.</p>}

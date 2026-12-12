@@ -50,14 +50,20 @@ export async function CollectionPage({ slug }: { slug: string }) {
         <p className="body-lg max-w-[520px] text-fg2 text-pretty md:justify-self-end">{meta.intro}</p>
       </section>
 
-      <nav aria-label="Categorieën" className="wrap no-scrollbar flex gap-9 overflow-x-auto whitespace-nowrap border-b border-line nav-link">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={t.on ? 'page' : undefined} className={`-mb-px py-4 ${t.on ? 'border-b-2 border-fg font-medium' : 'hover:text-accent'}`}>
-            {t.label} <span className="font-normal text-muted">{t.count}</span>
-          </Link>
-        ))}
-        <Link href="/collectie/herfst-mmxxvi" className={`-mb-px py-4 text-accent ${slug === 'herfst-mmxxvi' ? 'border-b-2 border-accent font-medium' : ''}`}>Herfst MMXXVI</Link>
-      </nav>
+      {/* Alleen op het overzicht (/collectie). Op een categoriepagina herhaalde
+          deze balk de dropdown in de header; die draagt nu de aantallen. Hier
+          blijft hij staan als volledige index — ook voor de collecties die
+          (nog) geen plek in het hoofdmenu hebben. */}
+      {slug === 'all' && (
+        <nav aria-label="Categorieën" className="wrap no-scrollbar flex gap-9 overflow-x-auto whitespace-nowrap border-b border-line nav-link">
+          {tabs.map((t) => (
+            <Link key={t.href} href={t.href} aria-current={t.on ? 'page' : undefined} className={`-mb-px py-4 ${t.on ? 'border-b-2 border-fg font-medium' : 'hover:text-accent'}`}>
+              {t.label} <span className="font-normal text-muted">{t.count}</span>
+            </Link>
+          ))}
+          <Link href="/collectie/herfst-mmxxvi" className="-mb-px py-4 text-accent">Herfst MMXXVI</Link>
+        </nav>
+      )}
 
       <Suspense>
         <Collection products={list} total={list.length} />

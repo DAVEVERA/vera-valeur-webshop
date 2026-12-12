@@ -11,3 +11,14 @@ node_modules
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Bron-iconenbibliotheek (420 PNG's, ~3,3 MB). Alleen de gevectoriseerde
+# subset in public/icons/ui/ gaat mee in de build.
+/public/icons/*/
+!/public/icons/ui/
+
+# Bron-logobestanden. Alleen de webversies gaan mee: public/brand/medaillon.webp
+# (beeldmerk) en public/icon.png (favicon), beide afgeleid van Black_logo.png.
+/public/golden_logo.png
+/public/Black_logo.png
+/public/Black_logo - kopie.png

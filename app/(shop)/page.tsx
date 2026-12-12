@@ -37,7 +37,6 @@ export default async function Home() {
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href="/collectie" className="btn btn-primary">Ontdek de collectie</Link>
-            <Link href="/atelier" className="btn btn-secondary">Atelier op afspraak</Link>
           </div>
         </div>
       </section>

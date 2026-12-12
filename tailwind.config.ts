@@ -27,7 +27,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ['var(--font-bodoni)', 'serif'],
-        sans: ['var(--font-jost)', 'sans-serif'],
+        text: ['var(--font-playfair)', 'Georgia', 'serif'],
       },
       spacing: { gutter: 'var(--gutter)' },
     },
