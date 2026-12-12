@@ -40,7 +40,6 @@ Prijzen worden altijd op de server opnieuw berekend. Na betaling zet de webhook 
 | `/winkelmand` | 3k Winkelmand (geschenkverpakking, boodschap) |
 | `/afrekenen` → Stripe → `/bestelling/bedankt` | 3m Afrekenen (3 stappen) |
 | `/over-ons` | 3g Over ons |
-| `/atelier` | 3u Atelier op afspraak (kalender, bezette tijdsloten) |
 | `/zakelijk` | 3o Zakelijk (offerteaanvraag) |
 | `/journal`, `/journal/[slug]` | 3q / 3s Journal |
 | `/verlanglijst`, `/zoeken`, `/account`, `/service/*` | aanvullend |
