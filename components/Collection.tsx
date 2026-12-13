@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { Product, SeasonSlug } from '@/lib/types';
-import { CampaignTile, ProductCard } from './cards';
+import { ProductCard } from './cards';
 import { Icon } from './Icon';
 
 const PAGE = 16;
@@ -328,7 +328,6 @@ export function Collection({ products, total }: { products: Product[]; total: nu
           {visible.map((p, i) => (
             <Fragment key={p.slug}>
               <ProductCard product={p} priority={i < 3} />
-              {i === 2 && filtered.length > 5 && <CampaignTile className="col-span-1 sm:col-span-2" />}
             </Fragment>
           ))}
         </div>

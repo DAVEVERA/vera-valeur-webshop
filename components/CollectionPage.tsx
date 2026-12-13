@@ -10,8 +10,6 @@ export const collectionMeta: Record<string, { title: string; heading: string; in
   botanicals: { title: 'Botanicals', heading: '*Botanicals*', intro: 'Geconserveerde en gedroogde takken, varens en mossen: de lucht en beweging in elke compositie.' },
   vazen: { title: 'Vazen', heading: '*Vazen*', intro: 'Mondgeblazen glas, rookglas en travertin, in kleine oplagen gemaakt door de makers met wie wij werken.' },
   'schalen-displays': { title: 'Schalen & displays', heading: 'Schalen &amp; *displays*', intro: 'Handgevormde keramiek, travertin en messing — om een compositie te dragen of als stuk op zichzelf.' },
-  seizoenscollectie: { title: 'Seizoenscollectie', heading: 'Seizoens*collectie*', intro: 'Tijdelijke composities voor lente, herfst en kerst. Kleurvast, vol warmte en met zorg samengesteld voor elk moment van het jaar.' },
-  'herfst-mmxxvi': { title: 'Herfst MMXXVI', heading: 'Herfst *MMXXVI*', intro: 'Rozen, rook en travertin. Een gelimiteerde editie van 120 composities voor het seizoen.' },
 };
 
 function Heading({ text }: { text: string }) {
@@ -22,10 +20,7 @@ function Heading({ text }: { text: string }) {
 export async function CollectionPage({ slug }: { slug: string }) {
   const [products, categories, counts] = await Promise.all([getProducts(), getCategories(), getCategoryCounts()]);
   const meta = collectionMeta[slug] ?? collectionMeta.all;
-  const list =
-    slug === 'all' ? products
-      : slug === 'herfst-mmxxvi' ? products.filter((p) => p.collection === 'herfst-mmxxvi')
-        : products.filter((p) => p.category === slug);
+  const list = slug === 'all' ? products : products.filter((p) => p.category === slug);
 
   const tabs = [
     { href: '/collectie', label: 'Alle stukken', count: counts.all, on: slug === 'all' },
@@ -61,7 +56,6 @@ export async function CollectionPage({ slug }: { slug: string }) {
               {t.label} <span className="font-normal text-muted">{t.count}</span>
             </Link>
           ))}
-          <Link href="/collectie/herfst-mmxxvi" className="-mb-px py-4 text-accent">Herfst MMXXVI</Link>
         </nav>
       )}
 

@@ -9,9 +9,6 @@ export const revalidate = 60;
 
 export default async function Home() {
   const [categories, counts, products] = await Promise.all([getCategories(), getCategoryCounts(), getProducts()]);
-  const seasonal = products
-    .filter((p) => p.category === 'seizoenscollectie' || p.collection === 'herfst-mmxxvi')
-    .slice(0, 4);
   const featured = products.slice(0, 8);
 
   return (
@@ -21,8 +18,8 @@ export default async function Home() {
         <div className="frame-lg h-[380px] sm:h-[460px] md:h-[720px]">
           <ImageBox
             src="/heroes/hero-sculpturale-vaas-protea-orchidee.png"
-            alt="Campagnebeeld herfst MMXXVI — sculpturale vaas met zijden protea en orchideeën"
-            caption="campagnebeeld — herfst MMXXVI, sculpturale vaas met zijden bloemen in daglicht"
+            alt="Sculpturale vaas met zijden protea en orchideeën"
+            caption="campagnebeeld — sculpturale vaas met zijden bloemen in daglicht"
             className="flex-1 !p-[18px] !text-[12px]"
             sizes="(max-width: 899px) 100vw, 60vw"
             priority
@@ -30,7 +27,7 @@ export default async function Home() {
           />
         </div>
         <div className="flex flex-col gap-7 md:pb-5">
-          <div className="brandline">Herfst — Winter MMXXVI</div>
+          <div className="brandline">Haute Botanique · Amsterdam</div>
           <h1 className="display">Bloei die <i>blijft</i>.</h1>
           <p className="body-lg max-w-[420px] text-fg2 text-pretty">
             Een nieuwe collectie zijden bloemen en duurzame botanicals, gecomponeerd met mondgeblazen glas en handgevormde keramiek.
@@ -52,20 +49,6 @@ export default async function Home() {
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:gap-6 lg:grid-cols-5">
           {categories.map((c) => <CategoryCard key={c.slug} category={c} count={counts[c.slug] ?? 0} />)}
-        </div>
-      </section>
-
-      {/* Seizoenscollectie */}
-      <section className="wrap flex flex-col gap-10 bg-surface py-20 md:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex flex-col gap-3">
-            <div className="label text-accent">Seizoen · Lente, Herfst &amp; Kerst</div>
-            <h2 className="h3">De <i>seizoens</i>collectie</h2>
-          </div>
-          <Link href="/collectie/seizoenscollectie" className="text-link">Alle seizoensstukken →</Link>
-        </div>
-        <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8">
-          {seasonal.slice(0, 3).map((p) => <ProductCard key={p.slug} product={p} surface />)}
         </div>
       </section>
 

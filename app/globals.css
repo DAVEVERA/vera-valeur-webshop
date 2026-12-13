@@ -252,7 +252,7 @@ input, textarea, select { font: inherit; color: inherit; }
   .vv-mark {
     display: block;
     flex-shrink: 0;
-    background-image: url('/brand/medaillon.webp');
+    background-image: url('/icon.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;

@@ -29,7 +29,7 @@ export function FooterFull() {
         ))}
       </div>
       <div className="flex flex-col justify-between gap-8 pt-8 md:flex-row md:items-end" style={{ borderTop: '1px solid var(--band-line)' }}>
-        <Medallion min={56} vw={6} max={72} />
+        <Medallion min={72} vw={8} max={96} />
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] text-band-muted">
           <span className="flex gap-4">
             <a href="https://instagram.com" aria-label="Instagram" className="hover:text-band-fg"><Icon name="instagram" /></a>
@@ -48,7 +48,7 @@ export function FooterFull() {
 export function FooterCompact() {
   return (
     <footer className="band wrap flex flex-col justify-between gap-6 py-12 md:flex-row md:items-center" style={{ borderTop: '1px solid var(--band-line)' }}>
-      <Link href="/" aria-label="Vera &amp; Valeur — home"><Medallion min={48} vw={5} max={56} /></Link>
+      <Link href="/" aria-label="Vera &amp; Valeur — home"><Medallion min={64} vw={7} max={80} /></Link>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[13px] text-band-muted">
         <Link href="/service/bezorging-retour" className="hover:text-band-fg">Bezorging &amp; retour</Link>
         <Link href="/service/verzorging" className="hover:text-band-fg">Verzorging</Link>

@@ -184,17 +184,3 @@ export function StoryCard({ post }: { post: JournalPost }) {
   );
 }
 
-/** Campagnekaart (5e-03) — donker vlak in raster */
-export function CampaignTile({ className = '' }: { className?: string }) {
-  return (
-    <div className={`band grid sm:grid-cols-2 ${className}`} style={{ border: '1px solid var(--band-line)' }}>
-      <ImageBox alt="Campagnebeeld herfstcollectie — rozen, rookglas en travertin" caption="campagnebeeld — herfst" variant="band" className="min-h-[280px]" sizes="(max-width: 639px) 100vw, 50vw" placeholderIndex={5} />
-      <div className="flex flex-col justify-end gap-5 px-9 py-10">
-        <div className="brandline" style={{ color: 'var(--band-accent)' }}>Herfst MMXXVI</div>
-        <div className="font-display text-[clamp(34px,3vw,44px)] leading-[1.02]">Rozen, <i>rook</i> &amp; travertin</div>
-        <p className="body-sm text-band-muted">Een gelimiteerde editie van 120 composities.</p>
-        <Link href="/collectie/herfst-mmxxvi" className="text-link self-start">Bekijk de editie →</Link>
-      </div>
-    </div>
-  );
-}

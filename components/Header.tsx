@@ -286,7 +286,7 @@ export function Header({
     return (
       <header className="wrap grid grid-cols-[1fr_auto_1fr] items-center gap-4 whitespace-nowrap border-b border-line py-5 md:py-7">
         <Link href="/winkelmand" className="nav-link"><span className="hidden sm:inline">← Terug naar collectie</span><span className="sm:hidden">←</span></Link>
-        <Link href="/" aria-label="Vera & Valeur — home" className="justify-self-center"><Medallion min={44} vw={6} max={56} /></Link>
+        <Link href="/" aria-label="Vera & Valeur — home" className="justify-self-center"><Medallion min={56} vw={7} max={72} /></Link>
         <div className="flex items-center justify-end gap-[10px] text-[14px]"><Icon name="lock" size={18} /><span className="hidden sm:inline">Veilig afrekenen</span></div>
       </header>
     );
@@ -304,7 +304,7 @@ export function Header({
            niets naast het beeldmerk staat dat om aandacht vraagt. */}
       <div className="wrap hidden justify-center py-5 lg:flex">
         <Link href="/" aria-label="Vera & Valeur — home" className="block">
-          <Medallion min={64} vw={6.6} max={92} />
+          <Medallion min={88} vw={8} max={120} />
         </Link>
       </div>
 
@@ -350,7 +350,7 @@ export function Header({
           <button aria-label="Zoeken" onClick={() => setSearch(true)} className="flex h-11 w-11 items-center justify-center"><Icon name="search" size={22} weight="bold" /></button>
         </div>
         <Link href="/" aria-label="Vera & Valeur — home" className="justify-self-center">
-          <Medallion min={48} vw={13} max={60} />
+          <Medallion min={60} vw={16} max={72} />
         </Link>
         <Link href="/winkelmand" aria-label={`Collectie, ${count} ${count === 1 ? 'stuk' : 'stukken'}`} className="relative flex h-11 w-11 items-center justify-self-end items-center justify-center">
           <Icon name="bag" size={24} weight="bold" />
@@ -371,7 +371,7 @@ export function Header({
         </nav>
         {/* 48 px is de ondergrens waarop het zegel nog als V&V leesbaar is. */}
         <Link href="/" aria-label="Home" tabIndex={compact ? 0 : -1} className="justify-self-center">
-          <Medallion min={48} vw={3.4} max={48} />
+          <Medallion min={56} vw={4} max={56} />
         </Link>
         <UtilityBar
           onSearch={() => setSearch(true)}
@@ -387,7 +387,7 @@ export function Header({
         <div className="fixed inset-0 z-[65] flex flex-col overflow-y-auto bg-bg fade-in lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="wrap grid min-h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-line py-3">
             <button aria-label="Sluiten" onClick={() => setMenu(false)}><Icon name="close" size={24} /></button>
-            <Medallion min={44} vw={11} max={52} className="justify-self-center" />
+            <Medallion min={56} vw={14} max={64} className="justify-self-center" />
             <span />
           </div>
           <nav aria-label="Hoofdmenu" className="wrap flex flex-col py-4">

@@ -11,7 +11,6 @@ import { Rich } from '@/components/Rich';
 import { VisualizerProductCta } from '@/components/visualizer/VisualizerCta';
 import { getCategories, getProduct, getProducts, getProductsBySlugs } from '@/lib/data';
 import { env } from '@/lib/env';
-import { roman } from '@/lib/format';
 
 export const revalidate = 60;
 
@@ -37,7 +36,6 @@ export default async function ProductPage({ params }: { params: { slug: string }
     .slice(0, 4);
 
   const [first, ...rest] = product.name.split(' ');
-  const year = roman(2026);
   const edition = product.edition_size ? `Gelimiteerd · ${product.edition_size}` : null;
 
   const jsonLd = {
@@ -75,7 +73,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         />
         <div className="flex flex-col gap-8 md:sticky md:top-24">
           <div className="flex flex-col gap-[14px]">
-            <div className="label text-accent">{product.material_label}{product.collection === 'herfst-mmxxvi' ? ` · Herfst ${year}` : ''}</div>
+            <div className="label text-accent">{product.material_label}</div>
             <h1 className="font-display text-[clamp(44px,4.45vw,64px)] leading-none tracking-[-.01em]">
               {first} {rest.length > 0 && <i>{rest.join(' ')}</i>}
             </h1>

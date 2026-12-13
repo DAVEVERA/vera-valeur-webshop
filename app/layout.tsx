@@ -28,7 +28,6 @@ export const metadata: Metadata = {
   title: { default: 'Vera & Valeur — Zijden bloemen · Haute Botanique', template: '%s · Vera & Valeur' },
   description: 'Zijden bloemen en duurzame botanicals, met de hand afgewerkt in Amsterdam en gecomponeerd met mondgeblazen glas en handgevormde keramiek. Bloei die blijft.',
   openGraph: { siteName: 'Vera & Valeur', locale: 'nl_NL', type: 'website' },
-  icons: { icon: '/icon.png' },
 };
 
 export const viewport: Viewport = {

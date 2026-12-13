@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FooterCompact } from '@/components/Footer';
 import { ImageBox } from '@/components/ImageBox';
-import { Medallion } from '@/components/Medallion';
 
 export const metadata: Metadata = {
   title: 'Over ons',
@@ -26,10 +25,7 @@ export default function Page() {
     <>
       <section className="wrap flex flex-col items-center gap-7 pb-20 pt-24 text-center md:pt-28">
         <div className="brandline">Over ons · Sinds MMXXVI</div>
-        {/* Het medaillon draagt hier het merk; de kop blijft als tekst bestaan
-            voor schermlezers en zoekmachines. */}
         <h1 className="sr-only">Vera &amp; Valeur</h1>
-        <Medallion min={120} vw={18} max={220} />
         <p className="font-display text-[clamp(28px,2.5vw,36px)] italic leading-[1.2]">Ruimte voor wat leeft. Bloei die blijft.</p>
       </section>
       <section className="wrap pb-24 md:pb-28">
