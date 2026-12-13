@@ -248,15 +248,23 @@ input, textarea, select { font: inherit; color: inherit; }
 
   /* Merkteken (5a): één medaillon voor beide modi. De aubergine letters staan
      op 9,76 : 1 tegen de gouden schijf, dus de leesbaarheid hangt niet van de
-     paginakleur af. Als background-image: één bestand, één request. */
+     paginakleur af. Als background-image: de browser haalt dan maar één bestand.
+
+     Twee resoluties, want de weergavematen lopen van 48 tot 220 px: 384 px
+     dekt alles tot 128 px CSS op een 3x-scherm, daarboven pakt .vv-mark--xl
+     de 768 px-versie. Resolutie weegt hier zwaarder dan compressie: van 384
+     naar 768 scheelt 7 dB, van q84 naar q96 maar 0,4 dB.
+     Let op: /icon.png is het favicon (128 px) en is hier te klein voor. */
   .vv-mark {
     display: block;
     flex-shrink: 0;
-    background-image: url('/icon.png');
+    background-image: url('/brand/medaillon.webp');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
   }
+
+  .vv-mark--xl { background-image: url('/brand/medaillon-xl.webp'); }
 
   /* Visualizer · keuzekaarten (Figma 4:15 / 4:35).
      Maten uit het ontwerp gedeeld door 2: het frame is 2720 px breed voor een

@@ -22,5 +22,15 @@ export function Medallion({
   className?: string;
 }) {
   const size = `clamp(${min}px, ${vw}vw, ${max}px)`;
-  return <span aria-hidden="true" className={`vv-mark ${className}`} style={{ width: size, height: size }} />;
+  // Boven 128 px CSS schiet de 384 px-versie tekort op een 3x-scherm; dan de
+  // 768 px-variant. Automatisch, zodat een grotere `max` nooit stilletjes een
+  // wazig merk oplevert.
+  const xl = max > 128;
+  return (
+    <span
+      aria-hidden="true"
+      className={`vv-mark${xl ? ' vv-mark--xl' : ''} ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
 }
