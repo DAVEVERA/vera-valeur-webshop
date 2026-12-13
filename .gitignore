@@ -22,3 +22,6 @@ __pycache__/
 /public/golden_logo.png
 /public/Black_logo.png
 /public/Black_logo - kopie.png
+
+.vercel
+.env*
